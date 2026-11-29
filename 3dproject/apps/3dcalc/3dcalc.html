@@ -717,32 +717,30 @@ option{background-color:#161922;color:#E8EBF4}
 <style>
 @media(max-width:760px){.side{position:fixed;top:52px;bottom:0;left:0;z-index:60;width:78vw;max-width:280px;margin-left:0;transform:translateX(0);transition:transform .25s ease;box-shadow:8px 0 30px rgba(0,0,0,.4)}body.side-off .side{transform:translateX(-101%);margin-left:0;box-shadow:none}.main{padding:18px 14px 44px}}
 @media(max-width:1180px){
-  /* Fila-ficha: cabecera (casilla · nº · precio), cliente, descripción y pie (fecha · acciones).
-     Zonas táctiles de 44px y ningún texto truncado. */
-  .ord-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"sel no price" "cli cli cli" "desc desc desc" "st st st" "date date acts";align-items:center;gap:2px 10px;padding:6px 14px 10px 6px}
-  .ord-row .ord-sel-w{grid-area:sel;width:44px;height:44px;justify-content:center}
+  /* Ficha de pedido (tablet y móvil):
+       cabecera   [estado] nº y fecha ··········· precio
+       cuerpo     cliente y descripción completos
+       pie        [casilla 3DBilling] ··· [reloj] [3DTracker] [eliminar]
+     Todas las zonas táctiles miden 44px y no se trunca ningún texto. */
+  .ord-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"st no price" "st date price" "cli cli cli" "desc desc desc" "sel sel acts";align-items:center;gap:0 12px;padding:10px 12px}
+  .ord-row .stp{grid-area:st;align-self:center;width:44px;height:44px}
+  .ord-row .ord-sel-w{grid-area:sel;width:44px;height:44px;justify-content:center;margin-top:6px}
   .ord-row .ord-sel{width:22px;height:22px}
-  .ord-row .ord-no{grid-area:no;width:auto;min-width:0;overflow:visible;text-overflow:clip;font-size:13.5px;color:var(--t1)}
+  .ord-row .ord-no{grid-area:no;align-self:end;width:auto;min-width:0;overflow:visible;text-overflow:clip;font-size:14px;color:var(--t1)}
   .ord-row .ord-price{grid-area:price;justify-self:end;margin-left:0;padding-right:4px;font-size:16px;text-align:right}
   .ord-row .ord-pend{min-height:44px;padding:0 14px;font-size:13px;margin-right:0}
-  .ord-row .ord-cli{grid-area:cli;white-space:normal;overflow:visible;text-overflow:clip;font-size:15.5px;line-height:1.3;padding:0 0 0 8px;overflow-wrap:anywhere}
-  .ord-row .ord-desc{grid-area:desc;white-space:normal;overflow:visible;text-overflow:clip;min-width:0;font-size:13.5px;line-height:1.45;padding:2px 0 8px 8px;overflow-wrap:anywhere}
-  .ord-row .ord-date{grid-area:date;align-self:center;min-width:0;width:auto;font-size:12.5px;line-height:1.5;color:var(--t2);padding:0 0 0 8px;white-space:normal}
-  .ord-row .ord-acts{grid-area:acts;display:flex;gap:6px;align-items:center;justify-content:flex-end;border-top:0}
+  .ord-row .ord-cli{grid-area:cli;white-space:normal;overflow:visible;text-overflow:clip;font-size:15.5px;line-height:1.3;padding:12px 0 0;margin-top:10px;border-top:1px solid var(--border);overflow-wrap:anywhere}
+  .ord-row .ord-desc{grid-area:desc;white-space:normal;overflow:visible;text-overflow:clip;min-width:0;font-size:13.5px;line-height:1.45;padding:3px 0 0;overflow-wrap:anywhere}
+  .ord-row .ord-date{grid-area:date;align-self:start;min-width:0;width:auto;font-size:12.5px;line-height:1.45;color:var(--t2);padding:0;white-space:normal}
+  .ord-row .ord-acts{grid-area:acts;display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:6px}
   .ord-row .ord-acts>button{width:44px;height:44px;min-width:44px;border:1px solid var(--border);border-radius:12px;background:var(--glass);opacity:1;padding:0;font-size:16px}
   .ord-row .ord-acts .ord-cal{color:var(--t2)}
   .ord-row .ord-acts .ord-trk{color:var(--t2)}
   .ord-row .ord-acts .ord-cal.on{color:var(--ac);border-color:color-mix(in srgb,var(--ac) 45%,transparent)}
   .ord-row .ord-acts .ord-del{color:#FF6B8A;border-color:rgba(255,107,138,.3)}
   .ord-row .ord-deliv{white-space:nowrap}
-  .ord-row .ost{grid-area:st;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px 8px}
-  .ord-row .ost-b{width:auto;height:44px;border-radius:12px}
-  .ord-row .ost-b span{display:inline}
 }
 @media(max-width:430px){
-  /* pantallas estrechas: la fecha ocupa su propia línea y las acciones van debajo */
-  .ord-row{grid-template-areas:"sel no price" "cli cli cli" "desc desc desc" "st st st" "date date date" "acts acts acts"}
-  .ord-row .ord-date{padding-bottom:4px}
 }
 @media(max-width:640px){
   .ord-search,.ord-sortsel{max-width:none;flex:1 1 100%}
@@ -1087,33 +1085,35 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 .cfg-bar{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px -4px 0;padding:12px 16px;background:var(--panel);border:1px solid var(--border);border-radius:13px;box-shadow:0 -6px 22px rgba(0,0,0,.18)}
 .cfg-bar.dirty{border-color:#F4B740}
 /* Calculadora: desglose por apartados, separado del panel de precio */
-.brk2{margin-top:18px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--glass);display:flex;flex-direction:column;gap:10px}
-.brk2-t{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--t2)}
-.bsec{--bc:var(--ac);background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--bc);border-radius:10px;padding:10px 12px}
-.bsec.b-bas{--bc:#4D9FFF}.bsec.b-com{--bc:#A78BFA}.bsec.b-mar{--bc:#34D399}.bsec.b-otr{--bc:#8B91A8}
+.brk2{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.bsec{background:var(--glass);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
 .bsec-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;font-weight:700;color:var(--t1)}
 .bsec-h b{font-size:15.5px;font-weight:800;color:var(--t1);white-space:nowrap}
 .bsec-b{margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
 .bsec-b .r{font-size:12.5px;color:var(--t2);padding:2px 0}.bsec-b .r b{font-weight:600;color:var(--t2)}
-.bsec-ben{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);font-weight:700;font-size:13.5px}
-.bsec-ben small{display:block;font-weight:500;font-size:11.5px;color:var(--t2);margin-top:2px}
-.bsec-ben b{color:#34D399;font-size:15.5px;white-space:nowrap}
-[data-theme=light] .bsec-ben b{color:#0B6B4B}
-.brk2-pvp{margin-top:2px;padding:10px 4px 2px;border-top:1px solid var(--border)}
+.tot-pair{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-bottom:12px}
+.tot-pair .total-u{margin-bottom:0}
+.tot-ben{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 14px;border-radius:12px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);min-width:0}
+.tot-ben-l{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--t2)}
+.tot-ben-v{font-size:24px;font-weight:800;color:#34D399;line-height:1.15;overflow-wrap:anywhere}
+[data-theme=light] .tot-ben-v{color:#0B6B4B}
+.tot-ben-s{font-size:11.5px;color:var(--t2);line-height:1.35}
+.tot-ben.w{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin:8px 0 4px}
+@media(max-width:400px){ .tot-pair{grid-template-columns:1fr} }
 /* Dashboard: paneles de recuento (30 días y año) */
 .dpans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
-.dpan{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.dpan{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .dpan-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .dpan-t{font-size:13px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--t1)}
 .dpan-s{font-size:12px;color:var(--t2)}
-.dpan-g{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:10px}
-.dstat{display:flex;flex-direction:column;gap:4px;min-width:0}
-.dstat-v{font-size:26px;font-weight:800;line-height:1.1;color:var(--t1);overflow-wrap:anywhere}
+.dpan-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dstat{display:flex;flex-direction:column;gap:5px;min-width:0;padding:14px;border-radius:12px;background:var(--glass);border:1px solid var(--border)}
+.dstat-s{font-size:11.5px;color:var(--t2);line-height:1.35}
+.dstat-v{font-size:24px;font-weight:800;line-height:1.1;color:var(--t1);overflow-wrap:anywhere}
 .dstat-w .dstat-v{color:var(--ac)}
-.dstat-l{font-size:12px;color:var(--t2)}
-.dpan-bar{height:6px;border-radius:3px;background:var(--border);overflow:hidden}.dpan-bar i{display:block;height:100%;border-radius:3px;background:#2FBF71}
-.dpan-f{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--t2)}.dpan-f b{color:var(--t1)}
-@media(max-width:420px){ .dpan{padding:18px} .dpan-g{grid-template-columns:1fr 1fr} .dstat-w{grid-column:1/-1} }
+.dstat-l{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--t2)}
+.dpan-bar{display:block;height:6px;border-radius:3px;background:var(--border);overflow:hidden;margin:3px 0 1px}.dpan-bar i{display:block;height:100%;border-radius:3px;background:#2FBF71}
+@media(max-width:420px){ .dpan{padding:14px} .dstat{padding:12px} .dstat-v{font-size:21px} }
 .subs-card{padding:6px 10px}
 .sub-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 6px;background:transparent;border:0;border-bottom:1px solid var(--border);color:var(--t1);text-align:left;cursor:pointer;font:inherit;border-radius:8px}
 .sub-row:last-child{border-bottom:0}.sub-row:hover{background:var(--glass)}
@@ -1128,22 +1128,46 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 .prod-rem-s{color:var(--t2);margin-top:6px}
 .prod-rem ul{list-style:none;margin:4px 0 0;padding:0}.prod-rem li{padding:2px 0;color:var(--t1)}.prod-rem li span{color:var(--t2)}
 .prod-rem-b{margin-top:10px;min-height:40px}
-/* Clasificación rápida de pedidos (4 botones de color) */
-.ost{display:inline-flex;gap:4px;flex-shrink:0;align-items:center}
+/* Estado del pedido: botón con el icono del estado actual y menú con los demás */
+.sti{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:50%;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);border:1.5px solid color-mix(in srgb,var(--c) 70%,transparent)}
+.sti svg{width:62%;height:62%}
+.stp{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;transition:transform .12s}
+.stp:hover .sti{background:color-mix(in srgb,var(--c) 30%,transparent)}
+.stp:active{transform:scale(.94)}
+.stp:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.stp[aria-expanded="true"] .sti{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.stp-menu{position:fixed;z-index:9600;min-width:210px;padding:6px;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.35);animation:stpIn .12s ease-out}
+[data-theme=light] .stp-menu{box-shadow:0 14px 40px rgba(0,0,0,.14)}
+@keyframes stpIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){ .stp-menu{animation:none} }
+.stp-h{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--t2);padding:6px 10px 6px}
+.stp-it{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:10px;background:transparent;color:var(--t1);font:600 14px 'Outfit',sans-serif;text-align:left;cursor:pointer}
+.stp-it:hover,.stp-it:focus-visible{background:var(--glass);outline:none}
+.stp-it span{display:flex;flex-direction:column;line-height:1.25}
+.stp-it small{font-size:11.5px;font-weight:500;color:var(--t2)}
+.stp-keep{border-top:1px solid var(--border);border-radius:0 0 10px 10px;margin-top:4px;padding-top:10px}
+.ord-kpi{text-align:center;padding:12px}
+.ord-kpi .k-l{display:flex;align-items:center;justify-content:center;gap:7px;min-height:22px}
+.ord-kpi .k-v{font-size:20px}
+.ord-notif{flex-wrap:nowrap}
+.ord-notif>.stp,.ord-notif>.sti{align-self:center}
+@media(max-width:1180px){ .ord-notif>.stp{width:44px;height:44px} .ord-notif .onb-tar{min-height:44px} }
+/* Escritorio: el cliente y la descripción se reparten el espacio libre (sin columna de fecha fija) y las
+   acciones se ven sin pasar el ratón. */
+@media(min-width:1181px){
+  .ord-row{gap:14px;padding:8px 12px}
+  .ord-row .ord-date{width:auto;min-width:92px;flex:0 0 auto}
+  .ord-row .ord-cli{flex:1 1 0;min-width:120px}
+  .ord-row .ord-desc{flex:1.6 1 0}
+  .ord-row .ord-acts>button{opacity:.85;color:var(--t2)}
+  .ord-row .ord-acts>button:hover{opacity:1}
+  .ord-row .ord-acts .ord-cal.on{color:var(--ac)}
+}
 .ord-trk-ph{flex:0 0 23px;width:23px}
 @media(max-width:1180px){ .ord-trk-ph{display:none} }
-.ost-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:28px;height:28px;padding:0 6px;border-radius:8px;border:1px solid var(--border);background:var(--glass);color:var(--t2);font:600 12px 'Outfit',sans-serif;cursor:pointer;transition:border-color .12s,background .12s}
-.ost-b i{width:10px;height:10px;border-radius:50%;flex:0 0 auto;border:2px solid var(--c);background:transparent}
-.ost-b span{display:none}
-.ost-b:hover{border-color:var(--c)}
-.ost-b.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--t1)}
-.ost-b.on i{background:var(--c)}
-.ost-b:focus-visible{outline:2px solid var(--c);outline-offset:1px}
-.ost-l .ost-b{width:auto;height:34px;padding:0 11px}.ost-l .ost-b span{display:inline}
-.ost-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:0}
 .ord-notif-t{background:rgba(244,183,64,.06);border-style:dashed}
 .ord-price.ord-pend{display:inline-flex;align-items:center;justify-content:center;text-align:center;height:30px;padding:0 10px;line-height:1}
-@media(max-width:480px){ .ord-notif .onx-acts{flex:1 1 100%} .ord-row .ost-b span{display:none} .ost-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%} .ost-l .ost-b{height:44px;padding:0 4px} .ost-l .ost-b span{display:none} }
+@media(max-width:560px){ .ord-notif{flex-wrap:wrap} .ord-notif .onx{flex:1 1 calc(100% - 50px);min-width:0} .ord-notif .onx-acts{flex:1 1 100%;justify-content:flex-end} .ord-notif .onb-tar{min-height:44px} .ord-notif>.stp{width:44px;height:44px} }
 .crow-ptd{border-bottom:1px solid var(--border);margin-bottom:4px;padding-bottom:8px}.crow .ptd-i{display:inline-flex;align-items:center;justify-content:center;font:700 10px 'Outfit',sans-serif;font-style:normal;color:var(--t2);background:transparent!important;border:1.5px dashed var(--t3)}
 .tpp-pie{margin-top:8px;padding-top:6px;border-top:1px solid rgba(0,0,0,.12)}.tpp-pie p{margin:0 0 3px;font-size:.82em;line-height:1.4;color:#6E727C;cursor:pointer}.tpp-pie p:hover{color:#1A1C24}
 .cfg-bar:not(.dirty){display:none}
@@ -2098,18 +2122,22 @@ function _resultHTML(){
   var _ponF=(_dual&&c.prod_on&&c.prod), _fS=_ponF?_simUltimo(c.prod,c.diseno_modelado,r.horas,'Normal'):null, _fU=_ponF?_simUltimo(c.prod,c.diseno_modelado,r.horas,'Urgente'):null;
   /* Precio que se muestra como total cuando no hay doble tarifa: en un pedido, el guardado. */
   var _pT=(o?num(o.precio_final):r.precio), _pU=(o?roundMoney(_pT/r.cant):r.precioUnit);
+  /* Beneficio total junto al total a abonar (con doble tarifa, el de la tarifa normal, en una línea bajo las dos). */
+  function _benHTML(w){ var sub='Complementos + margen'+(r.minAjuste>0?' + ajuste mínimo':'')+' − bruto';
+    return w?('<div class="tot-ben w"><span class="tot-ben-l">Beneficio total</span><span class="tot-ben-v">'+fmt(r.beneficioTotal)+'</span><span class="tot-ben-s" style="flex-basis:100%">'+sub+' · tarifa normal</span></div>')
+            :('<div class="tot-ben"><span class="tot-ben-l">Beneficio total</span><span class="tot-ben-v">'+fmt(r.beneficioTotal)+'</span><span class="tot-ben-s">'+sub+'</span></div>'); }
   var html=(_dual
     ? '<div class="total-lbl">Total a abonar'+(r.cant>1?' ('+r.cant+' uds)':'')+'</div><div class="dual-tot"><div class="dt-box"><span class="dt-l">Tarifa normal</span><span class="dt-v">'+fmt(_pN)+'</span>'+(_fS?'<span class="dt-d" title="Entrega estimada: día hábil siguiente a la última impresión">'+_fmtEntrega(_fS)+'</span>':'')+'</div><div class="dt-box dt-urg"><span class="dt-l">\u26A1 Urgente'+(_su&&_dg!=null?' (+'+Math.round(_su.rate*100)+'%)':'')+'</span><span class="dt-v">'+fmt(_ru.precio)+'</span>'+(_fU?'<span class="dt-d dt-d-u" title="Entrega estimada: día hábil siguiente a la última impresión">'+_fmtEntrega(_fU)+'</span>':'')+(_dg!=null?(function(){ /* Los días ganados (_dg) son los de la entrega: mismo número en el texto, el % y urg_days. En un pedido guardado manda el urg_days guardado (el precio no cambia solo); si la cola ha cambiado desde entonces, se avisa en el tooltip. */
         var _de=(_fS&&_fU)?diasGanadosEntrega(_fS,_fU):null, n=_dg, tt=' title="Recargo urgente +'+Math.round(((_su&&_su.rate)||0)*100)+' %: 5 % por cada día de entrega ganado ('+_dg+')'+((_de!=null&&_de!==_dg)?'. Con el calendario actual serían '+_de+' día'+(_de===1?'':'s')+'; el precio conserva los '+_dg+' con los que se fijó':'')+'"';
-        return '<span class="dt-d dt-d-u"'+tt+'>'+(n>0?('entrega '+n+' día'+(n===1?'':'s')+' antes'):'no adelanta la entrega')+'</span>'; })():'')+'</div></div>'+(_noProd?'<div class="pill" style="display:block;margin:8px 0 2px;color:#F4B740;border-color:rgba(244,183,64,.4)">Activa «Tiempo de producción» para calcular el recargo urgente (5 % por cada día de entrega ganado, máx. 50 %).</div>':'')
+        return '<span class="dt-d dt-d-u"'+tt+'>'+(n>0?('entrega '+n+' día'+(n===1?'':'s')+' antes'):'no adelanta la entrega')+'</span>'; })():'')+'</div></div>'+_benHTML(true)+(_noProd?'<div class="pill" style="display:block;margin:8px 0 2px;color:#F4B740;border-color:rgba(244,183,64,.4)">Activa «Tiempo de producción» para calcular el recargo urgente (5 % por cada día de entrega ganado, máx. 50 %).</div>':'')
       /* En un pedido con doble tarifa el precio guardado es el urgente: se avisa si no coincide con el mostrado. */
       +((o&&Math.abs(num(o.precio_final)-num(_ru.precio))>0.005)?'<div class="od-warn">El precio guardado de este pedido ('+fmt(o.precio_final)+') no coincide con la tarifa urgente recalculada con estos parámetros ('+fmt(_ru.precio)+'). Se actualizará en cuanto cambies cualquier parámetro de cálculo.</div>':'')
-    : '<div class="total-lbl">Total a abonar'+(r.cant>1?' ('+r.cant+' uds)':'')+'</div><div class="total">'+fmt(_pT)+'</div><div class="total-u">'+fmt(_pU)+' / unidad</div>'
+    : '<div class="tot-pair"><div class="tot-main"><div class="total-lbl">Total a abonar'+(r.cant>1?' ('+r.cant+' uds)':'')+'</div><div class="total">'+fmt(_pT)+'</div><div class="total-u">'+fmt(_pU)+' / unidad</div></div>'+_benHTML(false)+'</div>'
       +((o&&Math.abs(_pT-r.precio)>0.005)?'<div class="od-warn">El precio guardado de este pedido ('+fmt(_pT)+') no coincide con el recalculado con estos parámetros ('+fmt(r.precio)+'). Se actualizará en cuanto cambies cualquier parámetro de cálculo.</div>':''))
     +(r.K>1?'<div class="total-u" title="Modo multiplicador">Modo multiplicador · peso ×'+r.K+' = '+_fmtG(r.peso)+' g · tiempo ×'+r.K+' = '+decToHM(r.horas)+' h</div>':'')
     /* Desglose separado del precio: cada apartado es un bloque con su subtotal destacado en la cabecera,
        por encima de sus componentes (en letra menor). */
-    +'<div class="brk brk2"><div class="brk2-t">Desglose del precio</div>';
+    +'<div class="brk brk2">';
   function sec(cls,t,tot,body,pre){ return '<section class="bsec '+cls+'"><div class="bsec-h"><span>'+t+'</span><b>'+(pre||'')+fmt(tot)+'</b></div><div class="bsec-b">'+body+'</div></section>'; }
   html+=sec('b-bas','Parámetros básicos',r.bruto,row('Filamento',r.filamento)+row('Electricidad',r.electricidad)+row('Deterioro impresora',r.deterioro));
   if(r.resto>0){
@@ -2126,8 +2154,7 @@ function _resultHTML(){
   if(r.accesorios>0)_otros+='<div class="r"><span>Accesorios</span><b>+'+fmt(r.accesorios)+'</b></div>';
   if(r.minAjuste>0)_otros+='<div class="r"><span>Ajuste hasta la tarifa mínima ('+fmt(r.precioMin)+')</span><b>+'+fmt(r.minAjuste)+'</b></div>';
   if(_otros)html+=sec('b-otr','Otros',r.subtotalOtros,_otros,'+');
-  html+='<div class="bsec-ben"><span>Beneficio total<small>Complementos + margen'+(r.minAjuste>0?' + ajuste mínimo':'')+' − bruto</small></span><b>'+fmt(r.beneficioTotal)+'</b></div>';
-  html+='<div class="r big brk2-pvp"><span>PVP final</span><b>'+fmt(r.precio)+'</b></div>'
+  html+='</div>';
     +'</div>';
   /* Acciones de PDF: en la Calculadora actúan sobre el cálculo; en un pedido, sobre el pedido guardado. */
   function _pv(k){ return I?("orderViewPDF('"+I+"','"+k+"')"):("calcViewPDF('"+k+"')"); }
@@ -2760,14 +2787,40 @@ function notifSet(id,est){ var o=getOrder(id); if(!o)return;
   setOrderEstado(id,est); renderOrders(); }
 /* Clasificación rápida: los 4 estados como botones de color (mismo orden y colores que los paneles de recuento,
    que hacen de leyenda). Se usa igual en cada pedido y en los recordatorios. lbl=true muestra el nombre. */
-var OST=[['Pendiente','#F4B740'],['Activo','#4D9FFF'],['Finalizado','#34D399'],['Rechazado','#FF6B8A']];
-function ostHTML(o,fn,lbl){ var cur=ordState(o), I=o.id;
-  return '<span class="ost'+(lbl?' ost-l':'')+'" role="group" aria-label="Clasificación del pedido" onclick="event.stopPropagation()">'+OST.map(function(s){ var on=(cur===s[0]);
-    var t=(fn==='notifSet'&&on)?('Sigue '+s[0].toLowerCase()+': silenciar el aviso'):(on?('Clasificado como '+s[0].toLowerCase()):('Clasificar como '+s[0].toLowerCase()));
-    return '<button type="button" class="ost-b'+(on?' on':'')+'" style="--c:'+s[1]+'" aria-pressed="'+on+'" title="'+t+'" aria-label="'+t+'" onclick="event.stopPropagation();'+fn+'(\''+I+'\',\''+s[0]+'\')"><i></i><span>'+s[0]+'</span></button>'; }).join('')+'</span>'; }
+/* Estado del pedido: un botón con el icono del estado actual; al pulsarlo se abre un menú con los demás
+   estados (icono + título). Mismo componente en cada pedido y en los recordatorios; los paneles de
+   recuento usan los mismos iconos como leyenda. */
+var OST=[['Pendiente','#F4B740','<path d="M12 7v5l3 2"/>'],['Activo','#4D9FFF','<path d="M10 8l5 4-5 4z" fill="currentColor"/>'],['Finalizado','#34D399','<path d="M7.5 12.5l3 3 6-6.5"/>'],['Rechazado','#FF6B8A','<path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>']];
+function ostOf(est){ for(var i=0;i<OST.length;i++)if(OST[i][0]===est)return OST[i]; return OST[0]; }
+function ostIco(est,sz){ var s=ostOf(est); sz=sz||26; return '<span class="sti" style="--c:'+s[1]+';width:'+sz+'px;height:'+sz+'px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+s[2]+'</svg></span>'; }
+function ostHTML(o,fn){ var cur=ordState(o); return '<button type="button" class="stp" aria-haspopup="menu" aria-expanded="false" title="Estado: '+cur+' · pulsa para cambiarlo" aria-label="Estado: '+cur+'. Pulsa para cambiarlo" onclick="event.stopPropagation();stpOpen(this,\''+o.id+'\',\''+fn+'\')">'+ostIco(cur)+'</button>'; }
+var _stp=null;
+function stpClose(){ if(!_stp)return; if(_stp.m.parentNode)_stp.m.parentNode.removeChild(_stp.m); _stp.b.setAttribute('aria-expanded','false'); _stp=null; }
+function stpOpen(btn,id,fn){ var same=!!(_stp&&_stp.b===btn); stpClose(); if(same)return; var o=getOrder(id); if(!o)return; var cur=ordState(o);
+  var it=function(est,txt,sub,cls){ return '<button type="button" role="menuitem" class="stp-it'+(cls?' '+cls:'')+'" onclick="event.stopPropagation();stpPick(\''+id+'\',\''+fn+'\',\''+est+'\')">'+ostIco(est,24)+'<span>'+txt+(sub?'<small>'+sub+'</small>':'')+'</span></button>'; };
+  var h=OST.filter(function(s){ return s[0]!==cur; }).map(function(s){ return it(s[0],s[0]); }).join('');
+  if(fn==='notifSet')h+=it(cur,'Sigue '+cur.toLowerCase(),'Silenciar el aviso '+NOTIF_DAYS+' días','stp-keep');
+  var m=document.createElement('div'); m.className='stp-menu'; m.setAttribute('role','menu'); m.setAttribute('aria-label','Cambiar estado');
+  m.innerHTML='<div class="stp-h">Cambiar estado</div>'+h; m.addEventListener('click',function(e){ e.stopPropagation(); });
+  document.body.appendChild(m); var r=btn.getBoundingClientRect(), mw=m.offsetWidth, mh=m.offsetHeight;
+  var left=Math.min(Math.max(8,r.left),window.innerWidth-mw-8), top=r.bottom+6; if(top+mh>window.innerHeight-8)top=Math.max(8,r.top-mh-6);
+  m.style.left=left+'px'; m.style.top=top+'px'; btn.setAttribute('aria-expanded','true'); _stp={m:m,b:btn};
+  var f=m.querySelector('.stp-it'); if(f)try{ f.focus({preventScroll:true}); }catch(e){ f.focus(); } }
+function stpPick(id,fn,est){ stpClose(); if(typeof window[fn]==='function')window[fn](id,est); }
+document.addEventListener('pointerdown',function(e){ if(_stp&&!_stp.m.contains(e.target)&&!_stp.b.contains(e.target))stpClose(); },true);
+document.addEventListener('keydown',function(e){ if(!_stp)return;
+  if(e.key==='Escape'){ var b=_stp.b; stpClose(); try{ b.focus(); }catch(x){} e.preventDefault(); }
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){ var its=[].slice.call(_stp.m.querySelectorAll('.stp-it')), i=its.indexOf(document.activeElement); i=(i+(e.key==='ArrowDown'?1:-1)+its.length)%its.length; its[i].focus(); e.preventDefault(); }
+  else if(e.key==='Tab')stpClose(); });
+window.addEventListener('scroll',function(e){ if(_stp&&!_stp.m.contains(e.target))stpClose(); },true);
+window.addEventListener('resize',function(){ stpClose(); });
 function ordSetSt(id,est){ var o=getOrder(id); if(!o||ordState(o)===est)return; setOrderEstado(id,est); renderOrders(); }
 /* Pedidos pendientes o activos con la tarifa (normal/urgente) aún sin elegir. */
-function ordTarPendList(){ return (S.orders||[]).filter(function(o){ var st=ordState(o); return ordLive(o)&&o.urgencia_nivel==='Ambos'&&(st==='Pendiente'||st==='Activo'); }); }
+/* Mismo ritmo que el aviso de clasificación: aparece cuando el pedido lleva NOTIF_DAYS días con la tarifa sin
+   elegir y, si se pospone, vuelve a salir pasados otros NOTIF_DAYS días. */
+function ordTarPendList(){ var now=Date.now(); return (S.orders||[]).filter(function(o){ var st=ordState(o); if(!(ordLive(o)&&o.urgencia_nivel==='Ambos'&&(st==='Pendiente'||st==='Activo')))return false;
+  var since=toTs(o.created_at)||o.status_updated_at||0; return (now-since)>NOTIF_DAYS*864e5 && now>(o.tar_snooze_until||0); }); }
+function tarSnooze(id){ var o=getOrder(id); if(!o)return; o.tar_snooze_until=Date.now()+NOTIF_DAYS*864e5; save(); renderOrders(); }
 function cycleOrderState(id){ var o=getOrder(id); if(!o)return; var i=ORDER_STATES.indexOf(ordState(o)); var ne=ORDER_STATES[(i+1)%ORDER_STATES.length]; setOrderEstado(id,ne); renderOrders(); }
 function _norm(s){ return String(s==null?'':s).trim().toLowerCase(); }
 function _findDupOrder(cli,desc){ if(_norm(cli)===''&&_norm(desc)==='')return null; return (S.orders||[]).filter(function(o){ return o && ordLive(o) && _norm(o.cliente)===_norm(cli) && _norm(o.descripcion)===_norm(desc); })[0]; }
@@ -2864,12 +2917,12 @@ function ordDelivHTML(o){ var d=ordDelivDks(o); if(!d)return '';
   return '<span class="ord-arr" aria-hidden="true">→</span><span class="ord-deliv" title="Fecha de entrega según el calendario (tarifa elegida)">'+esc(_fmtDMY(d.std))+'</span>'; }
 function ordRowHTML(o){ var col=estColor(o.estado), st=ordState(o); var I=o.id; var _sched=!!(o.prod&&!o.cal_off&&ordLive(o)); var fch=_fmtSaved(o);
   return '<div class="ord-row" style="background:'+col+'17" onclick="openOrder(\''+I+'\')">'
-    +'<label class="ord-sel-w" onclick="event.stopPropagation()"><input type="checkbox" class="ord-sel" '+(billingSel[I]?'checked':'')+' onchange="toggleBillingSel(\''+I+'\',this.checked)"></label>'
+    +ostHTML(o,'ordSetSt')
+    +'<label class="ord-sel-w" title="Marcar para enviar a 3DBilling" onclick="event.stopPropagation()"><input type="checkbox" class="ord-sel" aria-label="Marcar el pedido #'+esc(o.number||'')+' para enviarlo a 3DBilling" '+(billingSel[I]?'checked':'')+' onchange="toggleBillingSel(\''+I+'\',this.checked)"></label>'
     +'<span class="ord-no">#'+esc(o.number||'')+'</span>'
     +'<span class="ord-date" title="Fecha de guardado del pedido">'+esc(fch)+ordDelivHTML(o)+'</span>'
     +'<span class="ord-cli" title="'+esc(o.cliente||'')+'">'+esc(o.cliente||'—')+'</span>'
     +'<span class="ord-desc" title="'+esc(o.descripcion||'')+'">'+webTagHTML(o)+esc(o.descripcion||'')+'</span>'
-    +ostHTML(o,'ordSetSt',false)
     +(o.urgencia_nivel==='Ambos'?'<button class="ord-price ord-pend" title="Elegir tarifa (normal/urgente)" onclick="event.stopPropagation();chooseUrg(\''+I+'\')">Pendiente</button>':'<span class="ord-price">'+eur(o.precio_final)+'</span>')
     +'<span class="ord-acts">'
     +'<button class="ord-cal'+(_sched?' on':'')+'" title="'+(_sched?'En el calendario · clic para retirar el tiempo':'Fuera del calendario · clic para programar el tiempo')+'" onclick="event.stopPropagation();toggleCalOrder(\''+I+'\')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>'
@@ -2904,31 +2957,29 @@ function renderOrders(){
   var activos=all.filter(function(o){return ordState(o)==='Activo';}).length;
   var pendientes=all.filter(function(o){return ordState(o)==='Pendiente';}).length;
   var rechazados=all.filter(function(o){return ordState(o)==='Rechazado';}).length;
-  var kpi=function(l,v,c){return '<div class="kpi" style="text-align:center;padding:12px"><div class="k-l">'+(c?'<i class="ost-dot" style="--c:'+c+'" aria-hidden="true"></i>':'')+l+'</div><div class="k-v" style="font-size:20px'+(c?(';color:'+c):'')+'">'+v+'</div></div>';};
+  var kpi=function(l,v,c,est){return '<div class="kpi ord-kpi"><div class="k-l">'+(est?ostIco(est,22):'')+'<span>'+l+'</span></div><div class="k-v"'+(c?(' style="color:'+c+'"'):'')+'>'+v+'</div></div>';};
   var stale=ordStaleList(), notif='';
   if(stale.length){ notif='<div class="ord-notifs">'+stale.map(function(o){ var I=o.id;
-    return '<div class="ord-notif"><div class="onx"><b>'+esc(o.cliente||('Pedido #'+(o.number||'')))+'</b> · '+esc(o.descripcion||'sin descripción')+'<div class="onx-sub">Sin cambios de estado en '+NOTIF_DAYS+'+ días ('+ordState(o).toLowerCase()+') — reclasifícalo o déjalo como está.</div></div>'
-      +'<div class="onx-acts">'+ostHTML(o,'notifSet',true)+'</div></div>';
+    return '<div class="ord-notif">'+ostHTML(o,'notifSet')+'<div class="onx"><b>'+esc(o.cliente||('Pedido #'+(o.number||'')))+'</b> · '+esc(o.descripcion||'sin descripción')+'<div class="onx-sub">Sin cambios de estado en '+NOTIF_DAYS+'+ días ('+ordState(o).toLowerCase()+'). Pulsa el icono para reclasificarlo o para dejarlo como está.</div></div></div>';
   }).join('')+'</div>'; }
   var tarP=ordTarPendList();
   if(tarP.length){ notif+='<div class="ord-notifs">'+tarP.map(function(o){ var I=o.id;
-    return '<div class="ord-notif ord-notif-t"><div class="onx"><b>'+esc(o.cliente||('Pedido #'+(o.number||'')))+'</b> · '+esc(o.descripcion||'sin descripción')+'<div class="onx-sub">Pedido '+ordState(o).toLowerCase()+' con la tarifa <b>pendiente</b>: elige si es normal o urgente.</div></div>'
-      +'<div class="onx-acts"><button type="button" class="btn ghost onb-tar" onclick="chooseUrg(\''+I+'\')">Elegir tarifa</button></div></div>'; }).join('')+'</div>'; }
+    return '<div class="ord-notif ord-notif-t">'+ostIco('Pendiente',26).replace('class="sti"','class="sti sti-t"')+'<div class="onx"><b>'+esc(o.cliente||('Pedido #'+(o.number||'')))+'</b> · '+esc(o.descripcion||'sin descripción')+'<div class="onx-sub">Pedido '+ordState(o).toLowerCase()+' con la tarifa <b>pendiente</b> desde hace '+NOTIF_DAYS+'+ días: elige si es normal o urgente.</div></div>'
+      +'<div class="onx-acts"><button type="button" class="btn ghost onb-tar" onclick="tarSnooze(\''+I+'\')">Recordar más tarde</button><button type="button" class="btn onb-tar" onclick="chooseUrg(\''+I+'\')">Elegir tarifa</button></div></div>'; }).join('')+'</div>'; }
   var body=ordBodyHTML();
   var sortSel='<select class="selx ord-sortsel" onchange="setOrdSort(this.value)">'+[['fecha','Fecha de creación'],['cliente','Cliente'],['numero','Nº de pedido'],['precio','Precio']].map(function(p){return '<option value="'+p[0]+'"'+(ordSort===p[0]?' selected':'')+'>'+p[1]+'</option>';}).join('')+'</select>';
   document.getElementById('view').innerHTML=
-    '<div class="h1">Pedidos</div><div class="h-sub">Clasifica cada pedido con sus cuatro botones de color (la leyenda está en los recuentos) o marca varios con su casilla y usa el desplegable. Pulsa un pedido para ver y editar todos sus parámetros.</div>'
+    '<div class="h1">Pedidos</div><div class="h-sub">Pulsa el icono de la izquierda de un pedido para cambiar su estado (los iconos de los recuentos son la leyenda). Pulsa el pedido para ver y editar todos sus parámetros.</div>'
     +notif
     +'<div class="kpis kpis5" style="margin-bottom:14px">'
       +kpi('Pedidos totales', totales)
-      +kpi('Pedidos activos', activos,'#4D9FFF')
-      +kpi('Pedidos pendientes', pendientes,'#F4B740')
-      +kpi('Pedidos finalizados', finalizados,'#34D399')
-      +kpi('Pedidos rechazados', rechazados,'#FF6B8A')
+      +kpi('Pedidos activos', activos,'#4D9FFF','Activo')
+      +kpi('Pedidos pendientes', pendientes,'#F4B740','Pendiente')
+      +kpi('Pedidos finalizados', finalizados,'#34D399','Finalizado')
+      +kpi('Pedidos rechazados', rechazados,'#FF6B8A','Rechazado')
     +'</div>'
     +'<div class="ord-toolbar" style="flex-wrap:wrap;gap:8px"><input class="inp ord-search" placeholder="Buscar nº, cliente o descripción…" value="'+esc(ordQ)+'" oninput="ordSearch(this.value)">'
       +'<label class="ord-sortlbl">Ordenar por</label>'+sortSel
-      +'<select class="selx ord-sortsel" title="Reclasifica los pedidos marcados con su casilla" onchange="reclassifySel(this.value)"><option value="">Reclasificar marcados…</option><option value="Pendiente">Pendientes</option><option value="Activo">Activos</option><option value="Finalizado">Finalizados</option><option value="Rechazado">Rechazados</option></select>'
       +'<span class="sp"></span>'
       +'<button class="btn ghost" onclick="ordCSV()">⬇ CSV</button>'
       +'<button class="btn" onclick="newOrder()">＋ Nuevo</button></div>'
@@ -3749,11 +3800,10 @@ function dashStats(from,to){ var os=(S.orders||[]).filter(function(o){ if(!o)ret
     amt:roundMoney(acc.reduce(function(s,o){ return s+num(o.precio_final); },0)), pct:os.length?Math.round(acc.length/os.length*100):0 }; }
 function dashPanelHTML(title,sub,st){
   return '<section class="dpan" aria-label="'+escA(title)+'"><div class="dpan-h"><span class="dpan-t">'+title+'</span><span class="dpan-s">'+sub+'</span></div>'
-    +'<div class="dpan-g"><div class="dstat"><span class="dstat-v">'+st.n+'</span><span class="dstat-l">Pedidos</span></div>'
-    +'<div class="dstat"><span class="dstat-v">'+st.acc+'</span><span class="dstat-l">Aceptados</span></div>'
-    +'<div class="dstat dstat-w"><span class="dstat-v">'+eur(st.amt)+'</span><span class="dstat-l">Importe aceptado</span></div></div>'
-    +'<div class="dpan-bar" role="img" aria-label="'+st.pct+' % de pedidos aceptados"><i style="width:'+st.pct+'%"></i></div>'
-    +'<div class="dpan-f"><span><b>'+st.pct+' %</b> aceptación</span><span>'+st.pend+' pendiente'+(st.pend===1?'':'s')+' · '+st.rej+' rechazado'+(st.rej===1?'':'s')+'</span></div></section>'; }
+    +'<div class="dpan-g"><div class="dstat"><span class="dstat-l">Pedidos</span><span class="dstat-v">'+st.n+'</span><span class="dstat-s">guardados</span></div>'
+    +'<div class="dstat"><span class="dstat-l">Aceptados</span><span class="dstat-v">'+st.acc+'</span><span class="dstat-s">activos o finalizados</span></div>'
+    +'<div class="dstat dstat-w"><span class="dstat-l">Importe aceptado</span><span class="dstat-v">'+eur(st.amt)+'</span><span class="dstat-s">suma de los aceptados</span></div>'
+    +'<div class="dstat"><span class="dstat-l">Aceptación</span><span class="dstat-v">'+st.pct+' %</span><span class="dpan-bar" role="img" aria-label="'+st.pct+' % de pedidos aceptados"><i style="width:'+st.pct+'%"></i></span><span class="dstat-s">'+st.pend+' pendiente'+(st.pend===1?'':'s')+' · '+st.rej+' rechazado'+(st.rej===1?'':'s')+'</span></div></div></section>'; }
 function renderDash(){
   var now=Date.now(), monthAgo=_md(now).getTime()-29*864e5, y0=new Date(new Date().getFullYear(),0,1).getTime();
   var m30=dashStats(monthAgo,now+864e5), yr=dashStats(y0,now+864e5);
