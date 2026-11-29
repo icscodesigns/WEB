@@ -1161,11 +1161,20 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 @media(max-width:1180px){ .ord-notif>.stp{width:44px;height:44px} .ord-notif .onb-tar{min-height:44px} }
 /* Escritorio: el cliente y la descripción se reparten el espacio libre (sin columna de fecha fija) y las
    acciones se ven sin pasar el ratón. */
+/* Escritorio: columnas fijas iguales en todos los pedidos (y en su cabecera), para leer los mismos campos en vertical. */
+.ord-head{display:none}
 @media(min-width:1181px){
+  .ord-list,.ord-head{--ord-cols:34px 20px 104px 200px minmax(120px,1fr) minmax(140px,1.6fr) 104px 98px}
+  .ord-head{display:grid;grid-template-columns:var(--ord-cols);gap:14px;align-items:center;padding:0 13px 6px;margin:0 0 4px;font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--t2);border-bottom:1px solid var(--border)}
+  .ord-head span:nth-child(7){text-align:right}
+  .ord-row{display:grid;grid-template-columns:var(--ord-cols);gap:14px;padding:8px 12px}
+  .ord-row>*{min-width:0}
+  .ord-row .ord-no,.ord-row .ord-date{width:auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ord-row .ord-cli,.ord-row .ord-desc{width:auto;min-width:0}
+  .ord-row .ord-price{width:auto;min-width:0;justify-self:end}
+  .ord-row .ord-acts{display:flex;gap:4px;justify-content:flex-end}
+  .ord-row .ord-acts>*{flex:0 0 30px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;padding:0}
   .ord-row{gap:14px;padding:8px 12px}
-  .ord-row .ord-date{width:auto;min-width:92px;flex:0 0 auto}
-  .ord-row .ord-cli{flex:1 1 0;min-width:120px}
-  .ord-row .ord-desc{flex:1.6 1 0}
   .ord-row .ord-acts>button{opacity:.85;color:var(--t2)}
   .ord-row .ord-acts>button:hover{opacity:1}
   .ord-row .ord-acts .ord-cal.on{color:var(--ac)}
@@ -2960,7 +2969,8 @@ function ordBodyHTML(){
   var body;
   if(!list.length){ body='<div class="empty">No hay pedidos. Crea uno o guarda un cálculo desde la Calculadora.</div>'; }
   else {
-    body=ordSectionHTML('Pendientes','#F4B740',list.filter(function(o){return ordState(o)==='Pendiente';}))
+    body='<div class="ord-head" aria-hidden="true"><span>Estado</span><span></span><span>Nº</span><span>Fecha → entrega</span><span>Cliente</span><span>Descripción</span><span>Precio</span><span></span></div>'
+        +ordSectionHTML('Pendientes','#F4B740',list.filter(function(o){return ordState(o)==='Pendiente';}))
         +ordSectionHTML('Activos','#4D9FFF',list.filter(function(o){return ordState(o)==='Activo';}))
         +ordSectionHTML('Finalizados','#34D399',list.filter(function(o){return ordState(o)==='Finalizado';}),'fin')
         +ordSectionHTML('Rechazados','#FF6B8A',list.filter(function(o){return ordState(o)==='Rechazado';}),'rej');
