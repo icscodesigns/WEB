@@ -1631,7 +1631,7 @@ function go(v){ if(view==='cfg'&&_cfgSnap&&typeof _cfgRecheck==='function'){ cle
 /* En 3DCalc no se borra NADA de forma automática: la purga de seguimiento quedó
    desactivada a petición del usuario (se conserva la función por si se quisiera
    lanzar a mano algún día). */
-function render(){
+function render(){ try{ _fixStarts(); }catch(e){}
   if(view==='dash')renderDash(); else if(view==='calc')renderCalc(); else if(view==='ord')renderOrders(); else if(view==='cal')renderCalendar(); else if(view==='plantillas')renderPlantillas(); else if(view==='cat')renderCatalog(); else renderCfg(); }
 /* Rótulos de tarifa que acompañan a los desplegables: se generan aparte para
    poder refrescarlos sin repintar todo el formulario (repintar haría perder el
@@ -2446,7 +2446,9 @@ function _cloneCaps(C){ return {w:JSON.parse(JSON.stringify(C.w)),p:JSON.parse(J
 function _placeOrder(C,o,urg,useUrgDur,startOverride){
   var pd=withTar(ordTar(o),function(){ return prodDays(o.prod,o.horas,o.diseno_modelado,useUrgDur); }); if(!pd||pd.total<=0)return null;
   var mod=pd.tipo, tasks=pd.tasks;
-  var manualStart=!startOverride && !!(o.prod&&o.prod.startDay);
+  /* Pedido con fecha de inicio fijada (todos los guardados): se respeta aunque sea anterior a hoy, con cualquier tarifa
+     (también en las pasadas de la urgente, que prueban días a partir de ella). Sin fecha, nunca se programa en el pasado. */
+  var manualStart=!!(o.prod&&o.prod.startDay);
   var anchor=_md(startOverride||(o.prod&&o.prod.startDay)||o.created_at||o.fecha||Date.now());
   if(isNaN(anchor.getTime()))anchor=_md(Date.now());
   // Con inicio manual se respeta la fecha aunque sea anterior a hoy; en automático nunca se programa en el pasado.
@@ -2497,7 +2499,7 @@ function scheduleOrders(){
   var stds=list.filter(function(o){return o.urgencia_nivel!=='Urgente';}).sort(byCal);
   var C={w:{},p:{}}, sched={}, info={compressed:[],delayed:{},overdue:[]};
   urgs.forEach(function(o){
-    var base=_md((o.prod&&o.prod.startDay)||o.created_at||Date.now()); var tf=_md(Date.now()); if(base<tf)base=tf;
+    var base=_md((o.prod&&o.prod.startDay)||o.created_at||Date.now()); var tf=_md(Date.now()); if(base<tf&&!(o.prod&&o.prod.startDay))base=tf;
     var chosen=null, first=null;
     for(var shift=0; shift<40; shift++){
       var Ct=_cloneCaps(C);
@@ -2513,7 +2515,12 @@ function scheduleOrders(){
   SCHED_INFO=info;
   return sched;
 }
-function _ensurePromised(){ var sc=scheduleOrders(), ch=false;
+/* Los pedidos guardados tienen siempre fijada su fecha de inicio: si alguno no la tiene (guardado antes de este cambio, o
+   con el campo vaciado), se fija en el primer día que le da hoy la programación. Así el recálculo diario no lo arrastra al
+   día actual, elija o no la tarifa. */
+function _fixStarts(sc){ var need=(S.orders||[]).filter(function(o){ return o&&o.prod&&!o.cal_off&&ordLive(o)&&!o.prod.startDay; }); if(!need.length)return false;
+  sc=sc||scheduleOrders(); var ch=false; need.forEach(function(o){ var s=sc[o.id]; if(s&&s.start){ o.prod.startDay=s.start; ch=true; } }); if(ch)save(); return ch; }
+function _ensurePromised(){ var sc=scheduleOrders(), ch=false; if(_fixStarts(sc))sc=scheduleOrders();
   (S.orders||[]).forEach(function(o){ if(o&&o.prod&&!o.cal_off&&ordLive(o)&&!o.promised){ var s=sc[o.id]; if(s){ var f=_finFromSched(s); if(f){ o.promised=_dk(f); ch=true; } } } });
   if(ch)save(); return ch; }
 /* Programación del pedido como si tuviera la tarifa lvl (en estándar sin referencia interna, con la que recibirá al aplicarla: 2.ª pasada, como _simSchedOne). En la tarifa que NO es la suya, o.promised (la fecha interna de la otra
