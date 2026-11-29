@@ -1894,7 +1894,7 @@ function addManualColor(inp){
 function _colorFieldSync(f){
   f=f||document.querySelector(ED()?'#modal .cfield':'.cfield'); if(!f)return;
   var sel=selectedColors(CS());
-  var resumen=(sel.length===0?'Sin color · pendiente por determinar':(sel.length===1?(sel[0]===COLOR_PTD?COLOR_PTD:'1 color seleccionado'):sel.length+' colores seleccionados'));
+  var resumen=(sel.length===0?'Pendiente':(sel.length===1?(sel[0]===COLOR_PTD?'Pendiente':'1 color seleccionado'):sel.length+' colores seleccionados'));
   var txt=f.querySelector('.cfield-txt');
   if(txt){ txt.textContent=resumen; txt.classList.toggle('has',sel.length>0); }
   var panel=f.querySelector('.cpick-panel');
@@ -1945,8 +1945,8 @@ function colorFieldHTML(c){
   var sel=selectedColors(c), cat=colorCatalog();
   if(cat===null){ loadColorCatalog(); }
   /* Cerrado: solo el número de colores elegidos. */
-  var resumen = sel.length===0 ? 'Sin color · pendiente por determinar'
-              : (sel.length===1 ? (sel[0]===COLOR_PTD?COLOR_PTD:'1 color seleccionado') : sel.length+' colores seleccionados');
+  var resumen = sel.length===0 ? 'Pendiente'
+              : (sel.length===1 ? (sel[0]===COLOR_PTD?'Pendiente':'1 color seleccionado') : sel.length+' colores seleccionados');
   var lista;
   if(cat===null) lista='<div class="cpick-load">Cargando colores del catálogo…</div>';
   else if(!cat.length) lista='<div class="cpick-load">No se pudo leer el catálogo. Escribe el color a mano abajo.</div>';
