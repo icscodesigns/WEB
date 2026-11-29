@@ -1181,9 +1181,40 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 }
 .ord-trk-ph{flex:0 0 23px;width:23px}
 @media(max-width:1180px){ .ord-trk-ph{display:none} }
-.ord-notif-t{background:rgba(244,183,64,.06);border-style:dashed}
+.ord-notif-t{border-style:dashed}
+/* Banner de recuentos de Pedidos */
+.ord-stats{display:grid;grid-template-columns:minmax(150px,.8fr) 3.2fr;gap:14px;margin:4px 0 14px;padding:16px;border-radius:18px;background:var(--panel);border:1px solid var(--border)}
+.ost-total{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:14px 18px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 22%,transparent),color-mix(in srgb,var(--ac) 6%,transparent));border:1px solid color-mix(in srgb,var(--ac) 35%,transparent)}
+.ost-tl{font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--t2)}
+.ost-tv{font-size:46px;font-weight:800;line-height:1;letter-spacing:-1px;color:var(--t1)}
+.ost-ts{font-size:12px;color:var(--t2)}
+.ost-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ost-tile{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--c) 9%,var(--glass));border:1px solid color-mix(in srgb,var(--c) 28%,transparent);min-width:0}
+.ost-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ost-v{font-size:32px;font-weight:800;line-height:1;color:var(--c)}
+[data-theme=light] .ost-v{color:color-mix(in srgb,var(--c) 70%,#000)}
+.ost-l{font-size:12.5px;font-weight:600;color:var(--t1)}
+.ost-bar{display:block;height:4px;border-radius:2px;background:var(--border);overflow:hidden;margin-top:auto}.ost-bar i{display:block;height:100%;background:var(--c);border-radius:2px}
+@media(max-width:900px){ .ord-stats{grid-template-columns:1fr} .ost-total{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:10px} .ost-tv{font-size:38px} }
+@media(max-width:560px){ .ord-stats{padding:12px;gap:10px} .ost-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .ost-v{font-size:28px} }
+/* Recordatorios discretos (plegados en una línea) */
+.ord-rems{margin:0 0 14px}
+.ord-rems>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--t2);font-size:12.5px;cursor:pointer}
+.ord-rems>summary::-webkit-details-marker{display:none}
+.ord-rems>summary svg{color:#F4B740;flex:0 0 auto}
+.ord-rems>summary b{color:var(--t1);font-weight:600}
+.ord-rems>summary em{font-style:normal}
+.ord-rems>summary:hover{border-color:var(--t3)}
+.ord-rems>summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.ord-rems-car{margin-left:auto;width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .15s}
+.ord-rems[open] .ord-rems-car{transform:rotate(-135deg)}
+.ord-rems-in{margin-top:8px}
+.ord-rems-in .ord-notifs{margin-bottom:8px}
+.ord-rems-in .ord-notif{background:transparent;border:1px solid var(--border);padding:8px 12px}
+.ord-rems-in .ord-notif-t{border-style:dashed}
+@media(max-width:1180px){ .ord-rems>summary{min-height:44px} }
 .ord-price.ord-pend{display:inline-flex;align-items:center;justify-content:center;text-align:center;height:30px;padding:0 10px;line-height:1}
-@media(max-width:560px){ .ord-notif{flex-wrap:wrap} .ord-notif .onx{flex:1 1 calc(100% - 50px);min-width:0} .ord-notif .onx-acts{flex:1 1 100%;justify-content:flex-end} .ord-notif .onb-tar{min-height:44px} .ord-notif>.stp{width:44px;height:44px} }
+@media(max-width:560px){ .ord-notif{flex-wrap:wrap} .ord-notif .onx{flex:1 1 calc(100% - 60px);min-width:0} .ord-notif .onx-acts{flex:1 1 100%;justify-content:flex-end} .ord-notif .onb-tar{min-height:44px} .ord-notif>.stp{width:44px;height:44px} }
 .crow-ptd{border-bottom:1px solid var(--border);margin-bottom:4px;padding-bottom:8px}.crow .ptd-i{display:inline-flex;align-items:center;justify-content:center;font:700 10px 'Outfit',sans-serif;font-style:normal;color:var(--t2);background:transparent!important;border:1.5px dashed var(--t3)}
 .tpp-pie{margin:0 0 4px}.tpp-pie p{margin:0 0 2px;line-height:1.4;color:#8A8E98;cursor:pointer}.tpp-pie p:hover{color:#1A1C24}
 .cfg-bar:not(.dirty){display:none}
@@ -2977,6 +3008,7 @@ function ordBodyHTML(){
   }
   return body;
 }
+var _ordRemOpen=false;
 function renderOrders(){
   var all=S.orders.slice();
   var totales=all.length;
@@ -2984,7 +3016,11 @@ function renderOrders(){
   var activos=all.filter(function(o){return ordState(o)==='Activo';}).length;
   var pendientes=all.filter(function(o){return ordState(o)==='Pendiente';}).length;
   var rechazados=all.filter(function(o){return ordState(o)==='Rechazado';}).length;
-  var kpi=function(l,v,c,est){return '<div class="kpi ord-kpi"><div class="k-l">'+(est?ostIco(est,22):'')+'<span>'+l+'</span></div><div class="k-v"'+(c?(' style="color:'+c+'"'):'')+'>'+v+'</div></div>';};
+  /* Banner de recuentos: total destacado y una tarjeta por estado (icono = leyenda del selector de estado). */
+  var tile=function(est,lbl,n){ var c=ostOf(est)[1], pct=totales?Math.round(n/totales*100):0;
+    return '<div class="ost-tile" style="--c:'+c+'">'+ostIco(est,30)+'<div class="ost-tx"><span class="ost-v">'+n+'</span><span class="ost-l">'+lbl+'</span></div><span class="ost-bar" role="img" aria-label="'+pct+' % del total"><i style="width:'+pct+'%"></i></span></div>'; };
+  var stats='<section class="ord-stats" aria-label="Recuento de pedidos"><div class="ost-total"><span class="ost-tl">Pedidos</span><span class="ost-tv">'+totales+'</span><span class="ost-ts">en total</span></div>'
+    +'<div class="ost-grid">'+tile('Activo','Activos',activos)+tile('Pendiente','Pendientes',pendientes)+tile('Finalizado','Finalizados',finalizados)+tile('Rechazado','Rechazados',rechazados)+'</div></section>';
   var stale=ordStaleList(), notif='';
   if(stale.length){ notif='<div class="ord-notifs">'+stale.map(function(o){ var I=o.id;
     return '<div class="ord-notif">'+ostHTML(o,'notifSet')+'<div class="onx"><b>'+esc(o.cliente||('Pedido #'+(o.number||'')))+'</b> · '+esc(o.descripcion||'sin descripción')+'<div class="onx-sub">Sin cambios de estado en '+NOTIF_DAYS+'+ días ('+ordState(o).toLowerCase()+'). Pulsa el icono para reclasificarlo o para dejarlo como está.</div></div></div>';
@@ -2993,18 +3029,16 @@ function renderOrders(){
   if(tarP.length){ notif+='<div class="ord-notifs">'+tarP.map(function(o){ var I=o.id;
     return '<div class="ord-notif ord-notif-t">'+ostIco('Pendiente',26).replace('class="sti"','class="sti sti-t"')+'<div class="onx"><b>'+esc(o.cliente||('Pedido #'+(o.number||'')))+'</b> · '+esc(o.descripcion||'sin descripción')+'<div class="onx-sub">Pedido '+ordState(o).toLowerCase()+' con la tarifa <b>pendiente</b> desde hace '+NOTIF_DAYS+'+ días: elige si es normal o urgente.</div></div>'
       +'<div class="onx-acts"><button type="button" class="btn ghost onb-tar" onclick="tarSnooze(\''+I+'\')">Recordar más tarde</button><button type="button" class="btn onb-tar" onclick="chooseUrg(\''+I+'\')">Elegir tarifa</button></div></div>'; }).join('')+'</div>'; }
+  /* Recordatorios discretos: una sola línea plegable con el número de avisos; al abrirla se ven todos. */
+  var nRem=stale.length+tarP.length;
+  var rems=nRem?('<details class="ord-rems"'+(_ordRemOpen?' open':'')+' ontoggle="_ordRemOpen=this.open"><summary><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>'
+    +'<span><b>'+nRem+' recordatorio'+(nRem===1?'':'s')+'</b>'+[stale.length?(stale.length+' sin clasificar'):'',tarP.length?(tarP.length+' con tarifa pendiente'):''].filter(Boolean).map(function(x){ return '<em> · '+x+'</em>'; }).join('')+'</span><i class="ord-rems-car" aria-hidden="true"></i></summary><div class="ord-rems-in">'+notif+'</div></details>'):'';
   var body=ordBodyHTML();
   var sortSel='<select class="selx ord-sortsel" onchange="setOrdSort(this.value)">'+[['fecha','Fecha de creación'],['cliente','Cliente'],['numero','Nº de pedido'],['precio','Precio']].map(function(p){return '<option value="'+p[0]+'"'+(ordSort===p[0]?' selected':'')+'>'+p[1]+'</option>';}).join('')+'</select>';
   document.getElementById('view').innerHTML=
     '<div class="h1">Pedidos</div><div class="h-sub">Pulsa el icono de la izquierda de un pedido para cambiar su estado (los iconos de los recuentos son la leyenda). Pulsa el pedido para ver y editar todos sus parámetros.</div>'
-    +notif
-    +'<div class="kpis kpis5" style="margin-bottom:14px">'
-      +kpi('Pedidos totales', totales)
-      +kpi('Pedidos activos', activos,'#4D9FFF','Activo')
-      +kpi('Pedidos pendientes', pendientes,'#F4B740','Pendiente')
-      +kpi('Pedidos finalizados', finalizados,'#34D399','Finalizado')
-      +kpi('Pedidos rechazados', rechazados,'#FF6B8A','Rechazado')
-    +'</div>'
+    +stats
+    +rems
     +'<div class="ord-toolbar" style="flex-wrap:wrap;gap:8px"><input class="inp ord-search" placeholder="Buscar nº, cliente o descripción…" value="'+esc(ordQ)+'" oninput="ordSearch(this.value)">'
       +'<label class="ord-sortlbl">Ordenar por</label>'+sortSel
       +'<span class="sp"></span>'
