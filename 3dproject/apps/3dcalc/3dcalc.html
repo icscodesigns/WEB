@@ -1176,7 +1176,7 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 .ord-price.ord-pend{display:inline-flex;align-items:center;justify-content:center;text-align:center;height:30px;padding:0 10px;line-height:1}
 @media(max-width:560px){ .ord-notif{flex-wrap:wrap} .ord-notif .onx{flex:1 1 calc(100% - 50px);min-width:0} .ord-notif .onx-acts{flex:1 1 100%;justify-content:flex-end} .ord-notif .onb-tar{min-height:44px} .ord-notif>.stp{width:44px;height:44px} }
 .crow-ptd{border-bottom:1px solid var(--border);margin-bottom:4px;padding-bottom:8px}.crow .ptd-i{display:inline-flex;align-items:center;justify-content:center;font:700 10px 'Outfit',sans-serif;font-style:normal;color:var(--t2);background:transparent!important;border:1.5px dashed var(--t3)}
-.tpp-pie{margin-top:8px;padding-top:6px;border-top:1px solid rgba(0,0,0,.12)}.tpp-pie p{margin:0 0 3px;font-size:.82em;line-height:1.4;color:#6E727C;cursor:pointer}.tpp-pie p:hover{color:#1A1C24}
+.tpp-pie{margin:0 0 4px}.tpp-pie p{margin:0 0 2px;line-height:1.4;color:#8A8E98;cursor:pointer}.tpp-pie p:hover{color:#1A1C24}
 .cfg-bar:not(.dirty){display:none}
 .cfg-bar-t{font-size:13px;color:var(--t2)}
 .cfg-bar.dirty .cfg-bar-t{color:#F4B740;font-weight:600}
@@ -3549,11 +3549,11 @@ function tplPaperHTML(){ var br=pdfBrand(), T=pdfTpl(), internal=(tplTab==='inte
       if(Tt.length)body+=pan(isU?'u':'n',G2.length?(isU?'Tarifa urgente':'Tarifa estándar'):_tplRich(T.client.t_cond,tk),Tt,tk,!G2.length);
       if(G2.length)body+=pan('g',_tplRich(T.client.t_cond,tk),G2,tk,true); }
     var pie=condPickPie(cs,o,amb?s.pn:pr,amb?s.pu:pr).filter(function(p){ return String(applyTokens(cs[p.i].t||'',pdfTokens(o,null,p.price,plazo))).trim(); });
-    if(pie.length){ body+='<div class="tpp-pie">'+pie.map(function(p){ shown[p.i]=1; return '<p data-i="'+p.i+'" title="Frase '+(p.i+1)+' (pie del presupuesto): clic para editarla" onclick="tplJump('+p.i+')">'+_tplRich(cs[p.i].t,pdfTokens(o,null,p.price,plazo))+'</p>'; }).join('')+'</div>'; }
+    var pieH=pie.length?('<div class="tpp-pie">'+pie.map(function(p){ shown[p.i]=1; return '<p data-i="'+p.i+'" title="Frase '+(p.i+1)+' (pie del presupuesto): clic para editarla" onclick="tplJump('+p.i+')">'+_tplRich(cs[p.i].t,pdfTokens(o,null,p.price,plazo))+'</p>'; }).join('')+'</div>'):'';
     _tplShown=shown;
     h+=body||'<div class="tpp-none">Con este ejemplo no sale ninguna frase.</div>';
   }
-  return h+'<div class="tpp-ft" data-f="footer">'+TT(X.footer)+'</div></div>'; }
+  return h+'<div class="tpp-ft">'+(internal?'':(typeof pieH==='string'?pieH:''))+'<div data-f="footer">'+TT(X.footer)+'</div></div></div>'; }
 function _tplPrevFoot(){ var cs=pdfTpl().client.conds||[], act=0, sh=0; if(!cs.length)return 'Aún no hay frases.';
   cs.forEach(function(c,i){ if(c.on!==false){ act++; if(_tplShown&&_tplShown[i])sh++; } }); var off=cs.length-act;
   return 'Con este ejemplo salen <b>'+sh+' de '+act+'</b> frases activas'+(off?(' ('+off+' desactivada'+(off>1?'s':'')+')'):'')+'. Pulsa una frase para editarla.'; }
@@ -4575,13 +4575,15 @@ function _renderTicketPage(doc,o,kind){
       boxFull(T_GEN,GREY,_txG);
     }
   }
-  /* Pie del presupuesto: frases en letra pequeña, sin recuadro, al final del PDF de cliente. */
+  /* Pie del presupuesto: las frases van en el pie de página, encima del texto del pie y con su mismo estilo. Si el
+     contenido de la última hoja llega hasta esa zona, el pie pasa a una hoja nueva. */
   if(!internal){ var _pdd=(o.urgencia_nivel==='Ambos')?orderDual(o):null, _ppn=_pdd?_pdd.normal:precio, _ppu=_pdd?_pdd.urgente:precio;
     var _pie=condPickPie(TPL.client.conds||[],o,_ppn,_ppu).map(function(p){ return applyTokens(TPL.client.conds[p.i].t||'',pdfTokens(o,r,p.price,_deliv,(o.urgencia_nivel==='Urgente'||(_pdd&&p.price===_ppu&&_ppu!==_ppn)))); }).filter(function(t){ return String(t).trim(); });
-    if(_pie.length){ var _pw=W-2*M, _pl=3.9; doc.setFontSize(8.3); var _ph=4; _pie.forEach(function(t){ _ph+=_pdfRich(doc,t,0,0,_pw,_pl,true)+_pl+1; });
-      var _py=(typeof py==='number'?py:y)+2; if(_py+_ph>PDF_BOTTOM){ doc.addPage(); _py=PDF_TOP; }
-      doc.setDrawColor(215,218,224); doc.setLineWidth(0.2); doc.line(M,_py,W-M,_py); _py+=5;
-      _pie.forEach(function(t){ doc.setFontSize(8.3); doc.setTextColor(110,114,124); _py=_pdfRich(doc,t,M,_py,_pw,_pl)+_pl+1; }); } }
+    if(_pie.length){ var _pw=W-2*M, _pl=3.4; doc.setFontSize(7.8); var _ph=0; _pie.forEach(function(t){ _ph+=_pdfRich(doc,t,0,0,_pw,_pl,true)+_pl; });
+      var _top=289-5-_ph, _end=(typeof py==='number'?py:y); if(_end>_top-3){ doc.addPage(); }
+      var _py=_top+3;
+      doc.setDrawColor(225,227,232); doc.setLineWidth(0.2); doc.line(M,_top-1.5,W-M,_top-1.5);
+      _pie.forEach(function(t){ doc.setFontSize(7.8); doc.setTextColor(140,144,154); _py=_pdfRich(doc,t,M,_py,_pw,_pl)+_pl; }); } }
   doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(165,168,176);
   doc.text(TT(CS.footer),M,289);
 }
