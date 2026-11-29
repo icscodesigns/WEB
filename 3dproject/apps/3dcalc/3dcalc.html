@@ -1122,7 +1122,14 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 .sub-d{font-size:12.5px;font-weight:700;flex:0 0 auto;text-align:right}.sub-d.ok{color:var(--t2)}.sub-d.soon{color:#F4B740}.sub-d.exp{color:#FF6B8A}
 [data-theme=light] .sub-d.soon{color:#8A5200}[data-theme=light] .sub-d.exp{color:#B3263E}
 .cj-ed{display:inline-flex;align-items:center}
-.prod-rem{border:1px solid rgba(244,183,64,.45);background:rgba(244,183,64,.08);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:12.5px;line-height:1.5}
+.prod-rem{margin:0 0 12px;font-size:12.5px;line-height:1.5}
+.prod-rem>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:10px;border:1px solid rgba(244,183,64,.45);background:rgba(244,183,64,.1);color:#F4B740;cursor:pointer;font-weight:700}
+.prod-rem>summary::-webkit-details-marker{display:none}
+.prod-rem>summary:hover{background:rgba(244,183,64,.18)}
+.prod-rem>summary:focus-visible{outline:2px solid #F4B740;outline-offset:2px}
+[data-theme=light] .prod-rem>summary{color:#8A5200}
+.prod-rem-in{margin-top:8px;border:1px solid rgba(244,183,64,.45);background:rgba(244,183,64,.08);border-radius:12px;padding:12px 14px}
+@media(max-width:1180px){ .prod-rem>summary{min-height:44px;min-width:44px;justify-content:center} }
 .prod-rem-h{font-weight:700;color:#F4B740;margin-bottom:4px}
 [data-theme=light] .prod-rem-h{color:#8A5200}
 .prod-rem-s{color:var(--t2);margin-top:6px}
@@ -2403,10 +2410,13 @@ function prodReminder(){ var exp=[], unc=[], today=_dk(_md(Date.now())), sc=null
   return {exp:exp,unc:unc}; }
 function prodReminderHTML(){ var r=prodReminder(); if(!r.exp.length&&!r.unc.length)return '';
   var li=function(o){ return '<li><b>#'+esc(o.number||'')+'</b> '+esc(o.cliente||'—')+' <span>· '+esc(ordState(o).toLowerCase())+'</span></li>'; };
-  return '<div class="prod-rem" role="note"><div class="prod-rem-h">Antes de programar, revisa los pedidos</div>'
+  var n=r.exp.length+r.unc.length;
+  /* Minimizado: solo un icono de alerta con el número de pedidos; al pulsarlo se despliega el detalle. */
+  return '<details class="prod-rem"'+(_prodRemOpen?' open':'')+' ontoggle="_prodRemOpen=this.open"><summary title="Hay '+n+' pedido'+(n===1?'':'s')+' que revisar antes de programar" aria-label="Aviso: '+n+' pedido'+(n===1?'':'s')+' que revisar antes de programar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><b>'+n+'</b></summary><div class="prod-rem-in"><div class="prod-rem-h">Antes de programar, revisa los pedidos</div>'
     +(r.exp.length?'<div class="prod-rem-s">Producción caducada (<b>'+r.exp.length+'</b>): su tiempo programado ya terminó y no están finalizados.</div><ul>'+r.exp.slice(0,4).map(li).join('')+(r.exp.length>4?'<li>…y '+(r.exp.length-4)+' más</li>':'')+'</ul>':'')
     +(r.unc.length?'<div class="prod-rem-s">Sin clasificar (<b>'+r.unc.length+'</b>): pendientes que ocupan el calendario o llevan '+NOTIF_DAYS+'+ días sin cambios.</div><ul>'+r.unc.slice(0,4).map(li).join('')+(r.unc.length>4?'<li>…y '+(r.unc.length-4)+' más</li>':'')+'</ul>':'')
-    +'<button type="button" class="btn ghost prod-rem-b" onclick="go(\'ord\')">Revisar en Pedidos</button></div>'; }
+    +'<button type="button" class="btn ghost prod-rem-b" onclick="go(\'ord\')">Revisar en Pedidos</button></div></details>'; }
+var _prodRemOpen=false;
 function prodFormHTML(c){
   var on=!!c.prod_on; var p=c.prod||{tipo:'Técnico',diseno:'Nulo',tests:[],printh:''};
   if(c.tipo_proyecto)p.tipo=c.tipo_proyecto;   /* el tipo vive en «Información del proyecto» */
@@ -4400,7 +4410,7 @@ function _renderTicketPage(doc,o,kind){
     ['Material',material,'Peso estimado',(o.peso_g||0)+' g'],
     ['Tiempo de impresora',tiempo,'Unidades',udsTxt(o)]
   ];
-  if(pendingColor)_datos.push(['Color',{v:'Pendiente de determinar del catálogo (silab3d.com/materiales)',url:'https://silab3d.com/materiales/'},null,null]);
+  if(pendingColor)_datos.push(['Color',{v:'Seleccionar color del catálogo',url:'https://silab3d.com/materiales/'},null,null]);
   y=_pdfSection(doc,M,W,y,TT(CS.t_datos),ac,_datos);
   // ===== caja PRECIO FINAL (compartido) =====
   var _amb=(o.urgencia_nivel==='Ambos');
