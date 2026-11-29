@@ -23,3 +23,11 @@
 .track-hint { color: var(--s3d-muted); }
 .track-hint code, .tr-code { color: #8E3B50; }
 .tr-step.pending .smeta { color: #6B7280; }
+
+/* Aviso de pedido no activo (pendiente, finalizado o rechazado) */
+.tr-aviso{display:flex;flex-direction:column;gap:4px;margin:0 0 22px;padding:16px 18px;border-radius:14px;border:1.5px solid var(--s3d-line,#EADDE1);background:var(--s3d-mist-soft,#F8E9ED);color:var(--s3d-ink,#221C1F);text-align:center;line-height:1.5}
+.tr-aviso strong{font-size:1rem}
+.tr-aviso span{font-size:.92rem;color:var(--s3d-muted,#5A4750)}
+.tr-aviso--finalizado{background:#EAF6EF;border-color:#BFE3CD}
+.tr-aviso--finalizado strong{color:#0B6B4B}
+.tr-aviso--pendiente strong,.tr-aviso--rechazado strong{color:var(--s3d-brand-ink,#8E3B50)}
