@@ -75,7 +75,7 @@ function getOrderStatus(order) {
 async function setOrderState(code, key) {
   const o = allOrders.find(x => x.order_code === code || x.id === code);
   if (!o || !ST.INFO[key] || ST.keyOf(o) === key) { renderTable(filterOrders(searchTerm)); return; }
-  const campos = { calc_status: key, calc_synced_at: Date.now() };
+  const campos = { calc_status: key, calc_synced_at: Date.now(), calc_src: '3dtracker' };   // 3DCalc adopta este cambio por venir de 3DTracker
   if (key === 'activo' && !o.activated_at) campos.activated_at = new Date().toISOString();
   try {
     await window.DPCloud.updateOrder(o.id, campos);

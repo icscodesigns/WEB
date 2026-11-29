@@ -2911,7 +2911,9 @@ function _overwriteOrder(id){ var o=getOrder(id); if(!o){ closeModal(); return; 
   c.draft_number=''; calcFresh=false; save(); closeModal(); go('ord'); toast3('Pedido sobrescrito','#34D399'); }
 function newOrder(){ S.oseq=(S.oseq||0)+1; S.orders.unshift({id:uid(),tar_snap:tarSnapNow(),number:randomOrderNo(),created_at:new Date().toISOString(),fecha:todayISO(),empresa:empresaDef(),cliente:'',descripcion:'',precio_final:0,importe_pagado:0,estado:'Pendiente',status_updated_at:Date.now(),notif_snooze_until:0,payment_history:[],material_contabilizado:false,archived:false,repeticiones_error:0,imagen:''}); save(); renderOrders(); }
 function setOrd(id,f,v){ var o=S.orders.filter(function(x){return x.id===id;})[0]; if(!o)return; if(f==='precio_final'||f==='importe_pagado')v=num(v); o[f]=v; if(f==='importe_pagado'||f==='precio_final')autoArchive(o); save(); updateOrdBadge(); var pe=document.getElementById('pend-'+id); if(pe){var p=num(o.precio_final)-num(o.importe_pagado); pe.innerHTML=p>0.005?'<span class="pend">'+eur(p)+'</span>':'<span class="paid">Pagado</span>';} }
-function delOrder(id){ if(!confirm('¿Eliminar este pedido?'))return; cajonDropOrder(id,true); S.orders=S.orders.filter(function(x){return x.id!==id;}); save(); renderOrders(); }
+/* Al eliminar un pedido de 3DCalc también se elimina de 3DTracker, para que las dos apps tengan los mismos pedidos. */
+function trackerDelete(o){ try{ var code=o&&(o.order_code||o.number); if(code&&window.DPCloud&&window.DPCloud.deleteOrder)window.DPCloud.deleteOrder(code).catch(function(){}); }catch(e){} }
+function delOrder(id){ if(!confirm('¿Eliminar este pedido?'))return; trackerDelete(getOrder(id)); cajonDropOrder(id,true); S.orders=S.orders.filter(function(x){return x.id!==id;}); save(); renderOrders(); }
 var ordQ='';
 /* La búsqueda repinta SOLO la lista: antes se repintaba la vista entera en cada tecla, el campo
    se recreaba y perdía el foco tras cada carácter. */
@@ -3971,19 +3973,24 @@ function trackerLink(o){ try{ if(!o)return;
 function trackerRemove(o){ if(!o||!o.tracked)return; syncTracker(o); }
 /* Aplica aquí los cambios de estado hechos en 3DTracker (orders/{código}.calc_status + calc_synced_at); gana el más reciente.
    Si 3DCalc va por delante (o el pedido aún no tiene estado allí), es 3DCalc quien lo escribe. */
-var _trkDocs=null;
+var _trkDocs=null, _trkMk={};   /* _trkMk: pedidos que ya se intentó crear en 3DTracker en esta sesión */
 function trackerPull(docs){
   try{
     if(!loaded||!Array.isArray(docs)||!Array.isArray(S.orders))return;
     var by={}; docs.forEach(function(d){ if(d&&d.id)by[d.id]=d; });
     var ch=false;
+    /* 3DCalc manda: todos sus pedidos existen en 3DTracker con su misma categoría. Solo se adopta aquí un cambio
+       hecho a mano en 3DTracker (calc_src:'3dtracker') posterior al último cambio de estado de 3DCalc; en
+       cualquier otra diferencia (falta el pedido, escritura perdida, estado antiguo) se reescribe desde 3DCalc. */
     S.orders.forEach(function(o){
-      if(!o||!o.tracked)return;
-      var d=by[o.order_code||o.number]; if(!d)return;
+      if(!o)return; var code=o.order_code||o.number; if(!code)return;
+      var d=by[code];
+      if(!d){ if(!o.tracker_purged_at&&!_trkMk[code]){ _trkMk[code]=1; o.tracked=false; trackerEnsure(o).catch(function(){}); } return; }
+      if(!o.tracked){ o.tracked=true; ch=true; }
       var mine=trackerStateOf(o), theirs=d.calc_status;
-      if(mine==='archivado'||theirs===mine)return;
+      if(theirs===mine&&!!d.archived===!!o.archived)return;
       var est={activo:'Activo',pendiente:'Pendiente',finalizado:'Finalizado',rechazado:'Rechazado'}[theirs];
-      if(!est||num(d.calc_synced_at)<=num(o.status_updated_at)){ syncTracker(o); return; }
+      if(!est||d.calc_src!=='3dtracker'||num(d.calc_synced_at)<=num(o.status_updated_at)){ syncTracker(o); return; }
       o.estado=est; o.status_updated_at=num(d.calc_synced_at); o.notif_snooze_until=0;
       if(est==='Activo'&&!o.tracker_activated_at)o.tracker_activated_at=Date.now();
       try{ cajonSync(o); }catch(e){} ch=true;
@@ -3994,9 +4001,10 @@ function trackerPull(docs){
 /* ── Sincronización con 3DTracker ────────────────────────────────────────────
    Los pedidos con seguimiento activado (o.tracked) replican su clasificación
    de 3DCalc en 3DTracker: activo / finalizado / archivado. */
+/* La categoría es siempre la de 3DCalc (también en los archivados, que llevan aparte archived:true), para que
+   las secciones y los recuentos de las dos apps coincidan. */
 function trackerStateOf(o){
   if(!o)return null;
-  if(o.archived)return 'archivado';
   var e=ordState(o);
   if(e==='Finalizado')return 'finalizado';
   if(e==='Rechazado')return 'rechazado';
@@ -4009,9 +4017,9 @@ function syncTracker(o){
     var code=o.order_code||o.number; if(!code)return;
     if(!(window.DPCloud&&window.DPCloud.updateOrder))return;
     var st=trackerStateOf(o);
-    var campos={ calc_status:st, calc_synced_at:Date.now(), archived:!!o.archived };
+    var campos={ calc_status:st, calc_synced_at:Date.now(), calc_src:'3dcalc', archived:!!o.archived };
     if(st==='activo'&&!o.tracker_activated_at){ o.tracker_activated_at=Date.now(); campos.activated_at=new Date().toISOString(); }
-    if(st==='archivado'){ campos.archived_at=(o.archived_at||Date.now()); }
+    if(o.archived){ campos.archived_at=(o.archived_at||Date.now()); }
     window.DPCloud.updateOrder(code,campos).catch(function(){});
   }catch(e){}
 }
@@ -4195,7 +4203,7 @@ function orderModalHTML(o){
       +'<button class="btn ghost" onclick="closeModal()">Cerrar</button></div>';
 }
 
-function delOrderM(id){ if(!confirm('¿Eliminar este pedido?'))return; cajonDropOrder(id,true); S.orders=S.orders.filter(function(x){return x.id!==id;}); save(); closeModal(); renderOrders(); }
+function delOrderM(id){ if(!confirm('¿Eliminar este pedido?'))return; trackerDelete(getOrder(id)); cajonDropOrder(id,true); S.orders=S.orders.filter(function(x){return x.id!==id;}); save(); closeModal(); renderOrders(); }
 function chooseUrg(id){ var o=getOrder(id); if(!o)return; var d=orderDual(o); var _df=(o.prod?dualUltimo(id):{std:null,urg:null});
   var finN=_df.std?('<span class="uo-d">Entrega: '+_fmtEntrega(_df.std)+'</span>'):'';
   var finU=_df.urg?('<span class="uo-d">Entrega: '+_fmtEntrega(_df.urg)+'</span>'):'';
