@@ -344,7 +344,7 @@ function cabecera(titulo: string, subtitulo: string, loc: string, precio: number
 <div style="margin-top:4px;font:700 22px/1.2 'IBM Plex Mono',Consolas,monospace;color:${C.tinta};letter-spacing:.03em">${esc(loc)}</div></td>
 <td style="padding:16px 18px;background:${precio != null ? C.tinta : C.suave};border-radius:0 14px 14px 0;border:1px solid ${precio != null ? C.tinta : "#E3C3CC"};text-align:right;vertical-align:middle">
 ${precio != null
-    ? `<div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#CDBFC4">Precio</div><div style="margin-top:4px;font-size:24px;font-weight:700;color:#fff">${eur(precio)}</div><div style="margin-top:4px;font-size:11px;line-height:1.4;color:#CDBFC4">IVA incluido · envío aparte</div>`
+    ? `<div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#CDBFC4">Precio</div><div style="margin-top:4px;font-size:24px;font-weight:700;color:#fff">${eur(precio)}</div><div style="margin-top:4px;font-size:11px;line-height:1.4;color:#CDBFC4">Envío aparte</div>`
     : `<div style="font-size:13px;line-height:1.45;color:${C.marcaOscura};font-weight:600">${esc(notaSinPrecio)}</div>`}
 </td></tr></table></td></tr>`;
 }
