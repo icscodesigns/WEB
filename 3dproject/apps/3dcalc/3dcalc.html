@@ -1078,7 +1078,12 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 .ut-cfg-grp{border:1px solid var(--border);border-radius:13px;background:var(--glass);overflow:hidden}
 .ut-cfg-h{display:flex;flex-direction:column;gap:3px;padding:11px 13px;border-bottom:1px solid var(--border);background:rgba(127,127,127,.06)}
 .ut-cfg-h .inp{font-weight:700}
-.ut-cfg-row{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;padding:9px 13px;border-bottom:1px solid var(--border);align-items:center}
+.ut-cfg-row{display:grid;grid-template-columns:minmax(0,1fr) 112px 32px;gap:8px;padding:9px 13px;border-bottom:1px solid var(--border);align-items:center}
+.ut-cfg-hr{display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:8px;align-items:center}
+.ut-cfg-x{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.ut-cfg-x:hover{color:#FF6B8A}
+.ut-cfg-add{padding:9px 13px}
+@media(max-width:1180px){ .ut-cfg-x{width:44px;height:44px} .ut-cfg-row{grid-template-columns:minmax(0,1fr) 104px 44px} .ut-cfg-hr{grid-template-columns:minmax(0,1fr) 44px} .ut-cfg-add .btn{min-height:44px} }
 .ut-cfg-row:last-child{border-bottom:none}
 .ut-cfg-row .inp{padding:8px 10px;font-size:13px}
 .ut-cfg-row .suffix .inp{padding-right:38px}
@@ -1630,35 +1635,42 @@ function renderRisk(){
    +'<div class="card" style="margin:6px 0 14px;padding:14px;text-align:center"><div style="font-size:10.5px;color:var(--t2);text-transform:uppercase;letter-spacing:.6px">Probabilidad estimada</div><div style="font-size:22px;font-weight:800;color:var(--ac);margin-top:4px">'+esc(sug)+'</div></div>'
    +'<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" onclick="cancelRisk()">Cancelar</button><button class="btn" onclick="applyRisk()">Aplicar sugerencia</button></div>','',true);
 }
+/* Utilitarios (accesorios): catálogo editable en Configuración (global_config.util_catalog) con grupos y, en cada
+   grupo, sus componentes (nombre y precio por unidad). En la calculadora cada grupo es una fila: se elige el
+   componente y las unidades (c.util[idGrupo] = {item, qty}). Los tres grupos de siempre conservan sus ids
+   (simple, caja, bolsa) y sus campos antiguos (type/size), así los pedidos guardados siguen igual. */
+function utilCatalog(){ var g=S.global_config||{};
+  if(Array.isArray(g.util_catalog))return g.util_catalog;
+  return [ {id:'simple',name:utilName('g_simple'),items:[{id:'simple',name:utilName('simple'),price:utilPrice('simple')}]},
+           {id:'caja',name:utilName('g_caja'),items:[{id:'caja_m',name:utilName('caja_m'),price:utilPrice('caja_m')},{id:'caja_l',name:utilName('caja_l'),price:utilPrice('caja_l')}]},
+           {id:'bolsa',name:utilName('g_bolsa'),items:[{id:'bolsa_s',name:utilName('bolsa_s'),price:utilPrice('bolsa_s')},{id:'bolsa_m',name:utilName('bolsa_m'),price:utilPrice('bolsa_m')},{id:'bolsa_l',name:utilName('bolsa_l'),price:utilPrice('bolsa_l')}]} ]; }
+/* Componente elegido en un grupo (con los campos antiguos de caja/bolsa como respaldo). */
+function utilSelItem(u,g){ var e=u&&u[g.id]||{}, its=g.items||[], f=function(id){ return its.filter(function(x){ return x.id===id; })[0]; };
+  var it=e.item&&f(e.item); if(it)return it;
+  if(g.id==='caja'){ it=f(e.size==='l'?'caja_l':'caja_m'); if(it)return it; }
+  if(g.id==='bolsa'){ it=f('bolsa_'+(['s','m','l'].indexOf(e.size)>=0?e.size:'m')); if(it)return it; }
+  return its[0]||null; }
 function ensureUtil(c){ if(!c.util||typeof c.util!=='object')c.util={}; var u=c.util;
-  if(!u.simple||typeof u.simple!=='object')u.simple={type:'arandelas',qty:0};
-  if(!u.simple.type)u.simple.type='arandelas';
-  if(!u.caja||typeof u.caja!=='object')u.caja={size:'m',qty:0};
-  if(u.caja.size==='pequena')u.caja.size='m'; if(u.caja.size==='grande')u.caja.size='l'; if(['m','l'].indexOf(u.caja.size)<0)u.caja.size='m';
-  if(!u.bolsa||typeof u.bolsa!=='object')u.bolsa={size:'m',qty:0};
-  if(u.bolsa.size==='pequena')u.bolsa.size='m'; if(u.bolsa.size==='grande')u.bolsa.size='l'; if(['s','m','l'].indexOf(u.bolsa.size)<0)u.bolsa.size='m';
+  if(u.caja&&u.caja.size==='pequena')u.caja.size='m'; if(u.caja&&u.caja.size==='grande')u.caja.size='l';
+  if(u.bolsa&&u.bolsa.size==='pequena')u.bolsa.size='m'; if(u.bolsa&&u.bolsa.size==='grande')u.bolsa.size='l';
+  utilCatalog().forEach(function(g){ if(!u[g.id]||typeof u[g.id]!=='object')u[g.id]={qty:0}; if(u[g.id].qty==null)u[g.id].qty=0; });
   return u; }
-function accessoriesTotal(c){ var u=ensureUtil(c); var t=0;
-  t+=utilPrice('simple')*Math.max(0,num(u.simple.qty));
-  t+=utilPrice(u.caja.size==='l'?'caja_l':'caja_m')*Math.max(0,num(u.caja.qty));
-  var bk={s:'bolsa_s',m:'bolsa_m',l:'bolsa_l'}[u.bolsa.size]||'bolsa_m';
-  t+=utilPrice(bk)*Math.max(0,num(u.bolsa.qty));
+function accessoriesTotal(c){ var u=ensureUtil(c), t=0;
+  utilCatalog().forEach(function(g){ var it=utilSelItem(u,g); if(it)t+=num(it.price)*Math.max(0,num(u[g.id].qty)); });
   return roundMoney(t); }
-function setUtil(grp,field,v){ var u=ensureUtil(CS()); u[grp][field]=v; _chg(true); }
-function utilStep(grp,d){ var u=ensureUtil(CS()); u[grp].qty=Math.max(0,(num(u[grp].qty)||0)+d); _chg(true); }
-function utilSetQty(grp,v){ var u=ensureUtil(CS()); u[grp].qty=Math.max(0,Math.floor(num(v))); _chg(true); }
-function utilHTML(c){ var u=ensureUtil(c);
+function setUtil(grp,field,v){ var u=ensureUtil(CS()); if(!u[grp])u[grp]={qty:0}; u[grp][field]=v;
+  if(field==='item'){ if(grp==='caja')u[grp].size=(v==='caja_l'?'l':'m'); if(grp==='bolsa'&&/^bolsa_[sml]$/.test(v))u[grp].size=v.slice(-1); }
+  _chg(true); }
+function utilStep(grp,d){ var u=ensureUtil(CS()); if(!u[grp])u[grp]={qty:0}; u[grp].qty=Math.max(0,(num(u[grp].qty)||0)+d); _chg(true); }
+function utilSetQty(grp,v){ var u=ensureUtil(CS()); if(!u[grp])u[grp]={qty:0}; u[grp].qty=Math.max(0,Math.floor(num(v))); _chg(true); }
+function utilHTML(c){ var u=ensureUtil(c), cat=utilCatalog();
   function cnt(grp,q){ return '<div class="ut-cnt"><button type="button" class="ut-b" onclick="utilStep(\''+grp+'\',-1)">−</button><input class="ut-q" type="number" min="0" step="1" value="'+esc(q)+'" onchange="utilSetQty(\''+grp+'\',this.value)"><button type="button" class="ut-b" onclick="utilStep(\''+grp+'\',1)">+</button></div>'; }
-  var simpleSel='<select class="selx" onchange="setUtil(\'simple\',\'type\',this.value)"><option value="arandelas" selected>'+esc(utilName('simple'))+'</option></select>';
-  var cajaSel='<select class="selx" onchange="setUtil(\'caja\',\'size\',this.value)"><option value="m"'+(u.caja.size!=='l'?' selected':'')+'>'+esc(utilName('caja_m'))+'</option><option value="l"'+(u.caja.size==='l'?' selected':'')+'>'+esc(utilName('caja_l'))+'</option></select>';
-  var bolsaSel='<select class="selx" onchange="setUtil(\'bolsa\',\'size\',this.value)"><option value="s"'+(u.bolsa.size==='s'?' selected':'')+'>'+esc(utilName('bolsa_s'))+'</option><option value="m"'+(u.bolsa.size==='m'?' selected':'')+'>'+esc(utilName('bolsa_m'))+'</option><option value="l"'+(u.bolsa.size==='l'?' selected':'')+'>'+esc(utilName('bolsa_l'))+'</option></select>';
-  /* Tarifa unitaria del accesorio elegido, junto al nombre igual que en el resto
-     de categorías de la calculadora. */
-  function utTag(k){ return ' <em class="prod-src">'+eur(utilPrice(k))+' / ud.</em>'; }
-  var kCaja=(u.caja.size==='l'?'caja_l':'caja_m'), kBolsa={s:'bolsa_s',m:'bolsa_m',l:'bolsa_l'}[u.bolsa.size]||'bolsa_m';
-  return '<div class="ut-row"><div class="ut-main"><label class="lbl">'+esc(utilName('g_simple'))+utTag('simple')+'</label>'+simpleSel+'</div>'+cnt('simple',u.simple.qty)+'</div>'
-    +'<div class="ut-row"><div class="ut-main"><label class="lbl">'+esc(utilName('g_caja'))+utTag(kCaja)+'</label>'+cajaSel+'</div>'+cnt('caja',u.caja.qty)+'</div>'
-    +'<div class="ut-row"><div class="ut-main"><label class="lbl">'+esc(utilName('g_bolsa'))+utTag(kBolsa)+'</label>'+bolsaSel+'</div>'+cnt('bolsa',u.bolsa.qty)+'</div>'
+  /* Tarifa unitaria del accesorio elegido, junto al nombre igual que en el resto de categorías de la calculadora. */
+  function utTag(it){ return it?(' <em class="prod-src">'+eur(num(it.price))+' / ud.</em>'):''; }
+  if(!cat.length)return '<div class="h-sub" style="margin:0">No hay utilitarios. Añádelos en Configuración.</div>';
+  return cat.map(function(g){ var it=utilSelItem(u,g);
+    var sel='<select class="selx" onchange="setUtil(\''+g.id+'\',\'item\',this.value)">'+(g.items||[]).map(function(x){ return '<option value="'+escA(x.id)+'"'+(it&&it.id===x.id?' selected':'')+'>'+esc(x.name||'—')+'</option>'; }).join('')+'</select>';
+    return '<div class="ut-row"><div class="ut-main"><label class="lbl">'+esc(g.name||'—')+utTag(it)+'</label>'+sel+'</div>'+cnt(g.id,u[g.id].qty)+'</div>'; }).join('')
     +'<div class="ut-total">Total accesorios <b>'+eur(accessoriesTotal(c))+'</b></div>';
 }
 function setShared(v){ S.calc_state.is_shared=v; save(); renderCalc(); }
@@ -2126,7 +2138,7 @@ function _calcHasData(c){ if(!c)return false;
   if(String(c.cliente||'').trim()||String(c.cliente_email||'').trim()||String(c.descripcion||'').trim())return true;
   if(num(c.peso_g)>0||num(c.tiempo_h)>0||num(c.gasto_misc)>0||c.prod_on)return true;
   if(c.is_multimaterial&&(c.material_breakdown||[]).length)return true;
-  var u=c.util||{}; if(['simple','caja','bolsa'].some(function(k){ return u[k]&&num(u[k].qty)>0; }))return true;
+  var u=c.util||{}; if(Object.keys(u).some(function(k){ return u[k]&&num(u[k].qty)>0; }))return true;
   return false; }
 function calcNuevo(){ var c=S.calc_state;
   if(_calcHasData(c)&&!confirm('Se vaciarán todos los campos de la calculadora. ¿Empezar un pedido nuevo?'))return;
@@ -3201,10 +3213,28 @@ function _utilRefresh(){ try{
   var box=document.querySelector('.card .ut-row'); if(box){ try{ renderCalc(); }catch(e){} }
   if(typeof _epId!=='undefined' && _epId){ try{ _rerenderEP(); }catch(e){} }
 }catch(e){} }
-/* Fila de componente: nombre + precio, en una sola línea. */
-function gcUtilRow(k){ return '<div class="ut-cfg-row"><input class="inp" value="'+esc(utilName(k))+'" oninput="setUtilName(\''+k+'\',this.value)" placeholder="Nombre del utilitario" aria-label="Nombre"><div class="suffix"><input class="inp" type="number" step="0.01" min="0" value="'+esc(utilPrice(k))+'" oninput="setUtilPrice(\''+k+'\',this.value)" aria-label="Precio"><span class="u">€/ud</span></div></div>'; }
+/* Catálogo de utilitarios en Configuración: grupos (título editable) con sus componentes (nombre y precio);
+   se pueden añadir y eliminar grupos y componentes. La primera edición copia el catálogo actual a util_catalog. */
+function _utilCat(){ var g=S.global_config; if(!Array.isArray(g.util_catalog))g.util_catalog=JSON.parse(JSON.stringify(utilCatalog())); return g.util_catalog; }
+function _utilNewId(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+function utilGrp(gi){ return _utilCat()[gi]; }
+function setUtilGrpName(gi,v){ cfgBegin(); var g=utilGrp(gi); if(g){ g.name=v; save(); _utilRefresh(); } }
+function setUtilItem(gi,ii,f,v){ cfgBegin(); var g=utilGrp(gi), it=g&&g.items[ii]; if(!it)return; it[f]=(f==='price'?num(v):v); save(); _utilRefresh(); }
+function addUtilItem(gi){ cfgBegin(); var g=utilGrp(gi); if(!g)return; g.items.push({id:_utilNewId('u'),name:'Componente '+(g.items.length+1),price:0}); save(); renderCfg(); _utilRefresh(); }
+function delUtilItem(gi,ii){ var g=utilGrp(gi), it=g&&g.items[ii]; if(!it)return;
+  if(g.items.length<=1){ delUtilGrp(gi); return; }
+  if(!confirm('¿Eliminar el componente «'+(it.name||'')+'» del grupo «'+(g.name||'')+'»?'))return;
+  cfgBegin(); g=utilGrp(gi); g.items.splice(ii,1); save(); renderCfg(); _utilRefresh(); }
+function addUtilGrp(){ cfgBegin(); var cat=_utilCat(); cat.push({id:_utilNewId('g'),name:'Nuevo grupo',items:[{id:_utilNewId('u'),name:'Componente 1',price:0}]}); save(); renderCfg(); _utilRefresh(); }
+function delUtilGrp(gi){ var g=utilGrp(gi); if(!g)return;
+  if(!confirm('¿Eliminar el grupo de utilitarios «'+(g.name||'')+'» con sus '+g.items.length+' componente'+(g.items.length===1?'':'s')+'? Dejará de aparecer en la calculadora y de sumarse en los presupuestos que lo usen.'))return;
+  cfgBegin(); _utilCat().splice(gi,1); save(); renderCfg(); _utilRefresh(); }
+/* Fila de componente: nombre + precio + eliminar, en una sola línea. */
+function gcUtilRow(gi,ii,it){ return '<div class="ut-cfg-row"><input class="inp" value="'+esc(it.name||'')+'" oninput="setUtilItem('+gi+','+ii+',\'name\',this.value)" placeholder="Nombre del componente" aria-label="Nombre del componente"><div class="suffix"><input class="inp" type="number" step="0.01" min="0" value="'+esc(num(it.price))+'" oninput="setUtilItem('+gi+','+ii+',\'price\',this.value)" aria-label="Precio por unidad"><span class="u">€/ud</span></div><button type="button" class="del ut-cfg-x" title="Eliminar componente" aria-label="Eliminar el componente '+escA(it.name||'')+'" onclick="delUtilItem('+gi+','+ii+')">✕</button></div>'; }
 /* Grupo: el título (editable) encabeza sus componentes. */
-function gcUtilGroup(gk,keys){ return '<div class="ut-cfg-grp"><div class="ut-cfg-h"><span class="tar-cl">Título del grupo</span><input class="inp" value="'+esc(utilName(gk))+'" oninput="setUtilName(\''+gk+'\',this.value)" aria-label="Título del grupo"></div>'+keys.map(gcUtilRow).join('')+'</div>'; }
+function gcUtilGroup(gi,g){ return '<div class="ut-cfg-grp"><div class="ut-cfg-h"><span class="tar-cl">Título del grupo</span><div class="ut-cfg-hr"><input class="inp" value="'+esc(g.name||'')+'" oninput="setUtilGrpName('+gi+',this.value)" aria-label="Título del grupo"><button type="button" class="del ut-cfg-x" title="Eliminar el grupo" aria-label="Eliminar el grupo '+escA(g.name||'')+'" onclick="delUtilGrp('+gi+')">✕</button></div></div>'
+  +(g.items||[]).map(function(it,ii){ return gcUtilRow(gi,ii,it); }).join('')
+  +'<div class="ut-cfg-add"><button type="button" class="btn ghost sm" onclick="addUtilItem('+gi+')">＋ Añadir componente</button></div></div>'; }
 function eurUd(n){ n=Number(n)||0; return (n%1===0? String(n) : n.toFixed(2).replace('.',','))+' €/ud'; }
 /* Tarjeta de la pestaña Marca de Plantillas (logo, empresa y lema de los PDF). */
 function pdfBrandCard(){ var g=S.global_config, custom=!!g.pdf_logo;
@@ -3826,8 +3856,9 @@ function renderCfg(){
      +'<div style="margin-top:12px"><button class="btn ghost" onclick="addPr()">＋ Añadir impresora</button></div>';
   var ftT='<div class="tbl-w"><table class="t"><thead><tr><th>Material</th><th>Precio (€/kg)</th><th></th></tr></thead><tbody>'+ftRows+'</tbody></table></div>'
      +'<div style="margin-top:12px"><button class="btn ghost" onclick="addFt()">＋ Añadir material</button></div>';
-  var utT='<div class="h-sub" style="margin:-4px 0 12px">Cada grupo muestra su título (editable) con los componentes que cuelgan de él: nombre y precio por unidad. Es lo que ves en el bloque «Utilitarios» de la calculadora.</div>'
-     +'<div class="ut-cfg">'+gcUtilGroup('g_simple',['simple'])+gcUtilGroup('g_caja',['caja_m','caja_l'])+gcUtilGroup('g_bolsa',['bolsa_s','bolsa_m','bolsa_l'])+'</div>';
+  var utT='<div class="h-sub" style="margin:-4px 0 12px">Cada grupo muestra su título (editable) con los componentes que cuelgan de él: nombre y precio por unidad. Puedes añadir o eliminar grupos y componentes. Es lo que ves en el bloque «Utilitarios» de la calculadora.</div>'
+     +'<div class="ut-cfg">'+utilCatalog().map(function(g,gi){ return gcUtilGroup(gi,g); }).join('')+'</div>'
+     +'<div style="margin-top:12px"><button class="btn ghost" onclick="addUtilGrp()">＋ Añadir grupo de utilitarios</button></div>';
   document.getElementById('view').innerHTML=
    '<div class="h1">Configuración</div><div class="h-sub">Parámetros de cálculo, impresoras y materiales. Cualquier cambio queda pendiente hasta que lo confirmes con la contraseña de tu cuenta de Firebase.</div>'
    +(ro?'<div class="od-warn" style="margin-bottom:14px">Configuración en solo lectura: para modificarla hace falta una sesión con correo y contraseña de Firebase (no un invitado), porque cada cambio se confirma con la contraseña.</div>':'')
