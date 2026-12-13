@@ -552,8 +552,15 @@ function pintarResultadoBase() {
     if (n > 1) {
       // Una sola alerta para todas las camas: cuántas necesitan ajuste y cuáles son (nº de cama)
       const ids = res.supera.map((b) => b.k + 1), k = ids.length;
+      // Motivo de cada cama (sin cifras), en singular o plural
+      const FRASE = { lado: ['supera la longitud máxima', 'superan la longitud máxima'], volumen: ['es demasiado pequeña', 'son demasiado pequeñas'],
+        tiempo: ['tarda demasiado en imprimirse', 'tardan demasiado en imprimirse'] };
+      const motivoTexto = (b, pl) => unir(b.motivos.map((m) => FRASE[m][pl ? 1 : 0]));
+      const iguales = res.supera.every((b) => b.motivos.join() === res.supera[0].motivos.join());
+      const porque = k === 1 || iguales ? ' porque ' + motivoTexto(res.supera[0], k > 1)
+        : ': ' + res.supera.map((b) => 'la nº ' + (b.k + 1) + ' ' + motivoTexto(b, false)).join('; ');
       $('piUmbralTitulo').textContent = 'Hay camas que superan los límites de impresión';
-      $('piUmbralTexto').textContent = (k === 1 ? 'La cama nº ' + ids[0] + ' (de las ' + n + ') necesita' : k + ' de las ' + n + ' camas (nº ' + unir(ids.map(String)) + ') necesitan') + ' un ajuste o la revisión del equipo técnico. Podemos ajustarlas automáticamente, o dejarlo como está y lo revisará el equipo. Te recomendamos subir los archivos conflictivos en un nuevo presupuesto.';
+      $('piUmbralTexto').textContent = (k === 1 ? 'La cama nº ' + ids[0] + ' (de las ' + n + ') necesita' : k + ' de las ' + n + ' camas (nº ' + unir(ids.map(String)) + ') necesitan') + ' un ajuste o la revisión del equipo técnico' + porque + '. Podemos ajustarla' + (k === 1 ? '' : 's') + ' automáticamente, o dejarlo como está y lo revisará el equipo. Te recomendamos subir los archivos conflictivos en un nuevo presupuesto.';
     } else {
       const b = res.supera[0], partes = [];
       // Motivos en general, sin cifras
