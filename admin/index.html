@@ -9,7 +9,7 @@
   <link rel="preload" href="/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/fuentes.css">
   <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/admin.css?v=20261023b">
+  <link rel="stylesheet" href="/css/admin.css?v=20261213a">
   <link rel="stylesheet" href="/css/visualizador.css?v=20261018">
   <link rel="stylesheet" href="/css/admin-almacenamiento.css?v=20261014e">
   <!-- three.js para la tasadora y el visualizador: la misma versión que «Configura tu proyecto» -->
@@ -222,6 +222,8 @@
       $('usuario-email').textContent = user.email;
       cargarCategorias().then(cargarProductos);
       cargarFilamentos();
+      // Enlace directo a la solicitud de un cliente: /admin/?solicitud=S3D-XXXXXX abre la pestaña Tasadora y la carga
+      if (new URLSearchParams(location.search).get('solicitud')) requestAnimationFrame(() => window.irATab('tasadora'));
     }
 
     $('form-login').addEventListener('submit', async (e) => {
@@ -280,7 +282,7 @@
           s.type = 'importmap'; s.textContent = mapa.textContent;
           document.head.appendChild(s);
         }
-        const { montar } = await import('/js/admin-tasadora.js?v=20261006b');
+        const { montar } = await import('/js/admin-tasadora.js?v=20261213a');
         return montar(doc, { sb, raiz: $('tab-tasadora') });
       })().catch((err) => {
         tasadoraLista = null;

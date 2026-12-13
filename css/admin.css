@@ -609,3 +609,40 @@ body.gal-arrastrando, body.gal-arrastrando * { cursor: grabbing !important; user
 .gal-aleatorio__texto { display: flex; flex-direction: column; gap: 2px; font-size: 14.5px; color: var(--texto); }
 .gal-aleatorio__texto .pista { font-size: 13px; }
 .gal-aleatorio.is-falta { cursor: default; opacity: .85; }
+
+/* ---------- Tasadora › Abrir el proyecto de un cliente (js/admin-tasadora-solicitudes.js) ---------- */
+.adm-sol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.adm-sol__busca { display: flex; gap: 8px; min-width: 0; }
+.adm-sol__busca input { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--borde-input); border-radius: 999px; background: var(--card); font-size: 14px; color: var(--texto); }
+.adm-sol__icono-btn { flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid var(--borde-input); border-radius: 50%; background: var(--card); color: var(--s3d-brand-ink); cursor: pointer; }
+.adm-sol__icono-btn:hover { border-color: var(--primario); background: var(--s3d-mist-soft); }
+.adm-sol__icono-btn .s3d-icon { width: 18px; height: 18px; }
+.adm-sol__lista { list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 248px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; margin: -2px; }
+.adm-sol__fila { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border: 1px solid var(--borde); border-radius: 14px; background: var(--card); min-width: 0; }
+.adm-sol__fila.activa { border-color: var(--primario); box-shadow: inset 3px 0 0 var(--primario); }
+.adm-sol__info { flex: 1 1 auto; min-width: 0; }
+.adm-sol__titulo, .adm-sol__meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-sol__titulo { font-size: 14px; font-weight: 600; line-height: 1.35; }
+.adm-sol__meta { font-size: 12.5px; color: var(--gris); line-height: 1.4; }
+.adm-sol__loc { font-family: var(--s3d-mono, ui-monospace, monospace); font-size: 12.5px; font-weight: 700; color: var(--s3d-brand-ink); }
+.adm-sol__ok { color: var(--ok); font-weight: 600; }
+.adm-sol__rev { color: #8A5A00; font-weight: 600; }
+.adm-sol .adm-sol__abrir { width: auto; flex: 0 0 auto; min-height: 38px; padding: 0 14px; font-size: 13px; white-space: nowrap; }
+.adm-sol .adm-sol__abrir .s3d-icon { width: 16px; height: 16px; }
+.adm-sol__abrir:disabled { cursor: not-allowed; background: var(--card); color: var(--gris); border-color: var(--borde-input); }
+.adm-sol__vacio { padding: 10px 4px; }
+.adm-sol__cargada { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--primario); min-width: 0; }
+.adm-sol__cargada[hidden] { display: none; }
+.adm-sol__cab { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.adm-sol__cab p { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-sol__cab .adm-sol__icono-btn { width: 34px; height: 34px; }
+.adm-sol__datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; font-size: 13px; }
+.adm-sol__datos div { min-width: 0; }
+.adm-sol__datos dt { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gris); }
+.adm-sol__datos dd { overflow-wrap: anywhere; }
+.adm-sol__aviso { font-size: 12.5px; color: #8A5A00; background: #FFF6E5; border-radius: 10px; padding: 8px 10px; }
+@media (max-width: 640px) {
+  .adm-sol__fila { flex-wrap: wrap; }
+  .adm-sol .adm-sol__abrir { width: 100%; }
+  .adm-sol__datos { grid-template-columns: minmax(0, 1fr); }
+}

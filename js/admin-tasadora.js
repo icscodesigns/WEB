@@ -26,6 +26,7 @@
    archivos, crear o cargar figuras) no es un cambio.
    ============================================================ */
 
+import { solicitudesClientes } from './admin-tasadora-solicitudes.js?v=20261213a';
 import { vinculacion3dcalc, DEFECTO as DEFECTO_VINC } from './admin-vinculacion.js?v=20261005a';
 import { OPCIONES } from './presupuesto-motor.js?v=20261002g';
 import { CLAVE, GRUPOS, GRUPOS_NORMAL, DEFECTO, mezclar, opcionesVisibles, SQL as SQL_AJUSTES } from './tasadora-config.js?v=20261005a';
@@ -890,4 +891,4 @@ function vinculacionPendiente(ctx) {
 }
 
 // Funciones extra de la tasadora del panel, en el orden en que se muestran
-const EXTRAS = [figurasBasicas, limites, opcionesCliente, bibliotecaFiguras, vinculacion];
+const EXTRAS = [solicitudesClientes, figurasBasicas, limites, opcionesCliente, bibliotecaFiguras, vinculacion];
