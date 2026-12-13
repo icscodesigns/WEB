@@ -262,3 +262,88 @@
 @media (max-width: 760px) {
   .entrega-selector { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   Tasadora · «Panel estudio» (13/12/2026, propuesta A pulida)
+   Una sola tarjeta: a la izquierda el visor ocupa toda la altura de su columna, con el archivo y los
+   botones dentro; a la derecha, el resultado arriba y los ajustes como controles segmentados.
+   Sin bordes ni divisores. En móvil, una columna con el resultado bajo el visor.
+   ============================================================ */
+.ct-tasadora:not(.vacia) {
+  padding: 10px; gap: 10px; align-items: stretch;
+  border-radius: 28px; background: #fff;
+  box-shadow: 0 1px 0 rgba(142, 59, 80, .06), 0 24px 60px -20px rgba(142, 59, 80, .22);
+}
+.quote-wrapper.is-ancho .ct-tasadora:not(.vacia) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 10px; }
+/* Columna del visor: archivo y botones arriba, visor que rellena, avisos debajo */
+.ct-tasadora:not(.vacia) .ct-visor-col {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "barra acciones" "visor visor" "error error" "res res" "rev rev";
+  gap: 10px 8px; padding: 14px; border-radius: 22px;
+  background: radial-gradient(120% 90% at 50% 40%, #FFFFFF 0%, #F9EDF0 62%, #F3DFE5 100%);
+}
+.ct-tasadora:not(.vacia) .ct-acciones { grid-area: acciones; justify-content: flex-end; align-self: start; gap: 6px; }
+.ct-tasadora:not(.vacia) .pi-visor__barra { grid-area: barra; justify-content: flex-start; align-self: center; gap: 6px; }
+.ct-tasadora:not(.vacia) .pi-visor { grid-area: visor; aspect-ratio: auto; height: 100%; min-height: 380px; max-height: none; border: 0; background: transparent; border-radius: 16px; }
+.ct-tasadora:not(.vacia) .pi-visor__error { grid-area: error; }
+.ct-tasadora:not(.vacia) .ct-visor-col > .pi-resultado { grid-area: res; }
+.ct-tasadora:not(.vacia) .ct-visor-col > #piRevision { grid-area: rev; }
+.ct-tasadora:not(.vacia) .ct-visor-col .pi-chip { border: 0; background: rgba(255, 255, 255, .85); min-height: 34px; border-radius: 12px; }
+.ct-tasadora:not(.vacia) .ct-visor-col .pi-chip--archivo { font-weight: 600; line-height: 34px; max-width: 100%; }
+.ct-tasadora:not(.vacia) .ct-acciones .pi-chip--boton { min-height: 38px; padding: 0 14px; color: #8E3B50; }
+.ct-tasadora:not(.vacia) .ct-acciones .pi-chip--boton:hover { background: #fff; box-shadow: 0 0 0 1.5px var(--s3d-brand); }
+.ct-tasadora:not(.vacia) .ct-acciones .pi-chip--alerta { background: #FFF3DF; color: #7A4B00; }
+/* Columna de ajustes */
+.ct-tasadora:not(.vacia) .pi-panel { padding: clamp(12px, 2.2vw, 22px); gap: 18px; justify-content: flex-start; }
+/* Resultado: cifras con icono, sin notas genéricas */
+.ct-tasadora .pi-resultado { align-items: stretch; text-align: left; padding: 18px 20px; gap: 12px; border-radius: 20px; background: #2A1F24; }
+.ct-tasadora .pi-cifras { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+.ct-tasadora .pi-cifra { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; justify-items: start; }
+.ct-tasadora .pi-cifra + .pi-cifra { border-left: 0; }
+.ct-tasadora .pi-cifra::before {
+  content: ""; grid-row: span 2; width: 42px; height: 42px; border-radius: 12px;
+  background: rgba(188, 85, 109, .28) center / 21px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F1C7D2' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+}
+.ct-tasadora .pi-cifra + .pi-cifra::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F1C7D2' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E");
+}
+.ct-tasadora .pi-cifra__valor { font-size: clamp(20px, 2.4vw, 26px); margin: 0; }
+.ct-tasadora .pi-cifra__rotulo { font-size: 13px; margin: 0; color: #D9CDD1; }
+.ct-tasadora .pi-resultado__nota { max-width: none; text-align: left; font-size: 13px; margin: 0; color: #D9CDD1; }
+.ct-tasadora .pi-resultado__nota:empty { display: none; }
+/* Modo (Normal / Personalizado): rótulo y control segmentado, sin caja */
+.ct-tasadora .pi-modo { border: 0; border-radius: 0; background: transparent; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ct-tasadora .pi-modo legend { float: none; padding: 0; margin-bottom: 10px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8E3B50; }
+.ct-tasadora .pi-modo .pi-opcion__nota { grid-column: auto; }
+.ct-tasadora .pi-seg { border: 0; background: #F5ECEE; border-radius: 14px; padding: 4px; gap: 4px; }
+.ct-tasadora .pi-seg span { border-radius: 11px; }
+.ct-tasadora .pi-seg label:hover span { background: rgba(255, 255, 255, .6); }
+.ct-tasadora .pi-seg input:checked + span { background: #fff; box-shadow: 0 2px 10px rgba(42, 31, 36, .1); }
+/* Ajustes: título encima y opciones como píldoras; la elegida, rellena */
+.ct-tasadora .pi-opciones { border: 0; border-radius: 0; background: transparent; gap: 14px; }
+.ct-tasadora .pi-opcion { padding: 0; grid-template-columns: minmax(0, 1fr); row-gap: 7px; }
+.ct-tasadora .pi-opcion + .pi-opcion { border-top: 0; }
+.ct-tasadora .pi-opcion legend { float: none; font-size: 14px; margin-bottom: 7px; }
+.ct-tasadora .pi-opciones .pi-seg { padding: 3px; gap: 3px; border-radius: 12px; }
+.ct-tasadora .pi-opciones .pi-seg span { border-radius: 9px; }
+.ct-tasadora .pi-opciones .pi-seg input:checked + span { background: #A9475F; box-shadow: 0 4px 12px rgba(169, 71, 95, .3); }
+.ct-tasadora .pi-opciones .pi-seg input:checked + span b { color: #fff; }
+.ct-tasadora .pi-opciones .pi-seg input:checked + span small { color: #F6DDE4; }
+.ct-tasadora .pi-opciones .pi-extra { padding: 10px 12px; border-radius: 12px; background: #FBF4F6; }
+/* Avisos dentro de la tarjeta, sin borde */
+.ct-tasadora:not(.vacia) .pi-aviso { border: 0; background: #FBF4F6; border-radius: 18px; }
+@media (max-width: 680px) {
+  .ct-tasadora:not(.vacia) { border-radius: 22px; padding: 8px; }
+  .ct-tasadora:not(.vacia) .ct-visor-col { padding: 10px; border-radius: 18px; }
+  .ct-tasadora:not(.vacia) .pi-visor { height: auto; aspect-ratio: 4 / 3; min-height: 240px; }
+  .ct-tasadora:not(.vacia) .pi-panel { padding: 12px 6px 6px; }
+}
+.ct-tasadora .pi-modo .pi-seg { width: 100%; box-sizing: border-box; }
+.ct-tasadora:not(.vacia) .ct-visor-col .pi-chip:not(.pi-chip--archivo) { white-space: nowrap; }
+/* Hasta 1023 px (tableta y móvil): una columna; el visor arriba en 4:3 y el resultado justo debajo */
+@media (max-width: 1023px) {
+  .ct-tasadora:not(.vacia), .quote-wrapper.is-ancho .ct-tasadora:not(.vacia) { grid-template-columns: minmax(0, 1fr); }
+  .ct-tasadora:not(.vacia) .pi-visor { height: auto; aspect-ratio: 4 / 3; min-height: 240px; max-height: 70vh; }
+}

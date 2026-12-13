@@ -587,51 +587,30 @@ function pintarResultadoBase() {
         + (Math.max(...it.med) < 5 ? ' Tu pieza mide menos de 5 mm: si el archivo está en centímetros o pulgadas, indica sus medidas reales en «Tamaño» (opciones Personalizado).' : '');
     return;
   }
-  el.gramos.textContent = '≈ ' + Number(res.totales.gramos).toLocaleString('es-ES', { maximumFractionDigits: res.totales.gramos < 10 ? 1 : 0 }) + ' g';
-  el.tiempo.textContent = '≈ ' + formatoTiempo(res.totales.segundos);
+  el.gramos.textContent = Number(res.totales.gramos).toLocaleString('es-ES', { maximumFractionDigits: res.totales.gramos < 10 ? 1 : 0 }) + ' g';
+  el.tiempo.textContent = formatoTiempo(res.totales.segundos);
   const cuerpo = Math.max(...it.med) < 5
     ? 'La pieza mide menos de 5 mm: si tu archivo está en centímetros o pulgadas, indica su altura real en «Tamaño».'
     : st.informe && st.informe.length
     ? 'Para obtener el presupuesto al momento hemos ajustado: ' + unir(st.informe) + '.' + ' Si no estás conforme, puedes volver a subir el archivo y continuar: el equipo técnico lo revisará.'
     : res.ajustes.length
     ? 'Para obtener el presupuesto al momento la hemos ajustado: ' + unir(res.ajustes.map((a) => textoAjuste(a, res))) + '.' + ' Si no estás conforme, puedes volver a subir el archivo y continuar: el equipo técnico lo revisará.'
-    : 'Estimación orientativa.';
+    : '';
   el.nota.textContent = (n > 1
     ? 'Total de ' + n + ' camas. Esta cama: ' + Number(it.est.gramos).toLocaleString('es-ES', { maximumFractionDigits: it.est.gramos < 10 ? 1 : 0 }) + ' g · ' + formatoTiempo(it.est.segundos) + '. '
     : '') + cuerpo;
 }
 
-/* Columnas equilibradas: el resumen (o el aviso de revisión) se coloca en la columna más corta. El cartel oscuro
-   nunca se estira: si el resumen va a la derecha, el visor se acorta para igualar las columnas (hasta un mínimo);
-   si va a la izquierda, el visor crece. Lo que aún falte lo rellena el último bloque blanco de la derecha.
-   En móvil, siempre bajo el visor. */
-const VISOR_MIN = 300;
+/* Panel estudio (13/12/2026): en PC el resumen (o el aviso de revisión) encabeza la columna de opciones y el visor
+   ocupa toda la altura de la suya (lo hace el CSS); en móvil, y sin archivos, el resumen va bajo el visor. */
 function equilibrar() {
   const col = el.caja.querySelector('.ct-visor-col'), panel = el.caja.querySelector('.pi-panel');
   if (!col || !panel || el.caja.hidden) return;
-  if (el.caja.classList.contains('vacia')) { el.visor.style.height = ''; el.visor.style.aspectRatio = ''; col.append(el.resultado, el.revision); return; }
-  const S = [el.resultado, el.revision];
-  el.caja.classList.add('midiendo');
   el.visor.style.height = ''; el.visor.style.aspectRatio = '';
-  panel.querySelectorAll('.crece').forEach((x) => x.classList.remove('crece'));
-  let derecha = false;
-  const pc = window.matchMedia('(min-width: 681px)').matches;
-  if (pc) {
-    S.forEach((x) => x.remove());
-    derecha = panel.getBoundingClientRect().height < col.getBoundingClientRect().height;
-  }
-  if (derecha) $('piModo').after(...S); else col.append(...S);
-  if (pc && derecha) {
-    const sobra = col.getBoundingClientRect().height - panel.getBoundingClientRect().height;
-    if (sobra > 0) {
-      const h = el.visor.getBoundingClientRect().height;
-      el.visor.style.aspectRatio = 'auto';
-      el.visor.style.height = Math.max(VISOR_MIN, h - sobra) + 'px';
-    }
-  }
-  const blancos = [...panel.children].filter((x) => !x.hidden && !S.includes(x));
-  if (blancos.length) blancos[blancos.length - 1].classList.add('crece');
-  el.caja.classList.remove('midiendo');
+  const S = [el.resultado, el.revision];
+  const pc = window.matchMedia('(min-width: 1024px)').matches;
+  if (pc && !el.caja.classList.contains('vacia')) { if (panel.firstElementChild !== S[0]) panel.prepend(...S); }
+  else if (S[0].parentElement !== col) col.append(...S);
 }
 window.addEventListener('resize', () => equilibrar());
 
