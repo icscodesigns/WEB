@@ -321,13 +321,13 @@ const seccion = (titulo: string, filas: string) => !filas ? "" :
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">${filas}</table></td></tr>`;
 const boton = (texto: string, href: string, claro = false) =>
   `<a href="${esc(href)}" style="display:inline-block;margin:4px 6px;padding:11px 20px;border-radius:999px;text-decoration:none;font-weight:600;font-size:14px;${claro ? `background:#fff;color:${C.marcaOscura};border:1px solid ${C.marca}` : `background:${C.marca};color:#fff`}">${esc(texto)}</a>`;
-function marco(preencabezado: string, cuerpo: string) {
+function marco(preencabezado: string, cuerpo: string, conLogo = true) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
 <body style="margin:0;padding:0;background:${C.fondo};${FUENTE}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preencabezado)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.fondo}"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:18px;overflow:hidden;border:1px solid ${C.linea}">
-<tr><td style="padding:22px 28px 18px;border-bottom:1px solid ${C.linea}"><img src="${LOGO}" alt="SILAB 3D" width="150" style="display:block;width:150px;height:auto;border:0"></td></tr>
+${conLogo ? `<tr><td style="padding:22px 28px 18px;border-bottom:1px solid ${C.linea}"><img src="${LOGO}" alt="SILAB 3D" width="150" style="display:block;width:150px;height:auto;border:0"></td></tr>` : ""}
 ${cuerpo}
 <tr><td style="padding:22px 28px;background:${C.suave};color:${C.gris};font-size:12px;line-height:1.6;text-align:center">
 SILAB 3D · Impresión 3D en Salamanca<br><a href="https://silab3d.com" style="color:${C.marcaOscura}">silab3d.com</a> · <a href="https://wa.me/34644070487" style="color:${C.marcaOscura}">644 07 04 87</a> · <a href="mailto:silab3d@gmail.com" style="color:${C.marcaOscura}">silab3d@gmail.com</a>
@@ -402,18 +402,80 @@ function emailSilab(d: any, loc: string, precio: number | null, motivo: string) 
 }
 // Copia para el cliente: resumen claro, precio si lo hay y cómo contactar
 // deno-lint-ignore no-explicit-any
+// Diseño «Resguardo» (13/12/2026): cabecera rosa con el logo, tarjeta de localizador y precio, pasos, proyecto,
+// datos en bloques, entrega destacada y contacto. Tablas y estilos en línea para todos los clientes de correo.
+const LOGO_BLANCO = "https://silab3d.com/img/SILAB-LOGO-lateral-compressed.png";
+const ROTULO = `font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:${C.marcaOscura}`;
+// deno-lint-ignore no-explicit-any
+function textoLaminado(t: any) {
+  if (!t) return "";
+  const lam = t.laminado ?? {}, may = (v: unknown) => { const x = String(v ?? ""); return x ? x[0].toUpperCase() + x.slice(1) : ""; };
+  return [`Definición ${may(lam.definicion)}`, `refuerzo ${may(lam.pared)}`, `densidad ${may(lam.densidad)}`, lam.color === "multi" ? `multicolor (${t.colores} colores)` : "monocolor"].join(" · ");
+}
+// deno-lint-ignore no-explicit-any
 function emailCliente(d: any, loc: string, precio: number | null) {
   const frase = `¡Hola! Soy ${d.cliente?.nombre ?? ""}. Os escribo por mi presupuesto ${loc}.`;
-  const cuerpo = cabecera(`¡Hola, ${esc(d.cliente?.nombre)}!`,
-      precio != null
-        ? "Gracias por confiar en SILAB 3D. Este es el resumen de tu presupuesto. Guarda el localizador para cualquier consulta sobre tu pedido."
-        : "Gracias por confiar en SILAB 3D. Hemos recibido tu solicitud: nuestro equipo técnico la está revisando y te responderá en menos de 24 horas laborables.",
-      loc, precio, "En revisión por el equipo técnico", notaEntrega(d)) +
-    seccionesPedido(d, false) +
-    `<tr><td style="padding:26px 28px 6px;text-align:center"><div style="font-size:15px;color:${C.tinta};font-weight:600;margin-bottom:8px">¿Quieres hablar con nosotros?</div>
+  const t = d.tasadora, conPrecio = precio != null;
+  const fecha = new Date(d.fecha ?? Date.now()).toLocaleString("es-ES", { timeZone: "Europe/Madrid", dateStyle: "long", timeStyle: "short" });
+  const local = d.entrega?.tipo === "basilios" || d.entrega?.tipo === "filiberto";
+  // Pasos: el primero hecho; el segundo, el actual
+  const pasos = [["✓", "Recibido"], ["2", conPrecio ? "Confirmamos" : "Revisamos"], ["3", "Imprimimos"], ["4", local ? "Recogida" : d.entrega?.tipo === "envio" ? "Envío" : "Entrega"]]
+    .map(([n, txt], i) => `<td width="25%" align="center" style="padding:0 4px;vertical-align:top">
+<div style="width:32px;height:32px;line-height:${i === 0 ? 32 : 28}px;border-radius:50%;margin:0 auto;font-size:14px;font-weight:700;text-align:center;${i === 0 ? `background:${C.marca};color:#fff` : i === 1 ? `border:2px solid ${C.marca};color:${C.marcaOscura};background:#fff` : `border:2px solid #E3D3D8;color:${C.gris};background:#fff`}">${n}</div>
+<div style="margin-top:6px;font-size:12.5px;${i < 2 ? `font-weight:600;color:${C.tinta}` : `color:${C.gris}`}">${txt}</div></td>`).join("");
+  // Bloques de datos (2 por fila)
+  const nombreArchivo = (u: string) => decodeURIComponent(u.split("?")[0].split("/").pop() ?? u).replace(/^\d+-[a-z0-9]+-/, "");
+  const archivos: string[] = (d.archivos?.urls ?? []).length ? (d.archivos.urls as string[]).map(nombreArchivo) : (t?.archivos ?? []);
+  const datos: [string, string][] = [
+    ...(t ? [["Impresión", textoLaminado(t)], ...(!t.revision ? [["Estimación", `${t.gramos} g de filamento · ${t.tiempo}`]] : [])] as [string, string][] : []),
+    ...(!t && d.archivos?.medidas ? [["Medidas indicadas", String(d.archivos.medidas)]] as [string, string][] : []),
+    ["Colores", String(d.colores?.resumen ?? "Sin especificar")],
+    ["Plazo", String(d.plazo?.texto ?? "Sin especificar")],
+  ];
+  const bloque = (k: string, v: string) => `<td width="50%" style="padding:5px;vertical-align:top"><div style="padding:14px 16px;border-radius:14px;background:#F9F5F6">
+<div style="font-size:12px;color:${C.gris}">${esc(k)}</div><div style="margin-top:3px;font-size:14px;font-weight:600;line-height:1.4;color:${C.tinta}">${esc(v).replace(/\n/g, "<br>")}</div></div></td>`;
+  let filasDatos = "";
+  for (let i = 0; i < datos.length; i += 2) filasDatos += `<tr>${bloque(...datos[i])}${datos[i + 1] ? bloque(...datos[i + 1]) : '<td width="50%"></td>'}</tr>`;
+  const chip = (txt: string, marca = false) => `<span style="display:inline-block;margin:6px 6px 0 0;padding:5px 11px;border-radius:999px;font-size:12.5px;${marca ? `background:${C.suave};color:#6E2D3E;font-weight:600` : "background:#F5F0F2;color:#4A3C42"}">${esc(txt)}</span>`;
+  const medidas = t?.medidas ? String(t.medidas).split("\n")[0] : "";
+  const chips = archivos.map((a) => chip(a, true)).join("") + (medidas ? chip(medidas) : "") + (d.proyecto?.tipoTexto ? chip(d.proyecto.tipoTexto) : "");
+  const entrega = d.entrega?.texto
+    ? `<tr><td style="padding:16px 32px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#2A1F24;border-radius:14px"><tr><td style="padding:16px 18px;color:#fff">
+<div style="font-size:15px;font-weight:700">${esc(d.entrega.texto)}</div>
+<div style="margin-top:3px;font-size:12.5px;color:#D9CDD1">${local ? "Te avisaremos cuando tu pedido esté listo para recoger." : "Te pediremos la dirección de envío al confirmar el pedido."}</div></td></tr></table></td></tr>` : "";
+  const cuerpo = `
+<tr><td style="background:${C.marca};padding:26px 24px 24px;color:#fff">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:0 8px"><tr>
+<td><img src="${LOGO_BLANCO}" alt="SILAB 3D" width="130" style="display:block;width:130px;height:auto;border:0"></td>
+<td align="right" style="font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#fff">Presupuesto</td></tr></table>
+<div style="margin-top:24px;padding:0 8px;font-size:28px;font-weight:800;line-height:1.2;color:#fff">¡Hola, ${esc(d.cliente?.nombre)}!</div>
+<div style="margin-top:6px;padding:0 8px;font-size:15px;line-height:1.55;color:#fff">${conPrecio
+    ? "Gracias por confiar en nosotros. Aquí tienes el resguardo de tu presupuesto: guárdalo para cualquier consulta."
+    : "Gracias por confiar en nosotros. Hemos recibido tu solicitud: nuestro equipo técnico la está revisando y te responderá en menos de 24 horas laborables."}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(42,31,36,.12);border:1px solid ${C.linea}"><tr>
+<td style="padding:18px 16px 18px 20px;vertical-align:middle"><div style="${ROTULO}">Localizador</div>
+<div style="margin-top:4px;font:600 20px/1.2 'IBM Plex Mono',Consolas,monospace;letter-spacing:.02em;white-space:nowrap;color:${C.tinta}">${esc(loc)}</div>
+<div style="margin-top:4px;font-size:12.5px;color:${C.gris}">${esc(fecha)}</div></td>
+<td width="40%" align="right" style="padding:18px 20px 18px 16px;background:${C.suave};border-left:2px dashed #EFD9DF;border-radius:0 18px 18px 0;vertical-align:middle">
+<div style="${ROTULO}">${conPrecio ? "Precio" : "Estado"}</div>
+${conPrecio
+    ? `<div style="margin-top:2px;font-size:30px;font-weight:800;color:${C.tinta}">${eur(precio!)}</div><div style="font-size:12px;color:${C.gris}">${esc(notaEntrega(d))}</div>`
+    : `<div style="margin-top:4px;font-size:15px;font-weight:700;color:${C.marcaOscura}">En revisión</div><div style="font-size:12px;color:${C.gris}">Respuesta en menos de 24 h</div>`}
+</td></tr></table></td></tr>
+<tr><td style="padding:30px 32px 0"><div style="${ROTULO};margin-bottom:14px">Qué pasa ahora</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${pasos}</tr></table>
+<div style="margin-top:16px;font-size:14px;line-height:1.55;color:${C.gris}">Te escribiremos por WhatsApp para confirmar precio, colores y plazo antes de empezar. No se cobra nada hasta entonces.</div></td></tr>
+<tr><td style="padding:26px 32px 0"><div style="${ROTULO};margin-bottom:12px">Tu proyecto</div>
+<div style="border:1px solid ${C.linea};border-radius:16px;padding:18px 20px">
+<div style="font-size:18px;font-weight:700;color:${C.tinta}">${esc(d.proyecto?.nombre)}</div>
+${d.proyecto?.descripcion ? `<div style="margin-top:6px;font-size:14px;line-height:1.55;color:${C.gris}">${esc(d.proyecto.descripcion).replace(/\n/g, "<br>")}</div>` : ""}
+${chips ? `<div style="margin-top:6px">${chips}</div>` : ""}</div></td></tr>
+<tr><td style="padding:11px 27px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${filasDatos}</table></td></tr>
+${entrega}
+<tr><td style="padding:30px 32px 4px;text-align:center"><div style="font-size:16px;font-weight:700;color:${C.tinta};margin-bottom:10px">¿Alguna duda? Escríbenos con tu localizador</div>
 ${boton("Escribir por WhatsApp", `https://wa.me/34644070487?text=${encodeURIComponent(frase)}`)}${boton("Enviar un email", `mailto:silab3d@gmail.com?subject=${encodeURIComponent("Presupuesto " + loc)}&body=${encodeURIComponent(frase)}`, true)}</td></tr>
-<tr><td style="padding:10px 28px 24px;color:${C.gris};font-size:12px;line-height:1.5;text-align:center">${precio != null ? "Precio estimado a partir de tu archivo de diseño. Lo confirmaremos al preparar tu pedido." : ""}</td></tr>`;
-  return marco(precio != null ? `Tu presupuesto ${loc}: ${eur(precio)}` : `Hemos recibido tu solicitud ${loc}`, cuerpo);
+<tr><td style="padding:22px 0 0"></td></tr>`;
+  return marco(conPrecio ? `Tu presupuesto ${loc}: ${eur(precio!)}` : `Hemos recibido tu solicitud ${loc}`, cuerpo, false);
 }
 async function enviarEmail(para: string, html: string, asunto: string, responderA?: string) {
   if (!RESEND_API_KEY) throw new Error("Falta RESEND_API_KEY");
