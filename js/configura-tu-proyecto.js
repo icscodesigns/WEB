@@ -130,6 +130,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
     updateDeadlineDateVisibility();
 
+    /* Modalidad de entrega (13/12/2026): obligatoria en la página 3 */
+    const deliveryLabels = {
+        basilios: 'Entrega local · Plaza de los Basilios',
+        filiberto: 'Entrega local · Avenida Filiberto Villalobos',
+        envio: 'Envío'
+    };
+    document.querySelectorAll('input[name="projectDelivery"]').forEach(function (input) {
+        input.addEventListener('change', function () { hideError('errDelivery'); });
+    });
+
     function toDateInputValue(date) {
         const month = String(date.getMonth() + 1).padStart(2, '0');
         const day = String(date.getDate()).padStart(2, '0');
@@ -370,7 +380,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     /* Grupos de opciones (tarjetas con radio oculto): el aviso nativo no se ve, se usa el mensaje del grupo */
-    const radioGroupErrors = { projectPieceType: 'errPieceType', projectReferenceFiles: 'errReference', projectDeadline: 'errDeadline' };
+    const radioGroupErrors = { projectPieceType: 'errPieceType', projectReferenceFiles: 'errReference', projectDeadline: 'errDeadline', projectDelivery: 'errDelivery' };
 
     function showError(id) { const e = document.getElementById(id); if (e) e.classList.add('show'); }
     function hideError(id) { const e = document.getElementById(id); if (e) e.classList.remove('show'); }
@@ -522,6 +532,8 @@ document.addEventListener('DOMContentLoaded', function () {
         } else if (deadlineInput) {
             projectDeadline = 'Flexible';
         }
+        const deliveryValue = checkedValue('projectDelivery');
+        const deliveryText = deliveryLabels[deliveryValue] || 'No especificada';
         const pieceType = getPieceTypeLabel();
 
         const selectedGroupValues = getSelectedGroupValues();
@@ -552,6 +564,7 @@ document.addEventListener('DOMContentLoaded', function () {
             '- *Descripcion del proyecto:*\n' + projectDescription + '\n\n' +
             '- *Medidas del proyecto:*\n' + (projectMeasures || 'No especificadas') + '\n\n' +
             '- *Plazo de tiempo deseado:*\n' + projectDeadline + '\n\n' +
+            '- *Modalidad de entrega:*\n' + deliveryText + '\n\n' +
             '- *Tipo de proyecto:*\n' + pieceType + '\n\n' +
             '- *Colores del proyecto:*\n' + colorsSummary + '\n\n' +
             '- *Proyecto o imagenes de referencia:*\n' + referenceSummary + filesBlock + '\n\n' +
@@ -566,7 +579,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         medidas: projectReferenceFiles === 'diseno' ? null : (projectMeasures || null) },
             tasadora: tasadora,
             colores: { resumen: colorsSummary, grupos: selectedGroupValues, colores: selectedColorLabels },
-            plazo: { tipo: deadlineInput ? deadlineInput.value : null, texto: projectDeadline, fecha: deadlineDateInput && deadlineDateInput.value ? deadlineDateInput.value : null }
+            plazo: { tipo: deadlineInput ? deadlineInput.value : null, texto: projectDeadline, fecha: deadlineDateInput && deadlineDateInput.value ? deadlineDateInput.value : null },
+            entrega: { tipo: deliveryValue || null, texto: deliveryText }
         };
 
         const emailSubject = 'Solicitud de Presupuesto - ' + projectName;
@@ -579,6 +593,7 @@ document.addEventListener('DOMContentLoaded', function () {
             '- DESCRIPCION DEL PROYECTO:\n' + projectDescription + '\n\n' +
             '- MEDIDAS DEL PROYECTO:\n' + (projectMeasures || 'No especificadas') + '\n\n' +
             '- PLAZO DE TIEMPO DESEADO:\n' + projectDeadline + '\n\n' +
+            '- MODALIDAD DE ENTREGA:\n' + deliveryText + '\n\n' +
             '- TIPO DE PROYECTO:\n' + pieceType + '\n\n' +
             '- COLORES DEL PROYECTO:\n' + colorsSummary + '\n\n' +
             '- PROYECTO O IMAGENES DE REFERENCIA:\n' + referenceSummary + filesBlock + '\n\n' +
@@ -601,6 +616,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 medidas: projectMeasures || 'No especificadas',
                 plazo: projectDeadline,
                 fechaNecesaria: deadlineDateLabel || 'No especificada',
+                entrega: deliveryText,
                 tipoPieza: pieceType,
                 colores: colorsSummary,
                 referencia: referenceSummary,

@@ -308,11 +308,11 @@
           </div>
         </section>
 
-        <!-- ── PÁGINA 3: Colores y plazo ── -->
+        <!-- ── PÁGINA 3: Colores, plazo y entrega ── -->
         <section class="quote-section-card" data-form-step="3" hidden>
           <h3 class="quote-section-title">
             <span class="step-num">3</span>
-            Colores y plazo
+            Colores, plazo y entrega
           </h3>
 
           <div class="form-group form-group-colors">
@@ -394,6 +394,39 @@
             <input type="date" id="projectDeadlineDate" name="projectDeadlineDate">
             <span class="field-error" id="errDeadlineDate">Por favor, indica una fecha válida.</span>
           </div>
+
+          <!-- Grupo · modalidad de entrega -->
+          <div class="field-divider">
+            <span class="field-divider-label">Modalidad de entrega *</span>
+            <span class="field-divider-hint">Elige dónde quieres recibir tu pedido</span>
+          </div>
+          <div class="plazo-selector entrega-selector">
+            <label class="plazo-option">
+              <input type="radio" name="projectDelivery" value="basilios" required>
+              <span class="plazo-icon"><svg class="s3d-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
+              <span class="plazo-text">
+                <span class="plazo-title">Entrega local</span>
+                <span class="plazo-desc">Punto de entrega en Plaza de los Basilios</span>
+              </span>
+            </label>
+            <label class="plazo-option">
+              <input type="radio" name="projectDelivery" value="filiberto" required>
+              <span class="plazo-icon"><svg class="s3d-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
+              <span class="plazo-text">
+                <span class="plazo-title">Entrega local</span>
+                <span class="plazo-desc">Punto de entrega en Avenida Filiberto Villalobos</span>
+              </span>
+            </label>
+            <label class="plazo-option">
+              <input type="radio" name="projectDelivery" value="envio" required>
+              <span class="plazo-icon"><svg class="s3d-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h11v9.5H3z"/><path d="M14 9.5h3.6l3.4 3.6v2.9h-7"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17.5" cy="17.5" r="1.7"/></svg></span>
+              <span class="plazo-text">
+                <span class="plazo-title">Envío</span>
+                <span class="plazo-desc">A tu dirección, con coste de envío aparte</span>
+              </span>
+            </label>
+          </div>
+          <span class="field-error" id="errDelivery">Por favor, elige la modalidad de entrega.</span>
 
           <div class="quote-step-actions">
             <button type="button" class="quote-step-button quote-step-button-secondary" id="projectBack3">

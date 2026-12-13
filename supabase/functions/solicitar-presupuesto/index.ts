@@ -333,8 +333,14 @@ ${cuerpo}
 SILAB 3D · Impresión 3D en Salamanca<br><a href="https://silab3d.com" style="color:${C.marcaOscura}">silab3d.com</a> · <a href="https://wa.me/34644070487" style="color:${C.marcaOscura}">644 07 04 87</a> · <a href="mailto:silab3d@gmail.com" style="color:${C.marcaOscura}">silab3d@gmail.com</a>
 </td></tr></table></td></tr></table></body></html>`;
 }
+// Nota bajo el precio según la modalidad de entrega (las solicitudes antiguas no la traen: «Envío aparte»)
+// deno-lint-ignore no-explicit-any
+function notaEntrega(d: any) {
+  const tipo = d.entrega?.tipo;
+  return tipo === "basilios" || tipo === "filiberto" ? "Recogida en punto de entrega" : "Envío aparte";
+}
 // Cabecera con el localizador y, si lo hay, el precio
-function cabecera(titulo: string, subtitulo: string, loc: string, precio: number | null, notaSinPrecio: string) {
+function cabecera(titulo: string, subtitulo: string, loc: string, precio: number | null, notaSinPrecio: string, notaPrecio = "Envío aparte") {
   return `<tr><td style="padding:28px 28px 6px">
 <div style="font-size:24px;font-weight:700;color:${C.tinta};line-height:1.25">${titulo}</div>
 <div style="margin-top:8px;font-size:15px;line-height:1.55;color:${C.gris}">${subtitulo}</div></td></tr>
@@ -344,7 +350,7 @@ function cabecera(titulo: string, subtitulo: string, loc: string, precio: number
 <div style="margin-top:4px;font:700 22px/1.2 'IBM Plex Mono',Consolas,monospace;color:${C.tinta};letter-spacing:.03em">${esc(loc)}</div></td>
 <td style="padding:16px 18px;background:${precio != null ? C.tinta : C.suave};border-radius:0 14px 14px 0;border:1px solid ${precio != null ? C.tinta : "#E3C3CC"};text-align:right;vertical-align:middle">
 ${precio != null
-    ? `<div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#CDBFC4">Precio</div><div style="margin-top:4px;font-size:24px;font-weight:700;color:#fff">${eur(precio)}</div><div style="margin-top:4px;font-size:11px;line-height:1.4;color:#CDBFC4">Envío aparte</div>`
+    ? `<div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#CDBFC4">Precio</div><div style="margin-top:4px;font-size:24px;font-weight:700;color:#fff">${eur(precio)}</div><div style="margin-top:4px;font-size:11px;line-height:1.4;color:#CDBFC4">${esc(notaPrecio)}</div>`
     : `<div style="font-size:13px;line-height:1.45;color:${C.marcaOscura};font-weight:600">${esc(notaSinPrecio)}</div>`}
 </td></tr></table></td></tr>`;
 }
@@ -373,7 +379,9 @@ function seccionesPedido(d: any, interno: boolean) {
       (interno && t.revision ? fila("Revisión manual", `<strong style="color:${C.marcaOscura}">Sí</strong>${t.motivoRevision ? " · " + esc(t.motivoRevision) : ""}`) : "") +
       (interno && t.modificadores ? fila("Aviso", "El archivo contiene modificadores") : "") +
       (interno && t.mallaNoValida ? fila("Aviso", "Posible error en la malla") : "")) : "") +
-    seccion("Colores y plazo", fila("Colores", esc(d.colores?.resumen)) + fila("Plazo", esc(d.plazo?.texto)));
+    seccion(d.entrega?.texto ? "Colores, plazo y entrega" : "Colores y plazo",
+      fila("Colores", esc(d.colores?.resumen)) + fila("Plazo", esc(d.plazo?.texto)) +
+      (d.entrega?.texto ? fila("Entrega", esc(d.entrega.texto)) : ""));
 }
 // Aviso a SILAB3D: todo el formulario, con accesos rápidos para contestar al cliente
 // deno-lint-ignore no-explicit-any
@@ -382,7 +390,7 @@ function emailSilab(d: any, loc: string, precio: number | null, motivo: string) 
   const telWa = tel.startsWith("+") ? tel.slice(1) : tel.length === 9 ? "34" + tel : tel;
   const frase = `¡Hola ${d.cliente?.nombre ?? ""}! Te escribimos de SILAB 3D por tu presupuesto ${loc}.`;
   const cuerpo = cabecera("Nueva solicitud de presupuesto", `${esc(d.cliente?.nombre)} ha pedido presupuesto para «${esc(d.proyecto?.nombre)}».`, loc, precio,
-      "Pendiente de revisión" + (motivo ? ": " + motivo : "")) +
+      "Pendiente de revisión" + (motivo ? ": " + motivo : ""), notaEntrega(d)) +
     `<tr><td style="padding:16px 28px 0;text-align:center">${boton("WhatsApp al cliente", `https://wa.me/${telWa}?text=${encodeURIComponent(frase)}`)}${boton("Llamar", "tel:" + tel, true)}</td></tr>` +
     seccion("Cliente",
       fila("Nombre", esc(d.cliente?.nombre)) +
@@ -400,7 +408,7 @@ function emailCliente(d: any, loc: string, precio: number | null) {
       precio != null
         ? "Gracias por confiar en SILAB 3D. Este es el resumen de tu presupuesto. Guarda el localizador para cualquier consulta sobre tu pedido."
         : "Gracias por confiar en SILAB 3D. Hemos recibido tu solicitud: nuestro equipo técnico la está revisando y te responderá en menos de 24 horas laborables.",
-      loc, precio, "En revisión por el equipo técnico") +
+      loc, precio, "En revisión por el equipo técnico", notaEntrega(d)) +
     seccionesPedido(d, false) +
     `<tr><td style="padding:26px 28px 6px;text-align:center"><div style="font-size:15px;color:${C.tinta};font-weight:600;margin-bottom:8px">¿Quieres hablar con nosotros?</div>
 ${boton("Escribir por WhatsApp", `https://wa.me/34644070487?text=${encodeURIComponent(frase)}`)}${boton("Enviar un email", `mailto:silab3d@gmail.com?subject=${encodeURIComponent("Presupuesto " + loc)}&body=${encodeURIComponent(frase)}`, true)}</td></tr>
@@ -479,6 +487,10 @@ Deno.serve(async (req) => {
   if (!d?.cliente?.nombre || !d?.cliente?.telefono) return json({ error: "Faltan nombre o teléfono" }, 400);
   if (await recientesDelTelefono(String(d.cliente.telefono)) >= MAX_POR_TELEFONO) return json({ error: "Ya hemos recibido varias solicitudes de este teléfono. Espera unos minutos." }, 429);
   delete d.localizador;   // lo asigna el servidor
+  // Modalidad de entrega: solo las tres opciones del formulario, con su texto fijado aquí
+  const ENTREGAS: Record<string, string> = { basilios: "Entrega local · Plaza de los Basilios", filiberto: "Entrega local · Avenida Filiberto Villalobos", envio: "Envío" };
+  const tipoEntrega = String(d.entrega?.tipo ?? "");
+  d.entrega = ENTREGAS[tipoEntrega] ? { tipo: tipoEntrega, texto: ENTREGAS[tipoEntrega] } : null;
   // Enlaces de los adjuntos: firmados a partir de las rutas (con el bucket privado, los públicos no abren)
   if (d.archivos && typeof d.archivos === "object") {
     const firmados = await enlacesFirmados(d.archivos.rutas);
@@ -541,6 +553,8 @@ Deno.serve(async (req) => {
         // Nivel de post-procesado por zonas aunque no haya precio (3DCalc resuelve el nombre con sus alias)
         postprocesado: calculo?.postprocesado ?? (t ? (POST_BASE.find((l) => l.id === nivelPostproc(num(t.zonasSoporte), cfg)) ?? POST_BASE[0]).name : null),
         probabilidad_error: cfg.probabilidad_error, markup: "Normal (230%)", urgencia_nivel: urgente ? "Urgente" : cfg.urgencia_flexible,
+        // Modalidad de entrega elegida en la página 3 del formulario
+        entrega: d.entrega?.texto ?? "", entrega_tipo: d.entrega?.tipo ?? "",
         gasto_misc: num(cfg.gasto_misc), prod_on: !!cfg.produccion.activar, prod_tests: cfg.produccion.tests, prod_dificultad: cfg.produccion.dificultad,
         // Todo el formulario, por si 3DCalc quiere mostrar más
         formulario: JSON.parse(JSON.stringify(d)),

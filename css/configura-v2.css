@@ -251,3 +251,14 @@
   color: var(--gray-text); font-size: .68rem; font-weight: 500; line-height: 1.3; text-align: center;
 }
 .card-recomendado::before { content: "✓ "; color: var(--primary); font-weight: 700; }
+
+/* ============================================================
+   Página 3 · Modalidad de entrega (13/12/2026)
+   Dos puntos de entrega local y envío; tres columnas que bajan a una.
+   ============================================================ */
+.entrega-selector { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.entrega-selector .plazo-text { min-width: 0; }
+.entrega-selector .plazo-desc { overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .entrega-selector { grid-template-columns: 1fr; }
+}
