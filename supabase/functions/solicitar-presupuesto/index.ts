@@ -400,9 +400,7 @@ function emailSilab(d: any, loc: string, precio: number | null, motivo: string) 
     seccionesPedido(d, true) + `<tr><td style="padding:12px"></td></tr>`;
   return marco(`${loc} · ${d.cliente?.nombre ?? ""} · ${precio != null ? eur(precio) : "Pendiente de revisión"}`, cuerpo);
 }
-// Copia para el cliente: resumen claro, precio si lo hay y cómo contactar
-// deno-lint-ignore no-explicit-any
-// Diseño «Resguardo» (13/12/2026): cabecera rosa con el logo, tarjeta de localizador y precio, pasos, proyecto,
+// Copia para el cliente · diseño «Resguardo» (13/12/2026): cabecera rosa con el logo, tarjeta de localizador y precio, pasos, proyecto,
 // datos en bloques, entrega destacada y contacto. Tablas y estilos en línea para todos los clientes de correo.
 const LOGO_BLANCO = "https://silab3d.com/img/SILAB-LOGO-lateral-compressed.png";
 const ROTULO = `font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:${C.marcaOscura}`;
