@@ -347,3 +347,8 @@
   .ct-tasadora:not(.vacia), .quote-wrapper.is-ancho .ct-tasadora:not(.vacia) { grid-template-columns: minmax(0, 1fr); }
   .ct-tasadora:not(.vacia) .pi-visor { height: auto; aspect-ratio: 4 / 3; min-height: 240px; max-height: 70vh; }
 }
+/* Pantallas estrechas: los botones van encima de los chips del archivo (en dos columnas la barra quedaba a 0 px) */
+@media (max-width: 600px) {
+  .ct-tasadora:not(.vacia) .ct-visor-col { grid-template-columns: minmax(0, 1fr); grid-template-areas: "acciones" "barra" "visor" "error" "res" "rev"; }
+  .ct-tasadora:not(.vacia) .ct-acciones { justify-content: flex-start; }
+}
