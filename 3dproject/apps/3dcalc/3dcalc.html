@@ -1233,6 +1233,33 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 [data-theme=light] .cfg-bar.dirty .cfg-bar-t{color:#8A5A0B}
 [data-theme=light] .cfg-bar{box-shadow:0 -6px 22px rgba(0,0,0,.08)}
 </style>
+<style id="calcA-btn-css">
+/* Estilo de botones del diseño «Calculadora A» (segmentados, interruptores, primario plano y contornos),
+   aplicado a la Calculadora y a la ventana de pedido, que comparten formulario (.grid2) y cabecera (.calc-new). */
+:root{--ac-t:color-mix(in srgb,var(--ac) 70%,#fff)}[data-theme=light]{--ac-t:color-mix(in srgb,var(--ac) 68%,#000)}
+.segx{display:flex;flex-wrap:wrap;min-height:40px;min-width:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;gap:1px;background:var(--border)}
+.segx-b{flex:1 1 auto;min-width:0;min-height:38px;padding:0 10px;border:0;background:var(--sel);color:var(--t2);font:500 13px 'Outfit',sans-serif;white-space:nowrap;cursor:pointer;transition:background .12s,color .12s}
+.segx-b:hover{color:var(--t1)}
+.segx-b.on{background:color-mix(in srgb,var(--ac) 14%,var(--sel));color:var(--ac-t);font-weight:600}
+.segx-b:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.cf-fresh .segx.is-empty .segx-b:not(.on){background:color-mix(in srgb,var(--ac) 14%,var(--panel))}
+@media(min-width:481px){ .units-row{flex-wrap:wrap} .units-row .inp{flex:1 0 78px} }   /* ≤480px ya va en columna (lote 9A) */
+.units-row .segx{flex:1 1 auto}
+.grid2 .dz-opt.on{border-color:color-mix(in srgb,var(--ac) 55%,transparent);color:var(--ac-t);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.grid2 .dz-opt input{accent-color:var(--ac)}
+.grid2 .btn:not(.ghost):not(.danger){background:var(--ac);color:var(--ac-ink,#003a30);border-radius:10px}
+.calc-new{background:transparent;color:var(--t1);border:1px solid color-mix(in srgb,var(--t1) 18%,transparent)}
+.calc-new:hover{background:var(--glass);border-color:var(--ac)}
+.grid2 .btn.ghost{border-color:color-mix(in srgb,var(--t1) 18%,transparent);color:var(--t1);border-radius:10px}
+.grid2 .btn.ghost:hover{border-color:var(--ac);color:var(--ac-t)}
+.grid2 .btn.ghost.date-hoy{color:var(--ac-t)}
+.grid2 .pdf-card-b button{background:transparent;border-color:color-mix(in srgb,var(--t1) 18%,transparent);border-radius:10px}
+.grid2 .ut-cnt{gap:6px}
+.grid2 .ut-b,.grid2 .ut-b:first-child,.grid2 .ut-b:last-child{width:34px;height:34px;border-radius:8px;background:transparent;border-color:color-mix(in srgb,var(--t1) 18%,transparent);font-weight:600}
+.grid2 .ut-b:hover{border-color:var(--ac);color:var(--ac-t)}
+.grid2 .ut-q{border:0;width:36px}
+@media(max-width:1180px){ .segx{min-height:46px} .segx-b{min-height:44px}.grid2 .ut-b,.grid2 .ut-b:first-child,.grid2 .ut-b:last-child{width:44px;height:44px} }
+</style>
 </head>
 <body>
 <div class="appbar">
@@ -1474,6 +1501,15 @@ function roundUpToNickel(v){var a=Math.max(0,num(v));return Math.ceil((a+Number.
 function eur(n){ return (Number(n)||0).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'; }   /* espacio de no separación: el número y el € nunca se parten en dos líneas */
 function esc(s){var d=document.createElement('div');d.appendChild(document.createTextNode(s==null?'':String(s)));return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}   /* también comillas: se usa dentro de atributos (title, href) con textos que pueden venir de la web */
 function optList(keys,cur){return keys.map(function(k){return '<option value="'+esc(k)+'"'+(cur===k?' selected':'')+'>'+esc(k)+'</option>';}).join('');}
+/* Botones segmentados de la Calculadora (sustituyen a los desplegables de 2–4 opciones).
+   opts: [[valor, texto], …]; cf: clave de calcTouched (relleno de «Nuevo pedido»); campo: clave del estado. */
+function segHTML(cf,campo,opts,cur,title){ return '<div class="segx" role="group" data-cf="'+escA(cf)+'"'+(title?' title="'+escA(title)+'"':'')+'>'
+  +opts.map(function(o){ var on=(String(cur)===String(o[0])); return '<button type="button" class="segx-b'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="segPick(\''+escA(cf)+'\',\''+escA(campo)+'\',this.getAttribute(\'data-v\'))" data-v="'+escA(o[0])+'">'+esc(o[1])+'</button>'; }).join('')+'</div>'; }
+function segPick(cf,campo,v){ var ord=!!ED(), a=document.activeElement, foco=!!(a&&a.classList&&a.classList.contains('segx-b'));
+  if(!ord)calcTouched[cf]=true;   /* el relleno de «Nuevo pedido» es solo de la Calculadora, no de la ventana de un pedido */
+  setCalcRe(campo,v);
+  /* El repintado destruye el botón: se devuelve el foco al elegido para no perderlo con el teclado. */
+  if(foco){ var r=document.getElementById(ord?'modal':'view'); if(r){ [].some.call(r.querySelectorAll('.segx[data-cf="'+cf+'"] .segx-b'),function(b){ if(b.getAttribute('data-v')===String(v)){ b.focus({preventScroll:true}); return true; } }); } } }
 function load(){ try{var d=JSON.parse(localStorage.getItem(SK)); if(d&&typeof d==='object'){
   if(Array.isArray(d.printers)&&d.printers.length)S.printers=d.printers;
   if(Array.isArray(d.filament_types)&&d.filament_types.length)S.filament_types=d.filament_types;
@@ -2086,17 +2122,17 @@ function _calcFormHTML(c){
    /* ── Información del proyecto ─────────────────────────────────────────────
       Filas según esquema: empresa+fecha · cliente+descripción · contacto solo. */
    +'<div class="card"><div class="card-h">Información del proyecto</div>'
-     +'<div class="fg row"><div><label class="lbl">Empresa</label><select class="selx" data-cf="empresa" onchange="setCalc(\'empresa\',this.value)">'+empresaOpts+'</select></div>'
+     +'<div class="fg row"><div><label class="lbl">Empresa</label>'+(empresaOptKeys(_empCur).length<=4?segHTML('empresa','empresa',empresaOptKeys(_empCur).map(function(k){return [k,k];}),_empCur):('<select class="selx" data-cf="empresa" onchange="setCalc(\'empresa\',this.value)">'+empresaOpts+'</select>'))+'</div>'
        +'<div><label class="lbl">Fecha</label><div class="date-row"><input class="inp" type="date" value="'+esc(c.fecha)+'" onchange="setCalcFecha(this.value)"><button type="button" class="btn ghost date-hoy" title="Actualizar a la fecha de hoy" onclick="calcFechaHoy()">Hoy</button></div></div></div>'
      +'<div class="fg row"><div><label class="lbl">Nombre del cliente</label><input class="inp" value="'+esc(c.cliente)+'" '+evTxt+'="setCalc(\'cliente\',this.value)"></div>'
        +'<div><label class="lbl">Descripción del proyecto</label><input class="inp" value="'+esc(c.descripcion)+'" oninput="setCalc(\'descripcion\',this.value)"></div></div>'
      +'<div class="fg"><label class="lbl">Información de contacto <em class="prod-src">teléfono, email o lo que prefieras</em></label><input class="inp" value="'+esc(c.cliente_email||'')+'" placeholder="Ej. 600 123 456 · cliente@correo.com" '+evTxt+'="setCalc(\'cliente_email\',this.value)"></div>'
-     +'<div class="fg"><label class="lbl">Tipo de proyecto <em class="prod-src">define la tasa del cajón y el reparto de producción</em></label><select class="selx" data-cf="tipo_proyecto" onchange="setCalc(\'tipo_proyecto\',this.value)">'+['Técnico','Artístico'].map(function(x){return '<option value="'+x+'"'+((c.tipo_proyecto||'Técnico')===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></div>'
+     +'<div class="fg"><label class="lbl">Tipo de proyecto <em class="prod-src">define la tasa del cajón y el reparto de producción</em></label>'+segHTML('tipo_proyecto','tipo_proyecto',[['Técnico','Técnico'],['Artístico','Artístico']],(c.tipo_proyecto||'Técnico'))+'</div>'
    +'</div>'
    /* ── Parámetros básicos: impresora+unidades · filamento+color · peso+tiempo ── */
    +'<div class="card"><div class="card-h">Parámetros básicos</div>'
      +'<div class="fg row"><div><label class="lbl">Impresora</label><select class="selx" data-cf="impresora" onchange="setCalc(\'impresora\',this.value)">'+printerOpts+'</select></div>'
-       +'<div><label class="lbl">Unidades <em class="prod-src" id="hintCant">'+hintCantHTML(c)+'</em></label><div class="units-row"><input class="inp" type="number" step="1" min="1" value="'+esc(c.cantidad)+'" oninput="setCalc(\'cantidad\',this.value)"><select class="selx" data-cf="cant_modo" title="Divisor: el presupuesto es para el número de unidades indicado y el precio por unidad es el total ÷ unidades. Multiplicador: los datos son de 1 unidad y el peso y el tiempo se multiplican por las unidades." onchange="setCalcRe(\'cant_modo\',this.value)"><option value="div"'+(cantModo(c)==='div'?' selected':'')+'>Divisor</option><option value="mul"'+(cantModo(c)==='mul'?' selected':'')+'>Multiplicador</option></select></div></div></div>'
+       +'<div><label class="lbl">Unidades <em class="prod-src" id="hintCant">'+hintCantHTML(c)+'</em></label><div class="units-row"><input class="inp" type="number" step="1" min="1" value="'+esc(c.cantidad)+'" oninput="setCalc(\'cantidad\',this.value)">'+segHTML('cant_modo','cant_modo',[['div','Divisor'],['mul','Multiplicador']],cantModo(c),'Divisor: el presupuesto es para el número de unidades indicado y el precio por unidad es el total ÷ unidades. Multiplicador: los datos son de 1 unidad y el peso y el tiempo se multiplican por las unidades.')+'</div></div></div>'
      +(c.is_multimaterial?mix
        :'<div class="fg row"><div><label class="lbl">Tipo de filamento</label><select class="selx" data-cf="filamento_tipo" onchange="setCalc(\'filamento_tipo\',this.value)">'+ftypeOpts+'</select></div>'
          +'<div><label class="lbl">Color</label>'+colorFieldHTML(c)+'</div></div>')
@@ -2113,7 +2149,7 @@ function _calcFormHTML(c){
        +'<label class="dz-opt'+(postprocPorUnidad(c)?' on':'')+'" title="Cobro por unidad: se cobra el '+Math.round(postprocUnitPct()*100)+'% de la tarifa por cada unidad del pedido (sin marcar, la tarifa se cobra una vez en total)"><input type="checkbox" '+(postprocPorUnidad(c)?'checked':'')+' onchange="togglePostprocModo()">Por unidad</label></div></div>'
      +'<div class="fg row"><div><label class="lbl">Probabilidad de error</label><select class="selx" data-cf="probabilidad_error" onchange="setCalc(\'probabilidad_error\',this.value)">'+optList(Object.keys(PROBABILIDAD_ERROR),c.probabilidad_error)+'</select></div>'
        +'<div><label class="lbl">Asistente de riesgo</label><button class="btn ghost" style="width:100%;padding:9px 10px;font-size:12.5px" onclick="openRisk()">⚙ Abrir asistente</button></div></div>'
-     +'<div class="fg row"><div><label class="lbl">Urgencia</label><select class="selx" data-cf="urgencia_nivel" onchange="setCalc(\'urgencia_nivel\',this.value)">'+optList(URG_OPTS,c.urgencia_nivel)+'</select></div>'
+     +'<div class="fg row"><div><label class="lbl">Urgencia</label>'+segHTML('urgencia_nivel','urgencia_nivel',URG_OPTS.map(function(k){return [k,k];}),c.urgencia_nivel)+'</div>'
        +'<div><label class="lbl">Gastos extra / misc.</label><div class="suffix"><input class="inp" type="number" step="0.01" value="'+esc(c.gasto_misc)+'" oninput="setCalc(\'gasto_misc\',this.value)"><span class="u">'+esc(u)+'</span></div></div></div>'
    +'</div>'
    +'<div class="card"><div class="card-h">Utilitarios</div>'+utilHTML(c)
@@ -2156,7 +2192,7 @@ function calcNuevo(){ var c=S.calc_state;
   save(); renderCalc(); toast3('Formulario vaciado: pedido nuevo','#34D399'); }
 function calcMarkEmpty(){ var v=document.getElementById('view'); if(!v)return; v.classList.toggle('cf-fresh',!!(calcFresh&&view==='calc')); if(!(calcFresh&&view==='calc'))return;
   [].forEach.call(v.querySelectorAll('.card .inp:not([readonly]):not([disabled]):not(.ut-q)'),function(el){ if(el.closest('.cpick-manual'))return; el.classList.toggle('is-empty',String(el.value).trim()===''); });
-  [].forEach.call(v.querySelectorAll('select[data-cf]'),function(el){ el.classList.toggle('is-empty',!calcTouched[el.getAttribute('data-cf')]); });
+  [].forEach.call(v.querySelectorAll('select[data-cf],.segx[data-cf]'),function(el){ el.classList.toggle('is-empty',!calcTouched[el.getAttribute('data-cf')]); });
   var cb=v.querySelector('.cfield-btn'); if(cb){ var t=cb.querySelector('.cfield-txt'); cb.classList.toggle('is-empty',!(t&&t.classList.contains('has'))); } }
 /* Un desplegable se da por «tocado» al cambiarlo o al soltarlo después de haberlo usado con el ratón/teclado
    (así también cuenta confirmar el valor por defecto; un simple Tab de paso no lo cuenta). */
@@ -3983,7 +4019,10 @@ function pmContrast(hex){ try{var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.s
 function getOrder(id){ return S.orders.filter(function(o){return o.id===id;})[0]; }
 /* Ya no existe el bolsillo de archivados: un pedido «Entregado» (heredado) cobrado pasa a Finalizado. */
 function autoArchive(o){ if(o && !o.archived && o.estado==='Entregado' && num(o.precio_final)>0 && num(o.importe_pagado)>=num(o.precio_final)) o.estado='Finalizado'; }
-function applyBrand(){ try{var c=S.global_config&&S.global_config.brand_color; if(c){var hex=(c[0]==='#'?c:('#'+c)); if(/^#[0-9a-fA-F]{6}$/.test(hex)){document.documentElement.style.setProperty('--ac',hex);document.documentElement.style.setProperty('--ac2',hex);}}}catch(e){} }
+function applyBrand(){ try{var c=S.global_config&&S.global_config.brand_color; if(c){var hex=(c[0]==='#'?c:('#'+c)); if(/^#[0-9a-fA-F]{6}$/.test(hex)){document.documentElement.style.setProperty('--ac',hex);document.documentElement.style.setProperty('--ac2',hex);
+    /* Texto del botón primario plano: blanco o casi negro, el que más contraste dé con el color de marca. */
+    var L=function(h){ return [1,3,5].map(function(i){ var v=parseInt(h.substr(i,2),16)/255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }).reduce(function(s,v,k){ return s+v*[0.2126,0.7152,0.0722][k]; },0); }, l=L(hex);
+    document.documentElement.style.setProperty('--ac-ink',(1.05/(l+0.05))>=((l+0.05)/(L('#0b0d14')+0.05))?'#fff':'#0b0d14');}}}catch(e){} }
 function setBrand(v){ cfgBegin(); S.global_config.brand_color=v; save(); applyBrand(); }
 function normOrder(o){ o=o||{}; o.payment_history=Array.isArray(o.payment_history)?o.payment_history:[]; o.material_contabilizado=!!o.material_contabilizado; o.archived=!!o.archived; o.repeticiones_error=num(o.repeticiones_error); o.imagen=o.imagen||''; if(o.importe_pagado==null)o.importe_pagado=0; return o; }
 
