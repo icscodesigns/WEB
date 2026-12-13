@@ -617,7 +617,7 @@ body.gal-arrastrando, body.gal-arrastrando * { cursor: grabbing !important; user
 .adm-sol__icono-btn { flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid var(--borde-input); border-radius: 50%; background: var(--card); color: var(--s3d-brand-ink); cursor: pointer; }
 .adm-sol__icono-btn:hover { border-color: var(--primario); background: var(--s3d-mist-soft); }
 .adm-sol__icono-btn .s3d-icon { width: 18px; height: 18px; }
-.adm-sol__lista { list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 248px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; margin: -2px; }
+.adm-sol__lista { list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 248px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
 .adm-sol__fila { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border: 1px solid var(--borde); border-radius: 14px; background: var(--card); min-width: 0; }
 .adm-sol__fila.activa { border-color: var(--primario); box-shadow: inset 3px 0 0 var(--primario); }
 .adm-sol__info { flex: 1 1 auto; min-width: 0; }
@@ -645,4 +645,14 @@ body.gal-arrastrando, body.gal-arrastrando * { cursor: grabbing !important; user
   .adm-sol__fila { flex-wrap: wrap; }
   .adm-sol .adm-sol__abrir { width: 100%; }
   .adm-sol__datos { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Tasadora del panel con el diseño «Panel estudio» del formulario (css/configura-v2.css) ----------
+   La columna del visor del panel es más estrecha que en el formulario: cifras algo menores para que
+   «2 h 54 min» quepa sin salirse, y en pantallas estrechas los botones van encima del nombre del archivo
+   (en dos columnas, los botones dejaban la barra de chips con 0 px de ancho). */
+.adm-tas .ct-tasadora .pi-cifra__valor { font-size: clamp(18px, 2.1vw, 26px); }
+@media (max-width: 600px) {
+  .adm-tas .ct-tasadora:not(.vacia) .ct-visor-col { grid-template-columns: minmax(0, 1fr); grid-template-areas: "acciones" "barra" "visor" "error" "res" "rev"; }
+  .adm-tas .ct-tasadora:not(.vacia) .ct-acciones { justify-content: flex-start; }
 }
