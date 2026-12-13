@@ -1169,13 +1169,17 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 /* Escritorio: columnas fijas iguales en todos los pedidos (y en su cabecera), para leer los mismos campos en vertical. */
 .ord-head{display:none}
 @media(min-width:1181px){
-  .ord-list,.ord-head{--ord-cols:34px 20px 104px 200px minmax(120px,1fr) minmax(140px,1.6fr) 104px 98px}
+  .ord-list,.ord-head{--ord-cols:34px 20px 104px 200px minmax(90px,.8fr) minmax(120px,2.6fr) 104px 98px}
   .ord-head{display:grid;grid-template-columns:var(--ord-cols);gap:14px;align-items:center;padding:0 13px 6px;margin:0 0 4px;font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--t2);border-bottom:1px solid var(--border)}
   .ord-head span:nth-child(7){text-align:right}
   .ord-row{display:grid;grid-template-columns:var(--ord-cols);gap:14px;padding:8px 12px}
   .ord-row>*{min-width:0}
   .ord-row .ord-no,.ord-row .ord-date{width:auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ord-row .ord-cli,.ord-row .ord-desc{width:auto;min-width:0}
+  /* Descripción en hasta 3 líneas (antes, una sola recortada). */
+  .ord-row .ord-desc{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;line-height:1.4;overflow-wrap:anywhere}
+  /* El cliente, en hasta 2 líneas: su columna es más estrecha que antes. */
+  .ord-row .ord-cli{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.3;overflow-wrap:anywhere}
   .ord-row .ord-price{width:auto;min-width:0;justify-self:end}
   .ord-row .ord-acts{display:flex;gap:4px;justify-content:flex-end}
   .ord-row .ord-acts>*{flex:0 0 30px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;padding:0}
@@ -1595,10 +1599,9 @@ function _compute(c){
   var subtotalMargen=roundMoney(markupVal+errorVal+recargo+cajonTasa);
   /* «Otros»: accesorios y ajuste a la tarifa mínima. */
   var subtotalOtros=roundMoney(accesorios+minAjuste);
-  /* Beneficio total: complementos + margen (tasa de ahorro incluida) − coste
-     bruto, más lo que se haya subido el precio para llegar a la tarifa mínima
-     (eso también queda). Los accesorios no cuentan: son un coste que se repercute. */
-  var beneficioTotal=roundMoney(subtotalMargen+resto+minAjuste-bruto);
+  /* Beneficio total = [total a abonar] − [parámetros básicos] − [accesorios].
+     (Con doble tarifa, el total a abonar de la tarifa normal.) */
+  var beneficioTotal=roundMoney(precio-bruto-accesorios);
   return {printer:printer,pricekg:pricekg,peso:peso,horas:horas,filName:filName,filColor:filColor,
     filamento:filamento,electricidad:electricidad,diseno:diseno,busqueda:busqueda,soportes:soportes,deterioro:deterioro,postproc:postproc,gastoMisc:gastoMisc,
     bruto:bruto,resto:resto,markup:markup,errorRate:errorRate,urg:urg,recargo:recargo,
@@ -2182,7 +2185,7 @@ function _resultHTML(){
   /* Precio que se muestra como total cuando no hay doble tarifa: en un pedido, el guardado. */
   var _pT=(o?num(o.precio_final):r.precio), _pU=(o?roundMoney(_pT/r.cant):r.precioUnit);
   /* Beneficio total junto al total a abonar (con doble tarifa, el de la tarifa normal, en una línea bajo las dos). */
-  function _benHTML(w){ var sub='Complementos + margen'+(r.minAjuste>0?' + ajuste mínimo':'')+' − bruto';
+  function _benHTML(w){ var sub='Total a abonar − parámetros básicos'+(r.accesorios>0?' − accesorios':'');
     return w?('<div class="tot-ben w"><span class="tot-ben-l">Beneficio total</span><span class="tot-ben-v">'+fmt(r.beneficioTotal)+'</span><span class="tot-ben-s" style="flex-basis:100%">'+sub+' · tarifa normal</span></div>')
             :('<div class="tot-ben"><span class="tot-ben-l">Beneficio total</span><span class="tot-ben-v">'+fmt(r.beneficioTotal)+'</span><span class="tot-ben-s">'+sub+'</span></div>'); }
   var html=(_dual
@@ -4317,9 +4320,11 @@ function _computeOrder(o){
   var subtotalMargen=roundMoney(markupVal+errorVal+recargo+cajonTasa);
   var totalCalc=bloqueA+recargo+cajonTasa+bloqueC;
   var minAplicado=(totalCalc<precioMin);
-  var minAjuste=roundMoney(Math.max(0,roundUpToNickel(Math.max(totalCalc,precioMin))-roundUpToNickel(totalCalc)));
+  var precioCalc=roundUpToNickel(Math.max(totalCalc,precioMin));
+  var minAjuste=roundMoney(Math.max(0,precioCalc-roundUpToNickel(totalCalc)));
   var subtotalOtros=roundMoney(bloqueC+minAjuste);
-  var beneficioTotal=roundMoney(subtotalMargen+resto+minAjuste-bruto);
+  /* Beneficio total = [total a abonar] − [parámetros básicos] − [accesorios] (igual que en compute()). */
+  var beneficioTotal=roundMoney(precioCalc-bruto-bloqueC);
   return {minAjuste:minAjuste,subtotalMargen:subtotalMargen,subtotalOtros:subtotalOtros,beneficioTotal:beneficioTotal,filName:filName,filColor:filColor,peso:peso,horas:horas,filamento:filamento,electricidad:electricidad,diseno:diseno,busqueda:busqueda,soportes:soportes,deterioro:deterioro,postproc:postproc,gastoMisc:gastoMisc,bruto:bruto,resto:resto,markup:markup,errorRate:errorRate,urg:urg,recargo:recargo,markupVal:markupVal,errorVal:errorVal,cant:cant,precioMin:precioMin,minAplicado:minAplicado,
     bloqueA:roundMoney(bloqueA),bloqueC:roundMoney(bloqueC),accesorios:roundMoney(bloqueC),
     cajonTipo:cajonTipo,cajonTasa:cajonTasa,cajonPct:cajonPct};
@@ -4360,7 +4365,7 @@ function ticketLines(o,kind){
   if(r.minAplicado)lines.push('  * Tarifa minima aplicada: '+r.precioMin.toFixed(2)+' '+u);
   if(r.subtotalOtros>0)lines.push(SUB,L('SUBTOTAL OTROS',r.subtotalOtros.toFixed(2)+' '+u));
   lines.push('',SUB,L('BENEFICIO TOTAL',r.beneficioTotal.toFixed(2)+' '+u),
-    '  (complementos + margen'+(r.minAjuste>0?' + ajuste minimo':'')+' - bruto)');
+    '  (total a abonar - parametros basicos'+(r.accesorios>0?' - accesorios':'')+')');
   lines.push(SEP,L('PRECIO UNITARIO',(total/cant).toFixed(2)+' '+u),L('CANTIDAD',cant+' ud.'),SUB,L('PVP FINAL',total.toFixed(2)+' '+u),SEP,
     '','Opciones: Dis='+(o.diseno_modelado||'-')+' | Busq='+(o.busqueda_modelos||'-'),
     '          Post='+(o.postprocesado||'-'),
@@ -4876,7 +4881,7 @@ function webBuildOrder(d){
 function webNotify(nuevos){
   if(!nuevos.length)return;
   var rv=nuevos.some(function(o){ return o.web_revisar; });
-  toast3(nuevos.length===1?('Nueva solicitud web: '+(nuevos[0].cliente||'sin nombre')+(nuevos[0].descripcion?(' · '+nuevos[0].descripcion):'')+(rv?' · Revisar':'')):(nuevos.length+' solicitudes web nuevas'+(rv?' · Revisar':'')),rv?'#F4B740':'#4D9FFF');
+  toast3(nuevos.length===1?('Nueva solicitud web: '+(nuevos[0].cliente||'sin nombre')+(nuevos[0].descripcion?(' · '+nuevos[0].descripcion):'')):(nuevos.length+' solicitudes web nuevas'),'#4D9FFF');
   try{ updateOrdBadge(); if(view==='ord')renderOrders(); else if(view==='cal')renderCalendar(); else if(view==='dash')render(); }catch(e){}
 }
 function webProcess(){
@@ -4913,8 +4918,7 @@ function webProcess(){
 /* Etiquetas de la lista de Pedidos y sección «Solicitud web» de la ventana del pedido. */
 function webTagHTML(o){ if(!o||!o.web_localizador)return '';
   return '<span class="ord-web" title="Solicitud web #'+esc(o.web_localizador)+'">Web</span>'
-    +(o.web_nuevo?'<span class="ord-web-dot" title="Nueva: aún no abierta" aria-label="Nueva"></span>':'')
-    +(o.web_revisar?'<span class="ord-web rev" title="'+esc((o.web_avisos||[]).join(' · ')||'Requiere revisión manual')+'">Revisar</span>':''); }
+    +(o.web_nuevo?'<span class="ord-web-dot" title="Nueva: aún no abierta" aria-label="Nueva"></span>':''); }
 /* ---- Sección «Solicitud web» de la ventana del pedido ----
    Cabecera plegable de una línea + tarjetas compactas con etiquetas en español. Los campos que no se
    reconocen salen en la tarjeta «Otros datos» (o al final de su tarjeta) y el formulario completo, tal cual
@@ -4961,12 +4965,11 @@ function webSolicitudHTML(o){ if(!o||!o.web_localizador)return '';
   /* --- cabecera: una línea con lo esencial --- */
   var resumen=[nombre,contacto,(pw!=null?('Web '+eur(pw)):'Web sin precio'),(p3!=null?('3DCalc '+eur(p3)):'')].filter(function(x){ return x; }).join(' · ');
   var head='<summary><div class="odw-sm"><div class="odw-h1"><span class="odw-t">Solicitud web</span> <b class="odw-loc">#'+esc(o.web_localizador)+'</b>'
-    +'<span class="ord-web">Web</span>'+(o.web_instantaneo?'<span class="ord-web ok">Instantáneo</span>':'')+(rv?'<span class="ord-web rev">Revisar</span>':'')
+    +'<span class="ord-web">Web</span>'+(o.web_instantaneo?'<span class="ord-web ok">Instantáneo</span>':'')
     +'<span class="odw-date">Recibida '+esc(_wDT(o.web_creado||o.created_at,true)||'—')+'</span></div>'
     +'<div class="odw-h2" title="'+esc(resumen)+'">'+esc(resumen)+'</div></div></summary>';
   /* --- avisos + botón de revisión --- */
-  var alerta=(av.length||rv)?('<div class="odw-al">'+av.map(function(t){ return '<span class="odw-warn">'+esc(t)+'</span>'; }).join('')
-    +(rv?'<button class="btn ghost odw-rv" onclick="webMarkReviewed(\''+id+'\')">Marcar como revisado</button>':'')+'</div>'):'';
+  var alerta=av.length?('<div class="odw-al">'+av.map(function(t){ return '<span class="odw-warn">'+esc(t)+'</span>'; }).join('')+'</div>'):'';
   /* --- precio: lo que vio el cliente frente a 3DCalc --- */
   var dcl=(dif==null)?'':(Math.abs(dif)<=WEB_AVISO_EUR+1e-9?'ok':(dif>0?'up':'dn')), dtx=(dif==null)?'':(dcl==='ok'?'Coincide':(dif>0?'3DCalc más caro':'3DCalc más barato'));
   var cPrecio=_wCard('Precio',_wRow('Mostrado al cliente',pw!=null?esc(eur(pw)):'<span class="odw-nil">sin precio al momento</span>')
@@ -5031,7 +5034,7 @@ function webSolicitudHTML(o){ if(!o||!o.web_localizador)return '';
   if(F){ ext=Object.keys(F).filter(function(k){ return KT.indexOf(k)<0&&k!=='fecha'||(KT.indexOf(k)>=0&&!_wObj(F[k])&&!_wNil(F[k])); }).map(function(k){ return '<div class="odw-r"><span title="'+esc(k)+'">'+esc(_wKey(k))+'</span><div>'+_wV(F[k])+'</div></div>'; }).join(''); }
   var cOtr=_wCard('Otros datos',ext,'w');
   var raw=''; if(F){ try{ raw='<details class="odw-raw"><summary>Datos en bruto</summary><pre>'+esc(JSON.stringify(F,null,1))+'</pre></details>'; }catch(e){ raw=''; } }
-  return '<details class="od-web'+(rv?' rev':'')+'"'+(rv?' open':'')+'>'+head+'<div class="od-web-b">'+alerta
+  return '<details class="od-web">'+head+'<div class="od-web-b">'+alerta
     +'<div class="odw-g">'+cPrecio+cCli+cPla+cPro+cArc+cCol+cTas+cDet+cOtr+'</div>'
     +(F?raw:'<div class="odw-none" style="margin-top:8px">Esta solicitud no trae el formulario completo.</div>')+'</div></details>'; }
 function webMarkReviewed(id){ var o=getOrder(id); if(!o)return; o.web_revisar=false; save(); reopenOrder(id); try{ if(view==='ord')renderOrders(); }catch(e){} }
