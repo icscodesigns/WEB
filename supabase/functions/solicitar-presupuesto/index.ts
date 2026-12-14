@@ -339,7 +339,7 @@ const esLocal = (tipo: unknown) => tipo === "alberca" || tipo === "basilios" || 
 // deno-lint-ignore no-explicit-any
 function notaEntrega(d: any) {
   const tipo = d.entrega?.tipo;
-  return esLocal(tipo) ?"Recogida en punto de entrega" : "Envío aparte";
+  return esLocal(tipo) ? "Recogida en punto de entrega" : "Envío aparte";
 }
 // Cabecera con el localizador y, si lo hay, el precio
 function cabecera(titulo: string, subtitulo: string, loc: string, precio: number | null, notaSinPrecio: string, notaPrecio = "Envío aparte") {
