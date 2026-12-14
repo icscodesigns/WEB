@@ -383,23 +383,6 @@ function seccionesPedido(d: any, interno: boolean) {
       fila("Colores", esc(d.colores?.resumen)) + fila("Plazo", esc(d.plazo?.texto)) +
       (d.entrega?.texto ? fila("Entrega", esc(d.entrega.texto)) : ""));
 }
-// Aviso a SILAB3D: todo el formulario, con accesos rápidos para contestar al cliente
-// deno-lint-ignore no-explicit-any
-function emailSilab(d: any, loc: string, precio: number | null, motivo: string) {
-  const tel = String(d.cliente?.telefono ?? "").replace(/[^\d+]/g, "");
-  const telWa = tel.startsWith("+") ? tel.slice(1) : tel.length === 9 ? "34" + tel : tel;
-  const frase = `¡Hola ${d.cliente?.nombre ?? ""}! Te escribimos de SILAB 3D por tu presupuesto ${loc}.`;
-  const cuerpo = cabecera("Nueva solicitud de presupuesto", `${esc(d.cliente?.nombre)} ha pedido presupuesto para «${esc(d.proyecto?.nombre)}».`, loc, precio,
-      "Pendiente de revisión" + (motivo ? ": " + motivo : ""), notaEntrega(d)) +
-    `<tr><td style="padding:16px 28px 0;text-align:center">${boton("WhatsApp al cliente", `https://wa.me/${telWa}?text=${encodeURIComponent(frase)}`)}${boton("Llamar", "tel:" + tel, true)}</td></tr>` +
-    seccion("Cliente",
-      fila("Nombre", esc(d.cliente?.nombre)) +
-      fila("Teléfono", `<a href="tel:${esc(tel)}" style="color:${C.marcaOscura}">${esc(d.cliente?.telefono)}</a>`) +
-      (d.cliente?.email ? fila("Email", `<a href="mailto:${esc(d.cliente.email)}" style="color:${C.marcaOscura}">${esc(d.cliente.email)}</a>`) : "") +
-      fila("Fecha", esc(new Date(d.fecha ?? Date.now()).toLocaleString("es-ES", { timeZone: "Europe/Madrid", dateStyle: "long", timeStyle: "short" })))) +
-    seccionesPedido(d, true) + `<tr><td style="padding:12px"></td></tr>`;
-  return marco(`${loc} · ${d.cliente?.nombre ?? ""} · ${precio != null ? eur(precio) : "Pendiente de revisión"}`, cuerpo);
-}
 // Copia para el cliente · diseño «Resguardo» (13/12/2026): cabecera rosa con el logo, tarjeta de localizador y precio, pasos, proyecto,
 // datos en bloques, entrega destacada y contacto. Tablas y estilos en línea para todos los clientes de correo.
 const LOGO_BLANCO = "https://silab3d.com/img/SILAB-LOGO-lateral-compressed.png";
@@ -474,6 +457,89 @@ ${entrega}
 ${boton("Escribir por WhatsApp", `https://wa.me/34644070487?text=${encodeURIComponent(frase)}`)}${boton("Enviar un email", `mailto:silab3d@gmail.com?subject=${encodeURIComponent("Presupuesto " + loc)}&body=${encodeURIComponent(frase)}`, true)}</td></tr>
 <tr><td style="padding:22px 0 0"></td></tr>`;
   return marco(conPrecio ? `Tu presupuesto ${loc}: ${eur(precio!)}` : `Hemos recibido tu solicitud ${loc}`, cuerpo, false);
+}
+// Resguardo a SILAB 3D · formato constante (14/12/2026)
+// Cada dato es una celda igual (rótulo gris encima, valor en negrita), en rejilla de 2 columnas;
+// los textos largos ocupan la fila entera. Mismas secciones siempre y en el mismo orden.
+type Celda = [string, string, boolean?];  // rótulo, valor HTML ya escapado, ancho completo
+function rejilla(titulo: string, celdas: Celda[]) {
+  const cel = (k: string, v: string, ancho = false) => `<td ${ancho ? 'colspan="2"' : 'width="50%"'} style="padding:4px;vertical-align:top"><div style="padding:12px 14px;border-radius:12px;background:#F9F5F6;min-height:38px">
+<div style="font-size:11.5px;color:${C.gris}">${esc(k)}</div><div style="margin-top:3px;font-size:14px;font-weight:600;line-height:1.4;color:${C.tinta};word-break:break-word">${v || `<span style="color:#B3A3AA;font-weight:500">—</span>`}</div></div></td>`;
+  let filas = "", pend: Celda | null = null;
+  for (const c of celdas) {
+    if (c[2]) { if (pend) { filas += `<tr>${cel(pend[0], pend[1])}<td width="50%"></td></tr>`; pend = null; } filas += `<tr>${cel(c[0], c[1], true)}</tr>`; }
+    else if (pend) { filas += `<tr>${cel(pend[0], pend[1])}${cel(c[0], c[1])}</tr>`; pend = null; }
+    else pend = c;
+  }
+  if (pend) filas += `<tr>${cel(pend[0], pend[1])}<td width="50%"></td></tr>`;
+  return `<tr><td style="padding:22px 24px 0"><div style="${ROTULO};margin:0 4px 8px">${esc(titulo)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${filas}</table></td></tr>`;
+}
+// deno-lint-ignore no-explicit-any
+function emailSilab(d: any, loc: string, precio: number | null, motivo: string) {
+  const tel = String(d.cliente?.telefono ?? "").replace(/[^\d+]/g, "");
+  const telWa = tel.startsWith("+") ? tel.slice(1) : tel.length === 9 ? "34" + tel : tel;
+  const frase = `¡Hola ${d.cliente?.nombre ?? ""}! Te escribimos de SILAB 3D por tu presupuesto ${loc}.`;
+  const t = d.tasadora, lam = t?.laminado ?? {}, conPrecio = precio != null;
+  const may = (v: unknown) => { const x = String(v ?? ""); return x ? x[0].toUpperCase() + x.slice(1) : ""; };
+  const enlace = (href: string, txt: string) => `<a href="${esc(href)}" style="color:${C.marcaOscura}">${esc(txt)}</a>`;
+  const fecha = new Date(d.fecha ?? Date.now()).toLocaleString("es-ES", { timeZone: "Europe/Madrid", dateStyle: "long", timeStyle: "short" });
+  const archivos = (d.archivos?.urls ?? []).length
+    ? (d.archivos.urls as string[]).map((u) => enlace(u, decodeURIComponent(u.split("?")[0].split("/").pop() ?? u).replace(/^\d+-[a-z0-9]+-/, ""))).join("<br>")
+    : t?.archivos?.length ? esc(t.archivos.join(", ")) : "";
+  const estado = conPrecio
+    ? `<span style="display:inline-block;padding:5px 12px;border-radius:999px;background:#3E8E6A;color:#fff;font-size:12px;font-weight:700">Con precio</span>`
+    : `<span style="display:inline-block;padding:5px 12px;border-radius:999px;background:#B7791F;color:#fff;font-size:12px;font-weight:700">Revisión manual</span>`;
+  const accion = (txt: string, href: string, principal = false) => `<td width="33%" style="padding:0 4px"><a href="${esc(href)}" style="display:block;padding:11px 8px;border-radius:12px;text-align:center;text-decoration:none;font-size:13.5px;font-weight:600;${principal ? `background:${C.marca};color:#fff` : `background:#fff;color:${C.marcaOscura};border:1px solid #E3C3CC`}">${esc(txt)}</a></td>`;
+  const cuerpo = `
+<tr><td style="background:#2A1F24;padding:24px 28px;color:#fff">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td><img src="${LOGO_BLANCO}" alt="SILAB 3D" width="120" style="display:block;width:120px;height:auto;border:0"></td>
+<td align="right">${estado}</td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr>
+<td style="vertical-align:bottom"><div style="font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#D9CDD1">Nueva solicitud</div>
+<div style="margin-top:4px;font:600 24px/1.2 'IBM Plex Mono',Consolas,monospace;white-space:nowrap;color:#fff">${esc(loc)}</div>
+<div style="margin-top:4px;font-size:12.5px;color:#D9CDD1">${esc(fecha)}</div></td>
+<td align="right" style="vertical-align:bottom">${conPrecio
+    ? `<div style="font-size:28px;font-weight:800;color:#fff">${eur(precio!)}</div><div style="font-size:12px;color:#D9CDD1">${esc(notaEntrega(d))}</div>`
+    : `<div style="font-size:20px;font-weight:800;color:#fff">Pendiente</div><div style="font-size:12px;color:#D9CDD1">${esc(motivo || "Sin precio automático")}</div>`}</td></tr></table></td></tr>
+<tr><td style="padding:18px 20px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+${accion("WhatsApp al cliente", `https://wa.me/${telWa}?text=${encodeURIComponent(frase)}`, true)}${accion("Llamar", "tel:" + tel)}${accion("Abrir en el panel", `https://silab3d.com/admin/?solicitud=${encodeURIComponent(loc)}`)}
+</tr></table></td></tr>` +
+    rejilla("Cliente", [
+      ["Nombre", esc(d.cliente?.nombre)],
+      ["Teléfono", tel ? enlace("tel:" + tel, String(d.cliente?.telefono)) : ""],
+      ["Email", d.cliente?.email ? enlace("mailto:" + d.cliente.email, d.cliente.email) : ""],
+      ["Fecha", esc(fecha)],
+    ]) +
+    rejilla("Proyecto", [
+      ["Nombre", esc(d.proyecto?.nombre)],
+      ["Tipo", esc(d.proyecto?.tipoTexto)],
+      ["Descripción", esc(d.proyecto?.descripcion).replace(/\n/g, "<br>"), true],
+      ["Archivos de referencia", esc(d.archivos?.opcionTexto)],
+      ["Medidas indicadas", esc(d.archivos?.medidas)],
+      ["Archivos", archivos, true],
+    ]) +
+    (t ? rejilla("Presupuesto instantáneo", [
+      ["Medidas", esc(t.medidas).replace(/\n/g, "<br>")],
+      ["Camas de impresión", esc(t.camas ?? 1)],
+      ["Definición", esc(may(lam.definicion))],
+      ["Refuerzo de pared", esc(may(lam.pared))],
+      ["Densidad", esc(may(lam.densidad))],
+      ["Color", lam.color === "multi" ? `Multicolor (${esc(t.colores)})` : "Monocolor"],
+      ["Filamento", t.revision ? "" : esc(`${t.gramos} g`)],
+      ["Tiempo de impresión", t.revision ? "" : esc(t.tiempo)],
+      ["Zonas de soporte", esc(t.zonasSoporte ?? 0)],
+      ["Revisión manual", t.revision ? `<span style="color:${C.marcaOscura}">Sí</span>${t.motivoRevision ? " · " + esc(t.motivoRevision) : ""}` : "No"],
+      ...(t.ajustes?.length ? [["Ajustes automáticos", esc(t.ajustes.join("; ")), true] as Celda] : []),
+      ...(t.modificadores || t.mallaNoValida ? [["Avisos", esc([t.modificadores && "El archivo contiene modificadores", t.mallaNoValida && "Posible error en la malla"].filter(Boolean).join(" · ")), true] as Celda] : []),
+    ]) : "") +
+    rejilla("Pedido", [
+      ["Colores", esc(d.colores?.resumen)],
+      ["Plazo", esc(d.plazo?.texto)],
+      ["Entrega", esc(d.entrega?.texto)],
+      ["Precio", conPrecio ? esc(eur(precio!)) : "Pendiente de revisión"],
+    ]) + `<tr><td style="padding:14px"></td></tr>`;
+  return marco(`${loc} · ${d.cliente?.nombre ?? ""} · ${conPrecio ? eur(precio!) : "Pendiente de revisión"}`, cuerpo, false);
 }
 async function enviarEmail(para: string, html: string, asunto: string, responderA?: string) {
   if (!RESEND_API_KEY) throw new Error("Falta RESEND_API_KEY");
