@@ -1569,8 +1569,9 @@ var POST_BASE=[{id:'p0',name:'Limpio (pocos soportes sin lijado)',price:0,pct:30
 var POST_OLD_PRICE={p0:0,p1:5,p2:10,p3:20};
 var DISENO_PRECIO={}, DESIGN_DAYS_MAP={}, DESIGN_DAYS_URG={}, POSTPROCESADO={}, POSTPROC_PCT={}, _ALIAS_D={}, _ALIAS_P={};
 /* INSTANTÁNEA DE TARIFAS POR PEDIDO (o.tar_snap). Cada pedido guarda las tarifas con las que se
-   valoró: {v:1, dis:{id:{name,price,days,daysUrg,aliases}}, post:{id:{name,price,aliases}}, opt, unit}
-   (opt y unit = fracciones del cobro por optimización y del post-procesado «Por unidad»).
+   valoró: {v:1, dis:{id:{name,price,days,daysUrg,aliases}}, post:{id:{name,price,aliases}}, opt, unit, um}
+   (opt y unit = fracciones del cobro por optimización y del post-procesado «Por unidad»;
+   um:2 = regla «Por unidad» actual, 1.ª ud. completa; sin um = regla anterior, % × unidades).
    Cambiar las tarifas en Configuración NO toca los pedidos ya guardados: todos sus cálculos
    (compute, computeOrder, orderDual, recalcOrder, PDF, ventana, calendario, cajón) se hacen dentro de
    withTar(snapshot,fn), que reemplaza en vivo los mapas de tarifas por los del pedido y los restaura.
@@ -1597,7 +1598,7 @@ function tarLevels(kind){ return _tarLevelsFrom(kind,_TAR_ACTIVE?_TAR_ACTIVE[kin
 function _optLive(){ var v=num(S.global_config&&S.global_config.optimizacion_pct); if(!v)return DISENO_OPT_PCT; return Math.max(0,Math.min(100,v))/100; }
 function _unitLive(){ var v=num(S.global_config&&S.global_config.postproc_unit_pct); if(!v)return POSTPROC_UNIT_PCT/100; return Math.max(0,Math.min(100,v))/100; }
 /* Instantánea de las tarifas vivas (se guarda en el pedido al crearlo/sobrescribirlo/modificarlo). */
-function tarSnapNow(){ var sn={v:1,dis:{},post:{},opt:_optLive(),unit:_unitLive()};
+function tarSnapNow(){ var sn={v:1,dis:{},post:{},opt:_optLive(),unit:_unitLive(),um:2};
   ['dis','post'].forEach(function(k){ _tarLevelsFrom(k,_tarLive(k)).forEach(function(l){ var e={name:l.name,price:l.price}; if(k==='post')e.pct=l.pct; if(k==='dis'){ e.days=l.days; e.daysUrg=l.daysUrg; } if(l.aliases.length>1)e.aliases=l.aliases.slice(1); sn[k][l.id]=e; }); });
   return sn; }
 /* Tarifas de fábrica + % configurados para los pedidos sin instantánea (nombres renombrados → alias del mismo nivel). */
@@ -1639,15 +1640,21 @@ var ELIMINACION_SOPORTES_LEGACY={'No':0,'Simples (no comprometen el producto)':1
 var POSTPROCESADO_LEGACY={'No':0,'Sencillo (Lijado/Ensamblado)':15,'Medio (Lijado + Ensamblado)':40,'Avanzado (Lijado/Ensamblado + Pintura)':75};
 function postprocNuevo(v){ return postprocCanon(v)!==undefined; }
 /* El post-procesado se puede cobrar «Total» (una vez por pedido, comportamiento
-   histórico) o «Por unidad»: en ese caso la tarifa se multiplica por el porcentaje
-   de Configuración (50 % por defecto) y por las unidades del pedido. */
+   histórico) o «Por unidad»: la 1.ª unidad paga la tarifa completa y cada unidad adicional
+   el porcentaje de Configuración (50 % por defecto); ver postprocFactor(). */
 var POSTPROC_COBRO_OPTS=['Total','Por unidad'];
 var POSTPROC_UNIT_PCT=50;
 function postprocUnitPct(){ if(_TAR_ACTIVE&&_TAR_ACTIVE.unit!=null)return Number(_TAR_ACTIVE.unit); return _unitLive(); }
 function postprocPorUnidad(o){ return String((o&&o.postproc_modo)||'Total')==='Por unidad'; }
-/* Multiplicador de la tarifa: 1 en modo total; % × unidades en modo por unidad. */
+/* Multiplicador de la tarifa: 1 en modo total. «Por unidad»: la 1.ª unidad paga la tarifa completa y cada unidad
+   adicional el % de Configuración, así nunca sale más barato que «Total». Los pedidos guardados antes (instantánea sin
+   um:2) conservan la regla con la que se valoraron (% × unidades): su precio no cambia solo. */
+function postprocUnitViejo(){ return !!_TAR_ACTIVE&&_TAR_ACTIVE.um!==2; }
 function postprocFactor(o){ if(!postprocPorUnidad(o))return 1;
-  return postprocUnitPct()*Math.max(1,Math.floor(num(o&&o.cantidad)||1)); }
+  var n=Math.max(1,Math.floor(num(o&&o.cantidad)||1)), p=postprocUnitPct();
+  return postprocUnitViejo()?p*n:1+p*(n-1); }
+function postprocUnitTitle(){ var p=Math.round(postprocUnitPct()*100)+'%';
+  return postprocUnitViejo()?('Cobro por unidad (regla anterior de este pedido): el '+p+' de la tarifa por cada unidad'):('Cobro por unidad: la 1.ª unidad paga la tarifa completa y cada unidad adicional el '+p+' (sin marcar, la tarifa se cobra una sola vez)'); }
 /* Desglose en € {soportes,postproc}: en los niveles nuevos todo va a postproc. */
 function postprocPartes(o,labor,fil){ var v=String((o&&o.postprocesado)||''), k=postprocFactor(o);
   /* Nivel nuevo = tarifa base × k. El % extra sobre el coste del filamento NO va aquí: se suma al fondo de error
@@ -2406,7 +2413,7 @@ function _calcFormHTML(c,sinUtil){
        +'<label class="dz-opt'+(c.diseno_opt?' on':'')+'" title="Pedido de optimización: se cobra el porcentaje indicado en Configuración"><input type="checkbox" '+(c.diseno_opt?'checked':'')+' onchange="toggleDisenoOpt()">Optimización</label></div></div>'
      +'<div class="fg"><label class="lbl">Post-procesado <em class="prod-src" id="hintPostproc">'+hintPostprocHTML(c)+'</em></label>'
        +'<div class="dz-row"><select class="selx" data-cf="postprocesado" onchange="setCalc(\'postprocesado\',this.value)">'+optListTar('post',postprocOpts(c.postprocesado),postprocCanon(c.postprocesado)||c.postprocesado)+'</select>'
-       +'<label class="dz-opt'+(postprocPorUnidad(c)?' on':'')+'" title="Cobro por unidad: se cobra el '+Math.round(postprocUnitPct()*100)+'% de la tarifa por cada unidad del pedido (sin marcar, la tarifa se cobra una vez en total)"><input type="checkbox" '+(postprocPorUnidad(c)?'checked':'')+' onchange="togglePostprocModo()">Por unidad</label></div></div>'
+       +'<label class="dz-opt'+(postprocPorUnidad(c)?' on':'')+'" title="'+escA(postprocUnitTitle())+'"><input type="checkbox" '+(postprocPorUnidad(c)?'checked':'')+' onchange="togglePostprocModo()">Por unidad</label></div></div>'
      +'<div class="fg row"><div><label class="lbl">Probabilidad de error</label><select class="selx" data-cf="probabilidad_error" onchange="setCalc(\'probabilidad_error\',this.value)">'+optList(Object.keys(PROBABILIDAD_ERROR),c.probabilidad_error)+'</select></div>'
        +'<div><label class="lbl">Asistente de riesgo</label><button class="btn ghost" style="width:100%;padding:9px 10px;font-size:12.5px" onclick="openRisk()">⚙ Abrir asistente</button></div></div>'
      +'<div class="fg row"><div><label class="lbl">Urgencia</label>'+segHTML('urgencia_nivel','urgencia_nivel',URG_OPTS.map(function(k){return [k,k];}),c.urgencia_nivel)+'</div>'
@@ -2693,11 +2700,11 @@ function _simCalFootHTML(res){
   var fin=_ultimoDiaImpresion(res.sim), ent=fin&&_entregaDesdeFin(fin), F=function(d){ return d?_fmtFin(d):'—'; };
   var st=_md(res.sim.start), span=fin?Math.round((_md(fin)-st)/86400000):0;
   var h='<div class="pb-dates"><span>Fin de producción <b>'+F(fin)+'</b></span><span class="pb-ent" title="Día hábil siguiente al fin de producción (sin domingos ni vacaciones)">Entrega estimada <b>'+F(ent)+'</b></span></div>';
+  h+='<div class="pb-note">'+(ED()?'Los cambios del pedido se aplican al calendario real al instante.':'Previsualización: el calendario real no cambia hasta que guardes el pedido.')+'</div>';
   h+='<div class="ps-wait'+(span>res.pd.total?'':' pb-off')+'">La impresora está ocupada antes: el diseño y el testado se hacen durante esa espera, así que añadir días no siempre retrasa la entrega.</div>';
   var im=_simImpact(res);
   var imN=im.count||12, imW=im.count?im.worst:12;   /* sin impacto se reserva el hueco con el texto más largo, invisible */
   h+='<div class="simcal-warn'+(im.count>0?'':' pb-off')+'">'+(ED()?'Con esta configuración, ':'Al colarlo en la cola, ')+imN+' pedido'+(imN===1?'':'s')+' ya programado'+(imN===1?'':'s')+' se entregaría'+(imN===1?'':'n')+' hasta '+imW+' día'+(imW===1?'':'s')+' más tarde.</div>';
-  h+='<div class="pb-note">'+(ED()?'Los cambios del pedido se aplican al calendario real al instante.':'Previsualización: el calendario real no cambia hasta que guardes el pedido.')+'</div>';
   return h;
 }
 /* Filas por fase: Diseño, Testado (número de tests y dificultad de cada uno, se cambia tocándola) e Impresión. */
@@ -4063,7 +4070,7 @@ function tarifasPanelHTML(){ var labor=num(S.global_config.labor_cost_h);
   return '<div class="h-sub" style="margin:-4px 0 12px">Edita el nombre y el precio de cada tarifa de la calculadora (el número de cada una es su orden: aparece junto al nombre en los desplegables). Para el <b>diseño</b>, los <b>días</b> son la equivalencia en tiempo que se reserva en el formulario de <i>Tiempo de producción</i> (tarifa estándar y urgente). Si cambias un nombre, los pedidos ya guardados con el anterior se siguen valorando igual.</div>'
     +'<div class="tar-grp"><div class="tar-gh">Diseño / modelado</div>'+tarLevels('dis').map(function(l,i){ l.idx=i; return tarRowHTML('dis',l); }).join('')+'</div>'
     +'<div class="tar-grp"><div class="tar-gh">Post-procesado (soportes + acabado)</div>'+tarLevels('post').map(function(l,i){ l.idx=i; return tarRowHTML('post',l); }).join('')+'</div>'
-    +'<div class="note" style="margin-top:14px">En los pedidos de optimización se cobra el <b>'+Math.round(disenoOptPct()*100)+'%</b> de la tarifa de diseño y el post-procesado «Por unidad» cobra el <b>'+Math.round(postprocUnitPct()*100)+'%</b> por unidad (ambos en Configuración global). Los pedidos anteriores a la fusión de soportes y post-procesado conservan sus tarifas antiguas, valoradas por tiempo con la mano de obra actual (<b>'+eur(labor)+'/h</b>). Los niveles «No necesario» y «Búsqueda de modelos» pagan siempre la tasa mínima del cajón de ahorro.</div>'
+    +'<div class="note" style="margin-top:14px">En los pedidos de optimización se cobra el <b>'+Math.round(disenoOptPct()*100)+'%</b> de la tarifa de diseño y el post-procesado «Por unidad» cobra la tarifa completa por la 1.ª unidad y el <b>'+Math.round(postprocUnitPct()*100)+'%</b> por cada unidad adicional (ambos porcentajes en Configuración global). Los pedidos anteriores a la fusión de soportes y post-procesado conservan sus tarifas antiguas, valoradas por tiempo con la mano de obra actual (<b>'+eur(labor)+'/h</b>). Los niveles «No necesario» y «Búsqueda de modelos» pagan siempre la tasa mínima del cajón de ahorro.</div>'
     +'<div style="margin-top:12px"><button type="button" class="btn ghost" onclick="tarReset()">Restaurar tarifas por defecto</button></div>'; }
 function formulaCard(){ function fx(k,v){ return '<div class="fx"><span class="fx-k">'+k+'</span><span class="fx-v">'+v+'</span></div>'; }
   function conn(lbl){ return '<div class="fxd-conn"><span class="fxd-line"></span>'+(lbl?'<span class="fxd-lbl">'+lbl+'</span><span class="fxd-line"></span>':'')+'</div>'; }
@@ -4127,7 +4134,7 @@ function renderCfg(){
      +gcField('Coste de mano de obra','labor_cost_h','€/h')
      +gcField('Precio mínimo','precio_minimo','€')
      +gcField('Pedidos de optimización','optimizacion_pct','% de la tarifa de diseño')
-     +gcField('Post-procesado por unidad','postproc_unit_pct','% de la tarifa por unidad')
+     +gcField('Post-procesado por unidad','postproc_unit_pct','% de la tarifa por cada unidad adicional')
      +'<div class="fg"><label class="lbl">Unidad monetaria</label><input class="inp" value="'+esc(S.global_config.money_unit)+'" oninput="setGC(\'money_unit\',this.value)"></div>'
      +'<div class="fg"><label class="lbl">Color de marca</label><div style="display:flex;gap:8px;align-items:center"><input type="color" value="'+esc(S.global_config.brand_color||'#00DDB8')+'" style="width:42px;height:38px;border:none;background:none;cursor:pointer" onchange="setBrand(this.value)"><input class="inp" value="'+esc(S.global_config.brand_color||'')+'" placeholder="#00DDB8" onchange="setBrand(this.value)"></div></div>'
    +'</div>';
