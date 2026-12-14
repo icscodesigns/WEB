@@ -258,7 +258,8 @@
    ============================================================ */
 .entrega-selector { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .entrega-selector .plazo-text { min-width: 0; }
-.entrega-selector .plazo-desc { overflow-wrap: anywhere; }
+.entrega-selector .plazo-desc { overflow-wrap: break-word; }
+.entrega-selector .plazo-desc strong { font-weight: 700; color: var(--dark); }
 @media (max-width: 760px) {
   .entrega-selector { grid-template-columns: 1fr; }
 }
