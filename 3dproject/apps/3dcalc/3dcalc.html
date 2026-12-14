@@ -1416,6 +1416,75 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 /* La fórmula del beneficio entra entera en una línea: la letra se ajusta al ancho del panel. */
 #view .calcF .tot-ben-s{font-size:clamp(8.5px,calc((100cqw - 32px) / 24.5),11.5px)}
 </style>
+<style id="prodb-css">
+/* ===== Tiempo de producción: fases en filas y calendario por semanas ========= */
+.prod-card{container-type:inline-size}
+.pb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pb-tit{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 180px}
+.pb-total{margin-left:8px;color:var(--ac);text-transform:none;letter-spacing:0;white-space:nowrap}
+.pb-desc{font-size:12.5px;color:var(--t2)}
+.pb-sw,.pb-tabs{display:flex;gap:2px;padding:2px;border:1px solid var(--border);border-radius:10px;flex:0 0 auto}
+.pb-sw button,.pb-tabs button{min-height:34px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--t2);font:600 12.5px 'Outfit',sans-serif;white-space:nowrap;cursor:pointer}
+.pb-sw button.on,.pb-tabs button.on{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--t1)}
+.pb-row{display:grid;grid-template-columns:108px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--border)}
+.pb-l{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.pb-m{display:flex;align-items:center;gap:8px;min-width:0}
+.pb-d{font-size:14px;white-space:nowrap;min-width:34px;text-align:right}
+.pb-src{font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pb-t{width:18px;height:18px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:#07080F;flex:none}
+.pb-D{background:#B79CF5}.pb-T{background:#F4B740}.pb-I{background:#5B9CFA}.pb-E{background:#34D399}
+.pb-stp{display:flex;align-items:center;border:1px solid var(--border);border-radius:10px;background:var(--sel);flex:none}
+.pb-stp button{width:32px;height:34px;border:0;background:transparent;color:var(--t1);font:600 16px 'Outfit',sans-serif;cursor:pointer}
+.pb-stp b{min-width:22px;text-align:center;font-size:13.5px}
+.pb-chips{display:flex;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:thin}
+/* Con muchos tests la tira se desplaza: el borde se difumina del lado en que queda contenido, en vez de cortar un chip en seco
+   (sin desbordamiento la línea de tiempo del scroll está inactiva y no hay difuminado). */
+@property --pbL{syntax:'<length>';inherits:false;initial-value:0px}
+@property --pbR{syntax:'<length>';inherits:false;initial-value:0px}
+@keyframes pbFade{0%{--pbL:0px;--pbR:28px}6%{--pbL:28px}94%{--pbR:28px}100%{--pbL:28px;--pbR:0px}}
+.pb-chips{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--pbL),#000 calc(100% - var(--pbR)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--pbL),#000 calc(100% - var(--pbR)),transparent);animation:pbFade linear both;animation-timeline:scroll(self inline)}
+.pb-chip{flex:none;min-height:30px;padding:0 10px;border-radius:8px;border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.1);color:var(--t1);font:600 12px 'Outfit',sans-serif;white-space:nowrap;cursor:pointer}
+.pb-chip.c{border-color:rgba(244,183,64,.5);background:rgba(244,183,64,.14)}
+.pb-start{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.pb-slbl{display:flex;align-items:center;font-size:12px;font-weight:600;color:var(--t2)}
+.pb-start .inp{width:150px;flex:0 1 150px;min-width:0}
+.pb-tabs{margin-left:auto}
+.pb-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.pb-wd{font-size:10.5px;font-weight:600;color:var(--t2);text-align:center}
+.pb-day{min-width:0;min-height:56px;border-radius:9px;border:1px solid var(--border);background:var(--sel);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;padding:5px 2px}
+.pb-day.sun{background:rgba(244,63,94,.09)}
+.pb-day.sp{border-style:dashed}
+.pb-day.today{border-color:var(--ac)}
+.pb-day.ent{border-color:#34D399}
+.pb-n{font-size:11.5px;font-weight:600;white-space:nowrap}
+.pb-ph{display:flex;gap:2px;min-height:18px}
+.pb-ph .pb-t{width:16px}
+.pb-ot{display:flex;gap:2px;min-height:5px}
+.pb-ot i{width:5px;height:5px;border-radius:50%}
+#prodSimCal{display:flex;flex-direction:column;gap:10px}
+/* Una fecha por línea a cualquier ancho: el alto no depende de lo largas que sean las fechas. */
+.pb-dates{display:flex;flex-direction:column;gap:6px;background:var(--sel);border-radius:12px;padding:11px 14px;font-size:12px;color:var(--t2)}
+.pb-dates span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;white-space:nowrap}
+.pb-dates b{font-size:13.5px;color:var(--t1);margin-left:auto}
+.pb-dates .pb-ent b{color:#34D399}
+[data-theme=light] .pb-dates .pb-ent b{color:#0B6B4B}
+.pb-note{font-size:11.5px;color:var(--t2)}
+/* Los avisos de espera e impacto reservan siempre su sitio: la tarjeta solo cambia de alto con el número de semanas. */
+.pb-off{visibility:hidden}
+[data-theme=light] .pb-dates{background:#F1F3F8}
+#prodSimCal .ps-wait{color:var(--t2)}
+#prodSimCal .simcal-warn{margin-top:0}
+[data-theme=light] #prodSimCal .simcal-warn{color:#8A5A00}
+@container (max-width:280px){ .pb-slbl{display:none} }
+@container (max-width:380px){
+  .pb-sx{display:none}
+  .pb-row{grid-template-columns:minmax(0,1fr) auto;padding:8px 0;row-gap:6px}
+  .pb-row .pb-m{grid-column:1/-1;grid-row:2}
+  .pb-start .inp{flex:1 1 0}
+  .pb-tabs{margin-left:0;width:100%}.pb-tabs button{flex:1}
+  .pb-cal{gap:2px}.pb-n{font-size:10.5px}
+}
+</style>
 <style id="calcA-btn-css">
 /* Estilo de botones del diseño «Calculadora A» (segmentados, interruptores, primario plano y contornos),
    aplicado a la Calculadora y a la ventana de pedido, que comparten formulario (.grid2) y cabecera (.calc-new). */
@@ -2577,124 +2646,87 @@ function _simImpact(res){
 var _simCtx=null, prodSimLvl='auto';
 function setProdSimLvl(v){
   prodSimLvl=v;
+  var t=document.getElementById('prodSimTabs'); if(t)t.innerHTML=_simTabsHTML();
   var el=document.getElementById('prodSimCal'); if(el)el.innerHTML=prodSimCalHTML();
 }
 function _simLvlActive(){
   if(prodSimLvl==='std'||prodSimLvl==='urg')return prodSimLvl;
   return (_simCtx&&_simCtx.urg)?'urg':'std';
 }
+function _simTabsHTML(){ var lvl=_simLvlActive();
+  return '<button type="button" class="'+(lvl==='std'?'on':'')+'" aria-pressed="'+(lvl==='std')+'" onclick="setProdSimLvl(\'std\')">Estándar</button>'
+    +'<button type="button" class="'+(lvl==='urg'?'on':'')+'" aria-pressed="'+(lvl==='urg')+'" onclick="setProdSimLvl(\'urg\')">⚡ Urgente</button>'; }
 function prodSimCalHTML(){
   var cx=_simCtx; if(!cx||!cx.p)return '';
   var lvl=_simLvlActive();
-  var head='<div class="simcal-h"><span class="simcal-t">Simulación del calendario</span>'
-    +'<div class="simcal-tabs">'
-      +'<button type="button" class="'+(lvl==='std'?'on':'')+'" onclick="setProdSimLvl(\'std\')">Estándar</button>'
-      +'<button type="button" class="'+(lvl==='urg'?'on sc-urg':'')+'" onclick="setProdSimLvl(\'urg\')">⚡ Urgente</button>'
-    +'</div></div>';
   var res=_simSchedule(cx.p,cx.dm,cx.hrs,lvl==='urg'?'Urgente':'Normal');
-  if(!res)return '<div class="simcal">'+head+'<div class="simcal-empty">Indica el tiempo de impresión, el diseño o algún test para poder simular la programación.</div></div>';
-  return '<div class="simcal">'+head
-    +(ED()?'<div class="simcal-note">Así queda el calendario con este pedido y la tarifa '+(lvl==='urg'?'urgente':'estándar')+'. Los cambios del pedido se aplican al calendario real al instante; cambia de tarifa aquí solo para comparar la entrega.</div>':'<div class="simcal-note">Así quedaría el calendario si guardases el pedido ahora con la tarifa '+(lvl==='urg'?'urgente':'estándar')+'. Es solo una previsualización: el calendario real no cambia hasta que lo guardes.</div>')
-    +_simCalGridHTML(res)+_simCalFootHTML(res)+'</div>';
+  if(!res)return '<div class="simcal-empty">Indica el tiempo de impresión, el diseño o algún test para poder simular la programación.</div>';
+  return _simCalGridHTML(res)+_simCalFootHTML(res);
 }
+/* Calendario en semanas de 7 días: de la semana de inicio a la de entrega. Cada día muestra la fase de ESTE pedido
+   (D/T/I, ✓ la entrega); los demás pedidos programados quedan como puntos de su color (el nombre, al pasar el ratón). */
 function _simCalGridHTML(res){
-  var sched=res.sched, dayMap={}, entMap={};
+  var sched=res.sched, mine={}, others={};
   (res.list||[]).forEach(function(o){
-    var sc=sched[o.id]; if(!sc)return;
-    sc.design.forEach(function(k){ (dayMap[k]=dayMap[k]||[]).push({o:o,ph:'d'}); });
-    sc.test.forEach(function(k){ (dayMap[k]=dayMap[k]||[]).push({o:o,ph:'t'}); });
-    sc.print.forEach(function(k){ (dayMap[k]=dayMap[k]||[]).push({o:o,ph:'i'}); });
-    var e1=_entregaSched(sc); if(e1)(entMap[_dk(e1)]=entMap[_dk(e1)]||[]).push(o);
+    var sc=sched[o.id]; if(!sc)return; var me=(o.id===SIM_ID), nm=(o.cliente||o.number||'Pedido');
+    function add(k,ph){ if(me){ (mine[k]=mine[k]||[]).push(ph); } else (others[k]=others[k]||[]).push({c:orderColor(o),t:nm+' — '+(ph==='E'?'Entrega':PH_LBL[ph.toLowerCase()])}); }
+    sc.design.forEach(function(k){ add(k,'D'); }); sc.test.forEach(function(k){ add(k,'T'); }); sc.print.forEach(function(k){ add(k,'I'); });
+    var e1=_entregaSched(sc); if(e1)add(_dk(e1),'E');
   });
   var st=_md(res.sim.start), fin=_ultimoDiaImpresion(res.sim)||_md(res.sim.end), ent=_entregaDesdeFin(fin)||fin;
-  var from=_addD(st,-((st.getDay()+6)%7));      /* lunes de la semana de inicio  */
-  var to=_addD(ent,6-((ent.getDay()+6)%7));     /* domingo de la semana de entrega */
+  var from=_addD(st,-((st.getDay()+6)%7)), to=_addD(ent,6-((ent.getDay()+6)%7));
   if((to-from)/86400000>76)to=_addD(from,76);   /* como mucho 11 semanas */
-  var todayK=_dk(new Date());
-  var MON=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-  var MONF=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-  var m0=st.getFullYear()*12+st.getMonth(), m1=ent.getFullYear()*12+ent.getMonth(), mnames=[];
-  for(var mi=m0;mi<=m1&&mnames.length<4;mi++){ mnames.push(MONF[mi%12]); }
-  var monTxt=(m1===m0)?(MONF[st.getMonth()]+' '+st.getFullYear()):(st.getFullYear()===ent.getFullYear()?(mnames.join(' – ')+' '+ent.getFullYear()):(mnames[0]+' '+st.getFullYear()+' – '+MONF[ent.getMonth()]+' '+ent.getFullYear()));
-  monTxt=monTxt.charAt(0).toUpperCase()+monTxt.slice(1);
-  var h='<div class="simcal-mon" title="Mes o meses a los que corresponde la simulación">'+esc(monTxt)+'</div><div class="simcal-grid"><div class="simcal-wd">Lun</div><div class="simcal-wd">Mar</div><div class="simcal-wd">Mié</div><div class="simcal-wd">Jue</div><div class="simcal-wd">Vie</div><div class="simcal-wd">Sáb</div><div class="simcal-wd sc-sun">Dom</div>';
-  function wt(x){ return (x.ph==='e'?0:2)+(x.o.id===SIM_ID?0:1); }
+  var todayK=_dk(new Date()), MON=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  var h='<div class="pb-cal">'+['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(function(d,i){ return '<span class="pb-wd'+(i===6?' sun':'')+'">'+d+'</span>'; }).join('');
   for(var d=_md(from); d<=to; d=_addD(d,1)){
-    var k=_dk(d), sp=_daySpecial(k), sun=_isSun(d);
-    /* la entrega va siempre la primera de la celda; después, el pedido simulado */
-    var items=(entMap[k]||[]).map(function(o){ return {o:o,ph:'e'}; }).concat(dayMap[k]||[]).sort(function(a,b){ return wt(a)-wt(b); });
-    var vis=items.slice(0,3), rest=items.length-vis.length;
-    var chips=vis.map(function(x){
-      var mine=(x.o.id===SIM_ID);
-      var nm=mine?'Este pedido':(x.o.cliente||x.o.number||'Pedido');
-      var col=mine?'var(--ac)':orderColor(x.o), urg=mine?(res.lvl==='Urgente'):(x.o.urgencia_nivel==='Urgente');
-      if(x.ph==='e')return '<div class="simcal-chip sc-ent'+(mine?' sc-me':'')+'" style="--oc:'+col+'" title="'+esc('Entrega al cliente · '+nm)+'"><b class="dv-i" aria-hidden="true">\uD83D\uDCE6</b><span class="nm">'+esc(mine?'Entrega':nm)+'</span></div>';
-      return '<div class="simcal-chip sc-'+x.ph+(mine?' sc-me':'')+'" style="--oc:'+col+'" title="'+esc(nm+' — '+PH_LBL[x.ph])+'">'+_phBadge(x.ph)+'<span class="nm">'+esc(nm)+'</span>'+(urg?'<em class="u" aria-hidden="true">\u26A1</em>':'')+'</div>';
-    }).join('');
-    if(rest>0)chips+='<div class="simcal-more">+'+rest+' más</div>';
-    var mark=(d.getDate()===1||_dk(d)===_dk(from));
-    h+='<div class="simcal-cell'+(sun?' sc-sun':'')+(sp.length?' sc-sp':'')+(k===todayK?' sc-today':'')+((d.getMonth()%2)?' sc-mo2':'')+'" title="'+_fmtFin(d)+(sp.length?(' · '+sp.map(function(t){return CDLBL[t];}).join(', ')):'')+'">'
-      +'<div class="simcal-drow"><span class="simcal-dn">'+d.getDate()+(mark?(' '+MON[d.getMonth()]):'')+'</span></div>'+chips+'</div>';
+    var k=_dk(d), sp=_daySpecial(k), ph=(mine[k]||[]).filter(function(x,i,a){ return a.indexOf(x)===i; }), ot=others[k]||[];
+    var mes=(d.getDate()===1||k===_dk(from))?(' '+MON[d.getMonth()]):'';
+    var tit=_fmtFin(d)+(sp.length?(' · '+sp.map(function(t){return CDLBL[t];}).join(', ')):'')+(ph.length?(' · Este pedido: '+ph.map(function(x){ return x==='E'?'Entrega':PH_LBL[x.toLowerCase()]; }).join(', ')):'')+(ot.length?(' · '+ot.map(function(x){return x.t;}).join(' · ')):'');
+    h+='<div class="pb-day'+(_isSun(d)?' sun':'')+(sp.length?' sp':'')+(k===todayK?' today':'')+(ph.indexOf('E')>=0?' ent':'')+'" title="'+esc(tit)+'">'
+      +'<span class="pb-n">'+d.getDate()+mes+'</span>'
+      +'<span class="pb-ph">'+ph.map(function(x){ return '<b class="pb-t pb-'+x+'">'+(x==='E'?'✓':x)+'</b>'; }).join('')+'</span>'
+      +'<span class="pb-ot">'+ot.slice(0,4).map(function(x){ return '<i style="background:'+x.c+'"></i>'; }).join('')+'</span></div>';
   }
   return h+'</div>';
 }
 function _simCalFootHTML(res){
-  var fin=_ultimoDiaImpresion(res.sim), ent=fin&&_entregaDesdeFin(fin);
-  var h=_calLegendHTML(true)
-    +'<div class="simcal-dates"><span>Fin de producción · <b>'+(fin?_fmtFin(fin):'—')+'</b></span><span>\uD83D\uDCE6 Entrega · <b>'+(ent?_fmtFin(ent):'—')+'</b></span></div>';
+  var fin=_ultimoDiaImpresion(res.sim), ent=fin&&_entregaDesdeFin(fin), F=function(d){ return d?_fmtFin(d):'—'; };
+  var st=_md(res.sim.start), span=fin?Math.round((_md(fin)-st)/86400000):0;
+  var h='<div class="pb-dates"><span>Fin de producción <b>'+F(fin)+'</b></span><span class="pb-ent" title="Día hábil siguiente al fin de producción (sin domingos ni vacaciones)">Entrega estimada <b>'+F(ent)+'</b></span></div>';
+  h+='<div class="ps-wait'+(span>res.pd.total?'':' pb-off')+'">La impresora está ocupada antes: el diseño y el testado se hacen durante esa espera, así que añadir días no siempre retrasa la entrega.</div>';
   var im=_simImpact(res);
-  if(im.count>0)h+='<div class="simcal-warn">'+(ED()?'Con esta configuración, ':'Al colarlo en la cola, ')+im.count+' pedido'+(im.count===1?'':'s')+' ya programado'+(im.count===1?'':'s')+' se entregaría'+(im.count===1?'':'n')+' hasta '+im.worst+' día'+(im.worst===1?'':'s')+' más tarde.</div>';
+  var imN=im.count||12, imW=im.count?im.worst:12;   /* sin impacto se reserva el hueco con el texto más largo, invisible */
+  h+='<div class="simcal-warn'+(im.count>0?'':' pb-off')+'">'+(ED()?'Con esta configuración, ':'Al colarlo en la cola, ')+imN+' pedido'+(imN===1?'':'s')+' ya programado'+(imN===1?'':'s')+' se entregaría'+(imN===1?'':'n')+' hasta '+imW+' día'+(imW===1?'':'s')+' más tarde.</div>';
+  h+='<div class="pb-note">'+(ED()?'Los cambios del pedido se aplican al calendario real al instante.':'Previsualización: el calendario real no cambia hasta que guardes el pedido.')+'</div>';
   return h;
 }
-function _prodSumHTML(pd,finDate,sim,finUrg,startDk){
-  function seg(d,cls,l){ return d>0?('<i style="flex:'+d+'" class="'+cls+'" title="'+l+' · '+fmtDays(d)+' d"></i>'):''; }
-  var _stTxt='';
-  if(startDk&&finDate){
-    var _st=_md(startDk), _fi=_md(finDate);
-    var _span=Math.round((_fi-_st)/86400000);           // días naturales de inicio al último día de impresión (fin de producción)
-    var _espera=(_span>pd.total);                    // hay huecos de espera dentro del bloque
-    _stTxt='<div class="ps-dates">'
-      +'<div class="ps-date"><span class="ps-date-l">Inicio de producción</span><b>'+_fmtFin(_st)+'</b></div>'
-      +'<div class="ps-date"><span class="ps-date-l">Fin de producción'+(sim?(ED()?' · con los cambios':' · si lo guardas ahora'):'')+'</span>'
-        +(finUrg?('<b>Estándar · '+_fmtFin(_fi)+'</b><b class="ps-urg">Urgente · '+_fmtFin(finUrg)+'</b>')
-                :('<b>'+_fmtFin(_fi)+'</b>'))+'</div>'
-      /* La entrega al cliente es el día hábil siguiente al fin de producción. */
-      +'<div class="ps-date ps-date-w" title="Día hábil siguiente al fin de producción (sin domingos ni vacaciones)"><span class="ps-date-l">Entrega estimada'+(sim?(ED()?' · con los cambios':' · si lo guardas ahora'):'')+'</span>'
-        +(finUrg?('<b>Estándar · '+_fmtEntrega(_fi)+'</b><b class="ps-urg">Urgente · '+_fmtEntrega(finUrg)+'</b>')
-                :('<b>'+_fmtEntrega(_fi)+'</b>'))+'</div>'
-      +'</div>'
-      +(_espera?'<div class="ps-wait">La impresora está ocupada antes: el diseño y el testado se hacen durante esa espera, así que añadir días no siempre retrasa la entrega.</div>':'');
-  }
-  /* Sin fecha de inicio no hay grid, así que ahí sí se muestra la entrega suelta. */
-  var finRow = (_stTxt || !finDate) ? '' :
-    ('<div class="ps-fin"><span class="ps-fin-i">📦</span><div><div class="ps-fin-l">Entrega estimada'+(sim?(ED()?' · con los cambios':' · si lo guardas ahora'):'')+'</div>'
-      +(finUrg?('<div class="ps-fin-d">Estándar · '+_fmtEntrega(finDate)+'</div><div class="ps-fin-d" style="color:#F4B740">Urgente · '+_fmtEntrega(finUrg)+'</div>')
-              :('<div class="ps-fin-d">'+_fmtEntrega(finDate)+'</div>'))+'</div></div>');
-  return '<div class="ps-head"><span class="ps-num">'+fmtDays(pd.total)+'</span><span class="ps-lbl">día'+(pd.total===1?'':'s')+' de producción</span></div>'
-    +'<div class="ps-bar">'+(pd.total>0?(seg(pd.diseno,'psb-d','Diseño')+seg(pd.testado,'psb-t','Testado')+seg(pd.impresion,'psb-i','Impresión')):'<i class="psb-e"></i>')+'</div>'
-    +'<div class="ps-legend"><span class="ps-seg"><b class="ph">D</b>Diseño <b>'+fmtDays(pd.diseno)+' d</b></span><span class="ps-seg"><b class="ph">T</b>Testado <b>'+fmtDays(pd.testado)+' d</b></span><span class="ps-seg"><b class="ph">I</b>Impresión <b>'+fmtDays(pd.impresion)+' d</b></span></div>'
-    +_stTxt+finRow;
+/* Filas por fase: Diseño, Testado (número de tests y dificultad de cada uno, se cambia tocándola) e Impresión. */
+function _prodRowsHTML(p,dm,hrs,urg){
+  var tests=Array.isArray(p.tests)?p.tests:[], pd=prodDays(p,hrs,dm,urg), hh=num(hrs);
+  function row(k,n,mid,d){ return '<div class="pb-row"><span class="pb-l"><b class="pb-t pb-'+k+'">'+k+'</b>'+n+'</span><div class="pb-m">'+mid+'</div><b class="pb-d">'+fmtDays(d)+' d</b></div>'; }
+  var chips=tests.map(function(x,i){ var c=(x==='Complicado'), o=c?'Sencillo':'Complicado';
+    return '<button type="button" class="pb-chip'+(c?' c':'')+'" title="Test '+(i+1)+': '+(x||'Sencillo')+'. Pulsa para cambiar a '+o+'" onclick="EPSETT('+i+',\''+o+'\')">'+(i+1)+' · '+(x||'Sencillo')+'</button>'; }).join('');
+  var stp='<span class="pb-stp"><button type="button" aria-label="Quitar un test" onclick="EPSETN('+(tests.length-1)+')">−</button><b>'+tests.length+'</b><button type="button" aria-label="Añadir un test" onclick="EPSETN('+(tests.length+1)+')">+</button></span>';
+  var dmT=esc(dm||'No necesario');
+  return row('D','Diseño','<span class="pb-src" title="'+dmT+' · según «Diseño / modelado»">'+dmT+'<span class="pb-sx"> · según «Diseño / modelado»</span></span>',pd.diseno)
+    +row('T','Testado',stp+'<span class="pb-chips">'+chips+'</span>',pd.testado)
+    +row('I','Impresión','<span class="pb-src">'+decToHM(hh)+' h<span class="pb-sx"> · según «Tiempo»</span></span>',pd.impresion);
 }
-function _prodInner(p,on,dm,hrs,finDate,sim,urg,finUrg){
-  if(!on) return '<div class="h-sub" style="margin:0">Actívalo para calcular el tiempo de producción del pedido y programarlo automáticamente en el Calendario.</div>';
-  var typeOpts=['Técnico','Artístico'].map(function(x){return '<option value="'+x+'"'+((p.tipo||'Técnico')===x?' selected':'')+'>'+x+'</option>';}).join('');
-  var tests=Array.isArray(p.tests)?p.tests:[];
-  var dDays=designDays(dm,urg), hh=num(hrs), iDays=hh>0?Math.ceil(hh/12):0;
-  /* El tipo de proyecto se elige ahora en «Información del proyecto». */
-  var h='';
-  h+='<div class="fg prod-dz"><label class="lbl">Diseño <em class="prod-src">de «Diseño / modelado»</em></label><div class="suffix"><input class="inp ro" readonly tabindex="-1" value="'+esc(dm||'No necesario')+'"><span class="u">'+fmtDays(dDays)+' d</span></div></div>';
-  h+='<div class="fg"><label class="lbl">Nº de tests diferentes</label><input class="inp" type="number" min="0" step="1" value="'+tests.length+'" onchange="EPSETN(this.value)"></div>';
-  if(tests.length){ h+='<div class="fg"><label class="lbl">Dificultad de cada test</label><div class="prod-tests">';
-    tests.forEach(function(diff,i){ var opts=Object.keys(TESTDIFF).map(function(x){return '<option value="'+x+'"'+((diff||'Sencillo')===x?' selected':'')+'>'+x+' (×'+TESTDIFF[x]+')</option>';}).join('');
-      h+='<div class="prod-test"><span>Test '+(i+1)+'</span><select class="selx" onchange="EPSETT('+i+',this.value)">'+opts+'</select></div>'; });
-    h+='</div></div>'; }
-  h+='<div class="fg prod-im"><label class="lbl">Tiempo de impresión <em class="prod-src">de «Tiempo» (hh:mm)</em></label><div class="suffix"><input class="inp ro" readonly tabindex="-1" value="'+decToHM(hh)+'"><span class="u">'+iDays+' d</span></div></div>';
-  var _autoSt=_simStartDay(p,dm,hrs,urg?'Urgente':'Normal'); var _stVal=(p.startDay||_autoSt||'');
-  h+='<div class="fg prod-st"><label class="lbl">Primer día de inicio <em class="prod-src">'+(p.startDay?(p.startDay===_tomK()?'mañana (por defecto) · puedes cambiarlo':(p.startDay<_dk(_md(Date.now()))?'fijado manualmente · anterior a hoy':'fijado manualmente')):'primer día disponible (auto) · puedes adelantarlo')+'</em></label><div class="date-row"><input class="inp" type="date" value="'+esc(_stVal)+'" onchange="EPSET(\'startDay\',this.value)"><button type="button" class="btn ghost date-hoy'+((p.startDay===_tomK())?' date-hoy-on':'')+'" title="Empezar la producción mañana (hoy + 1)" onclick="EPSET(\'startDay\',_tomK())">Mañana</button></div></div>';
-  h+='<div class="prod-sum-box">'+_prodSumHTML(prodDays(p,hrs,dm,urg),finDate,sim,finUrg,(p.startDay||_autoSt||null))+'</div>';
-  /* Solo en la calculadora (sim): previsualización del calendario sin aceptar el pedido. */
-  if(sim){ _simCtx={p:p,dm:dm,hrs:hrs,urg:!!urg}; h+='<div id="prodSimCal">'+prodSimCalHTML()+'</div>'; }
-  return h;
+function _prodTotalTxt(p,dm,hrs,urg){ var t=prodDays(p,hrs,dm,urg).total; return fmtDays(t)+' día'+(t===1?'':'s'); }
+/* sim: Calculadora y ventana de pedido (con calendario). Sin sim (editar producción desde el Calendario) solo las fechas. */
+function _prodInner(p,on,dm,hrs,sim,urg,finDate,finUrg){
+  if(!on)return '';
+  var autoSt=_simStartDay(p,dm,hrs,urg?'Urgente':'Normal'), stVal=(p.startDay||autoSt||'');
+  var stHint=p.startDay?(p.startDay===_tomK()?'Mañana (por defecto); puedes cambiarlo':(p.startDay<_dk(_md(Date.now()))?'Fijado manualmente, anterior a hoy':'Fijado manualmente')):'Primer día disponible (automático); puedes adelantarlo';
+  var fechas='';
+  if(!sim){ var F=function(d){ return d?_fmtFin(d):'—'; }, E=function(d){ return d?_fmtEntrega(d):'—'; };
+    fechas='<div class="pb-dates"><span>Fin de producción <b>'+(finUrg?'Estándar · ':'')+F(finDate)+'</b></span><span class="pb-ent">Entrega estimada <b>'+(finUrg?'Estándar · ':'')+E(finDate)+'</b></span>'
+      +(finUrg?'<span>Fin de producción <b>Urgente · '+F(finUrg)+'</b></span><span class="pb-ent">Entrega estimada <b>Urgente · '+E(finUrg)+'</b></span>':'')+'</div>'; }
+  else _simCtx={p:p,dm:dm,hrs:hrs,urg:!!urg};
+  return '<div class="pb-rows" id="prodRows">'+_prodRowsHTML(p,dm,hrs,urg)+'</div>'
+    +'<div class="pb-start"><span class="pb-slbl">Empieza</span><input class="inp" type="date" aria-label="Primer día de inicio" title="'+stHint+'" value="'+esc(stVal)+'" onchange="EPSET(\'startDay\',this.value)"><button type="button" class="btn ghost date-hoy'+((p.startDay===_tomK())?' date-hoy-on':'')+'" title="Empezar la producción mañana (hoy + 1)" onclick="EPSET(\'startDay\',_tomK())">Mañana</button>'
+    +(sim?'<span class="pb-tabs" id="prodSimTabs">'+_simTabsHTML()+'</span></div>'
+    +'<div id="prodSimCal">'+prodSimCalHTML()+'</div>':'</div>'+fechas);
 }
 /* Recordatorio del formulario de tiempo de producción: pedidos cuya producción programada ya debería haber
    terminado (último día de impresión anterior a hoy) sin estar finalizados, y pedidos que reservan tiempo en
@@ -2718,24 +2750,24 @@ var _prodRemOpen=false;
 function prodFormHTML(c){
   var on=!!c.prod_on; var p=c.prod||{tipo:'Técnico',diseno:'Nulo',tests:[],printh:''};
   if(c.tipo_proyecto)p.tipo=c.tipo_proyecto;   /* el tipo vive en «Información del proyecto» */
-  var _hrs=(typeof compute==='function'?(compute(c).horas||0):0); var _urgn=(c.urgencia_nivel==='Urgente'), _urgAmb=(c.urgencia_nivel==='Ambos'); var _fin=on?_simUltimo(p,c.diseno_modelado,_hrs,_urgn?'Urgente':'Normal'):null, _finU=(on&&_urgAmb)?_simUltimo(p,c.diseno_modelado,_hrs,'Urgente'):null;
-  return ('<div class="card prod-card" id="prodCard"><div class="card-h" style="display:flex;align-items:center;justify-content:space-between;gap:10px">Tiempo de producción'
-    +'<label class="chk" style="margin:0;font-size:12.5px"><input type="checkbox" '+(on?'checked':'')+' onchange="setCalcRe(\'prod_on\',this.checked)"> Activar</label></div>'
+  var _hrs=(typeof compute==='function'?(compute(c).horas||0):0), _urgn=(c.urgencia_nivel==='Urgente');
+  var sw='<div class="pb-sw" role="group" aria-label="Tiempo de producción"><button type="button" class="'+(on?'':'on')+'" aria-pressed="'+(!on)+'" onclick="setCalcRe(\'prod_on\',false)">Desactivado</button><button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="setCalcRe(\'prod_on\',true)">Activar</button></div>';
+  return ('<div class="card prod-card'+(on?' on':'')+'" id="prodCard"><div class="pb-head"><div class="pb-tit"><div class="card-h">Tiempo de producción'+(on?' <span class="pb-total" id="prodTotal">'+_prodTotalTxt(p,c.diseno_modelado,_hrs,_urgn)+'</span>':'')+'</div>'
+    +(on?'':'<span class="pb-desc">Calcula el tiempo de producción y lo programa en el Calendario.</span>')+'</div>'+sw+'</div>'
     +prodReminderHTML()
-    +_prodInner(p,on,c.diseno_modelado,_hrs,_fin,true,_urgn,_finU)+'</div>').replace(/EPSET\('/g,"setProd('").replace(/EPSETN\(/g,'setProdN(').replace(/EPSETT\(/g,'setProdTest(');
+    +_prodInner(p,on,c.diseno_modelado,_hrs,true,_urgn)+'</div>').replace(/EPSET\('/g,"setProd('").replace(/EPSETN\(/g,'setProdN(').replace(/EPSETT\(/g,'setProdTest(');
 }
 function refreshProdCard(){ var _c=CS(); return withTar(_c&&_c._tar,_refreshProdCard); }
 function _refreshProdCard(){
   var c=CS(); if(!c||!c.prod_on)return;
   var card=document.getElementById('prodCard'); if(!card)return;
-  var p=c.prod||{}, dm=c.diseno_modelado, hrs=(typeof compute==='function'?(compute(c).horas||0):0);
-  var _urgn=(c.urgencia_nivel==='Urgente'), _urgAmb=(c.urgencia_nivel==='Ambos'); var dDays=designDays(dm,_urgn), hh=num(hrs), iDays=hh>0?Math.ceil(hh/12):0;
-  var dz=card.querySelector('.prod-dz .inp'); if(dz)dz.value=(dm||'No necesario');
-  var dzu=card.querySelector('.prod-dz .u'); if(dzu)dzu.textContent=dDays+' d';
-  var im=card.querySelector('.prod-im .inp'); if(im)im.value=decToHM(hh);
-  var imu=card.querySelector('.prod-im .u'); if(imu)imu.textContent=iDays+' d';
-  var box=card.querySelector('.prod-sum-box'); if(box)box.innerHTML=_prodSumHTML(prodDays(p,hrs,dm,_urgn),_simUltimo(p,dm,hrs,_urgn?'Urgente':'Normal'),true,_urgAmb?_simUltimo(p,dm,hrs,'Urgente'):null,(p.startDay||_simStartDay(p,dm,hrs,_urgn?'Urgente':'Normal')||null));
-  var sim=card.querySelector('#prodSimCal'); if(sim){ _simCtx={p:p,dm:dm,hrs:hrs,urg:_urgn}; sim.innerHTML=prodSimCalHTML(); }
+  var p=c.prod||{}, dm=c.diseno_modelado, hrs=(typeof compute==='function'?(compute(c).horas||0):0), urg=(c.urgencia_nivel==='Urgente');
+  var tot=card.querySelector('#prodTotal'); if(tot)tot.textContent=_prodTotalTxt(p,dm,hrs,urg);
+  var rows=card.querySelector('#prodRows'); if(rows)rows.innerHTML=_prodRowsHTML(p,dm,hrs,urg).replace(/EPSETN\(/g,'setProdN(').replace(/EPSETT\(/g,'setProdTest(');
+  var st=card.querySelector('.pb-start .inp'); if(st&&st!==document.activeElement)st.value=p.startDay||_simStartDay(p,dm,hrs,urg?'Urgente':'Normal')||'';
+  _simCtx={p:p,dm:dm,hrs:hrs,urg:urg};
+  var tabs=card.querySelector('#prodSimTabs'); if(tabs)tabs.innerHTML=_simTabsHTML();
+  var sim=card.querySelector('#prodSimCal'); if(sim)sim.innerHTML=prodSimCalHTML();
 }
 function _md(d){ var x=new Date(d); if(isNaN(x))x=new Date(); x.setHours(0,0,0,0); return x; }
 function _isSun(d){ return d.getDay()===0; }
@@ -3069,7 +3101,7 @@ function _editProdHTML(o){ return withTar(ordTar(o),function(){ return _editProd
 function _editProdHTML0(o){
   var p=o.prod||{};
   return '<div class="mtit">Producción — '+esc(o.cliente||o.number||'Pedido')+'</div><div class="prod-card">'
-    +_prodInner(p,true,o.diseno_modelado,o.horas,_ultimoDiaImpresion(scheduleOrders()[o.id]),false,(o.urgencia_nivel==='Urgente'),(o.urgencia_nivel==='Ambos')?dualUltimo(o.id).urg:null)+'</div>'
+    +_prodInner(p,true,o.diseno_modelado,o.horas,false,(o.urgencia_nivel==='Urgente'),_ultimoDiaImpresion(scheduleOrders()[o.id]),(o.urgencia_nivel==='Ambos')?dualUltimo(o.id).urg:null)+'</div>'
     +'<div style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:16px"><button class="btn ghost" style="color:#FF6B8A" onclick="clearEP()">Quitar del calendario</button><button class="btn" onclick="closeEP()">Guardar y cerrar</button></div>';
 }
 function _epO(){ return getOrder(_epId); }
