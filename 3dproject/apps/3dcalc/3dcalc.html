@@ -1305,6 +1305,55 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 }
 @media(max-width:480px){ .calcF{--ut-margin:16px;--ut-space:12px} }
 </style>
+<style id="fluidez-css">
+/* ===== Fluidez y movimiento =================================================
+   Solo se animan opacidad y transform (las propiedades que la tarjeta gráfica
+   mueve sin recalcular la página). Nada se anima al repintar por un cambio de
+   dato: solo al cambiar de vista, abrir o cerrar ventanas, plegar o desplegar
+   y al pulsar. Con «reducir movimiento» del sistema no se anima nada. */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-io:cubic-bezier(.65,0,.35,1)}
+/* Menú lateral (escritorio): antes se animaba su margen y la página se
+   recolocaba en cada fotograma. Ahora se desliza con transform y el hueco se
+   abre de golpe al mostrarlo o se cierra al terminar de ocultarlo: una sola
+   recolocación en vez de una por fotograma. */
+@media(min-width:761px){
+  .side{transition:transform .24s var(--ease-out),margin-left 0s}
+  body.side-off .side{transform:translateX(-100%);transition:transform .2s var(--ease-io),margin-left 0s .2s}
+}
+.main{will-change:scroll-position;overscroll-behavior:contain}
+/* Cambio de vista: el contenido nuevo aparece con un fundido corto. */
+@keyframes vIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#view.v-in>:not(.bill-fab){animation:vIn .26s var(--ease-out) both}
+/* Ventanas: el fondo se funde y la ventana crece un poco al abrir; al cerrar,
+   una copia sin interacción se desvanece encima mientras la real ya se ha ido. */
+@keyframes mBgIn{from{opacity:0}to{opacity:1}}
+@keyframes mIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes mBgOut{to{opacity:0}}
+@keyframes mOut{to{opacity:0;transform:translateY(6px) scale(.985)}}
+.modal-bg.m-in{animation:mBgIn .2s ease-out both}
+.modal-bg.m-in>.modal{animation:mIn .26s var(--ease-out) both}
+.modal-bg.m-out{pointer-events:none;animation:mBgOut .16s ease-in both}
+.modal-bg.m-out>.modal{animation:mOut .16s ease-in both}
+/* Desplegables (<details>): se abren y cierran deslizando en los navegadores
+   que lo permiten; en el resto se abren al instante como hasta ahora. */
+@supports (interpolate-size:allow-keywords){
+  :root{interpolate-size:allow-keywords}
+  /* El recorte solo dura el deslizamiento: abierto del todo, el contenido (anillos de foco,
+     sombras) puede salirse del borde como antes. */
+  details::details-content{block-size:0;overflow:clip;opacity:0;transition:block-size .26s var(--ease-out),opacity .2s ease,content-visibility .26s allow-discrete,overflow 0s allow-discrete}
+  details[open]::details-content{block-size:auto;opacity:1;overflow:visible;transition-delay:0s,0s,0s,.26s}
+}
+/* Pulsación: los botones ceden un poco al presionarlos. */
+.btn,.burger,.urg-opt,.seg button,.cal-nav button{transition:transform .14s var(--ease-out),filter .14s,background-color .14s,border-color .14s,color .14s}
+.btn:active,.burger:active,.urg-opt:active{transform:scale(.97)}
+.ord-trk,.ord-arch{transition:opacity .12s,color .12s,background-color .12s,transform .12s}
+.ord-cal{transition:opacity .12s,color .12s,background-color .12s}
+.urg-opt{transition:border-color .15s,background-color .15s,color .15s,box-shadow .15s,transform .14s var(--ease-out)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  details::details-content{transition:none!important}
+}
+</style>
 <style id="calcA-btn-css">
 /* Estilo de botones del diseño «Calculadora A» (segmentados, interruptores, primario plano y contornos),
    aplicado a la Calculadora y a la ventana de pedido, que comparten formulario (.grid2) y cabecera (.calc-new). */
@@ -1797,7 +1846,9 @@ function _calcStartToday(){ var c=S.calc_state; if(!c)return; if(!c.prod)c.prod=
   if(_keepCalc){ _keepCalc=false; if(!c.prod.startDay)c.prod.startDay=_tomK(); save(); return; }
   if(!c.fecha_man)c.fecha=todayISO();
   c.prod.startDay=_tomK(); save(); }
-function go(v){ if(view==='cfg'&&_cfgSnap&&typeof _cfgRecheck==='function'){ clearTimeout(_cfgRT); _cfgRecheck(); } if(view==='cfg'&&v!=='cfg'&&_cfgDirty){ cfgAsk(v); return; } view=v; ordMore={fin:false,rej:false}; if(v==='calc')_calcStartToday(); document.getElementById('vtitle').textContent=({dash:'Dashboard',calc:'Calculadora',ord:'Pedidos',cal:'Calendario',plantillas:'Plantillas',cat:'Catálogo',cfg:'Configuración'}[v]||''); document.querySelectorAll('#nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-v')===v);}); if(window.innerWidth<=760)document.body.classList.add('side-off'); render(); }
+function go(v){ if(view==='cfg'&&_cfgSnap&&typeof _cfgRecheck==='function'){ clearTimeout(_cfgRT); _cfgRecheck(); } if(view==='cfg'&&v!=='cfg'&&_cfgDirty){ cfgAsk(v); return; } view=v; ordMore={fin:false,rej:false}; if(v==='calc')_calcStartToday(); document.getElementById('vtitle').textContent=({dash:'Dashboard',calc:'Calculadora',ord:'Pedidos',cal:'Calendario',plantillas:'Plantillas',cat:'Catálogo',cfg:'Configuración'}[v]||''); document.querySelectorAll('#nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-v')===v);}); if(window.innerWidth<=760)document.body.classList.add('side-off'); render(); _vIn(); }
+/* Fundido del contenido al cambiar de vista (solo en go(), no en los repintados por un cambio de dato). */
+function _vIn(){ var el=document.getElementById('view'); if(!el)return; el.classList.remove('v-in'); void el.offsetWidth; el.classList.add('v-in'); clearTimeout(_vIn.t); _vIn.t=setTimeout(function(){ el.classList.remove('v-in'); },320); }
 /* En 3DCalc no se borra NADA de forma automática: la purga de seguimiento quedó
    desactivada a petición del usuario (se conserva la función por si se quisiera
    lanzar a mano algún día). */
@@ -3045,7 +3096,8 @@ function delOrder(id){ if(!confirm('¿Eliminar este pedido?'))return; trackerDel
 var ordQ='';
 /* La búsqueda repinta SOLO la lista: antes se repintaba la vista entera en cada tecla, el campo
    se recreaba y perdía el foco tras cada carácter. */
-function ordSearch(v){ ordQ=(v||'').toLowerCase(); var b=document.getElementById('ordBody'); if(b)b.innerHTML=ordBodyHTML(); else renderOrders(); }
+/* La lista se repinta cuando se deja de teclear un instante, no con cada letra. */
+function ordSearch(v){ ordQ=(v||'').toLowerCase(); clearTimeout(ordSearch.t); ordSearch.t=setTimeout(function(){ if(view!=='ord')return; var b=document.getElementById('ordBody'); if(b)b.innerHTML=ordBodyHTML(); else renderOrders(); },110); }
 function activeOrders(){ return S.orders.filter(function(o){return ordLive(o) && ordState(o)==='Activo';}); }
 function updateOrdBadge(){ var b=document.getElementById('ordBadge'); if(b){var n=activeOrders().length; b.innerHTML=n?'<span class="badge-amber">'+n+'</span>':'';} }
 var ordSort='fecha';
@@ -3992,8 +4044,12 @@ function renderCfg(){
 /* ===== modal ===== */
 /* cls: clase extra de la ventana (p. ej. 'od-wide'). keep: el modal es una ayuda que se abre
    encima de la ventana de un pedido (asistente de error) y no debe cerrar su edición. */
-function openModal(html,cls,keep){ if(!keep&&cls!=='od-wide')EDIT=null; var m=document.getElementById('modal'); if(!m){m=document.createElement('div');m.id='modal';document.body.appendChild(m);} m.className='modal-bg'; m.innerHTML='<div class="modal'+(cls?(' '+cls):'')+'">'+html+'</div>'; m.onclick=function(e){if(e.target===m)closeModal();}; }
-function closeModal(){ var was=EDIT; EDIT=null; var m=document.getElementById('modal'); if(m){m.className='';m.innerHTML='';}
+/* Copia inerte de la ventana que se desvanece al cerrarla: la real se vacía al instante,
+   así el resto del código sigue viendo la ventana cerrada en cuanto se llama a closeModal().
+   Va delante de la real en el documento: si se abre otra ventana al momento, esta queda encima. */
+function _modalGhost(m){ try{ if(m.className.indexOf('modal-bg')<0||!m.firstChild)return; if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return; var g=m.cloneNode(true); g.removeAttribute('id'); g.removeAttribute('onclick'); g.querySelectorAll('[id]').forEach(function(x){ x.removeAttribute('id'); }); g.className='modal-bg m-out'; g.setAttribute('aria-hidden','true'); g.inert=true; var b=m.querySelector('.modal'), gb=g.querySelector('.modal'); if(b&&gb)gb.scrollTop=b.scrollTop; m.parentNode.insertBefore(g,m); if(b&&gb)gb.scrollTop=b.scrollTop; setTimeout(function(){ g.remove(); },180); }catch(e){} }
+function openModal(html,cls,keep){ if(!keep&&cls!=='od-wide')EDIT=null; var m=document.getElementById('modal'); if(!m){m=document.createElement('div');m.id='modal';document.body.appendChild(m);} var _was=m.className.indexOf('modal-bg')>=0; m.className='modal-bg'+(_was?'':' m-in'); if(!_was){ clearTimeout(openModal.t); openModal.t=setTimeout(function(){ m.classList.remove('m-in'); },300); } m.innerHTML='<div class="modal'+(cls?(' '+cls):'')+'">'+html+'</div>'; m.onclick=function(e){if(e.target===m)closeModal();}; }
+function closeModal(){ var was=EDIT; EDIT=null; var m=document.getElementById('modal'); if(m){ _modalGhost(m); m.className='';m.innerHTML='';}
   /* Si se cierra la ventana de un pedido, las listas que quedan detrás reflejan sus cambios. */
   if(was){ clearTimeout(was.rt); try{ if(view==='ord')renderOrders(); else if(view==='cal')renderCalendar(); else if(view==='dash')renderDash(); }catch(e){} } }
 
