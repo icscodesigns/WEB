@@ -1387,7 +1387,7 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 /* Resultado: total y beneficio lado a lado solo si el beneficio cabe en una
    línea por rótulo; si no, el beneficio pasa debajo del total, a todo el ancho. */
 .calcF .tot-ben-l,.calcF .tot-ben-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
-@container (max-width:439px){ .calcF .tot-pair{grid-template-columns:minmax(0,1fr)} }
+@container (max-width:559px){ .calcF .tot-pair{grid-template-columns:minmax(0,1fr)} }
 /* Utilitarios: el desplegable y el contador siempre en la misma fila. */
 .util-in .ut-row{flex-wrap:nowrap}
 @container (max-width:299px){ .util-in .ut-row{flex-wrap:nowrap} .util-in .ut-main{flex:1 1 auto} .util-in .ut-cnt{margin-left:0} }
@@ -1413,6 +1413,8 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 #view .calcF .bsec-h>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #view .calcF .bsec-h>b{flex-shrink:0}
 #view .calcF .tot-ben-v{white-space:nowrap}
+/* La fórmula del beneficio entra entera en una línea: la letra se ajusta al ancho del panel. */
+#view .calcF .tot-ben-s{font-size:clamp(8.5px,calc((100cqw - 32px) / 24.5),11.5px)}
 </style>
 <style id="calcA-btn-css">
 /* Estilo de botones del diseño «Calculadora A» (segmentados, interruptores, primario plano y contornos),
