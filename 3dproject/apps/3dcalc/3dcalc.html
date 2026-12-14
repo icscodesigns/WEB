@@ -265,14 +265,25 @@ option{background-color:#161922;color:#E8EBF4}
 .od-web{--t2:#A5ABBF}
 [data-theme=light] .od-web{--t2:#565D6E;--w-b:#1D5FB4;--w-ok:#0B6B4B;--w-warn:#8A5200;--w-bad:#B3263E;--w-nil:#646B7D}
 .od-web.rev{border-color:rgba(244,183,64,.55);background:rgba(244,183,64,.09)}
-.od-web>summary{cursor:pointer;padding:8px 0;font-size:12.5px;list-style:none;display:flex;align-items:flex-start;gap:7px}.od-web>summary::-webkit-details-marker{display:none}
-.od-web>summary::before{content:'▸';flex:none;line-height:1.55;color:var(--t2);transition:transform .12s}.od-web[open]>summary::before{transform:rotate(90deg)}
+.od-web>summary{cursor:pointer;padding:10px 0;font-size:12.5px;list-style:none;display:flex;align-items:center;gap:14px}.od-web>summary::-webkit-details-marker{display:none}
+.odw-hp{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none;font-size:12px;color:var(--t2);text-align:right}.odw-hp b{color:var(--t1);font-weight:700}
+.odw-chev{flex:none;width:28px;height:28px;border-radius:8px;background:var(--glass);border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.odw-chev::before{content:'';width:7px;height:7px;border:solid var(--t2);border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.od-web[open] .odw-chev::before{transform:translateY(2px) rotate(-135deg)}
+.odw-ps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.odw-ps>div{background:var(--panel);padding:9px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.odw-ps span{font-size:11px;color:var(--t2)}.odw-ps b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}.odw-ps small{font-size:11px;font-weight:600}
+.odw-tabs{display:flex;flex-wrap:wrap;gap:0 18px;border-bottom:1px solid var(--border);margin:6px 0 0}
+.odw-tab{min-height:40px;padding:0 2px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;color:var(--t2);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.odw-tab.on{color:var(--t1);border-bottom-color:var(--w-b)}.odw-tab:focus-visible{outline:2px solid var(--w-b);outline-offset:2px;border-radius:4px}
+.odw-pn:focus{outline:none}.odw-pn:focus-visible{outline:2px solid var(--w-b);outline-offset:3px;border-radius:6px}
+.odw-pb{padding-top:10px}.odw-pb>.odw-al{margin-bottom:8px}
+.odw-pre{margin:0;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--t1);font:11px/1.45 ui-monospace,Consolas,'Courier New',monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto}
 .odw-sm{flex:1;min-width:0}
 .odw-h1{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px}
 .odw-h1 .ord-web{margin:0}
 .odw-t{font-weight:600}.odw-loc{font:700 12px ui-monospace,Consolas,'Courier New',monospace;letter-spacing:.2px}
-.odw-date{margin-left:auto;color:var(--t2);font-size:11.5px;white-space:nowrap}
-.odw-h2{margin-top:2px;color:var(--t2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.odw-h2{margin-top:2px;color:var(--t2);font-size:12px;overflow-wrap:anywhere}
 .ord-web.ok{background:rgba(52,211,153,.14);color:#34D399;border-color:rgba(52,211,153,.45)}[data-theme=light] .ord-web.ok{color:#0B6B4B}
 .od-web-b{padding:0 0 10px;font-size:12.5px;container-type:inline-size}
 .odw-al{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 8px}
@@ -314,7 +325,7 @@ option{background-color:#161922;color:#E8EBF4}
 .odw-raw>summary{cursor:pointer;color:var(--t2);font-size:11.5px;padding:2px 0;list-style:none}.odw-raw>summary::-webkit-details-marker{display:none}
 .odw-raw>summary::before{content:'▸ ';display:inline}.odw-raw[open]>summary::before{content:'▾ '}
 .odw-raw pre{margin:4px 0 0;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--t1);font:11px/1.4 ui-monospace,Consolas,'Courier New',monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
-@media(max-width:640px){.odw-date{margin-left:0;width:100%}.odw-h2{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}}
+@media(max-width:640px){.od-web>summary{flex-wrap:wrap;gap:8px 10px}.odw-sm{flex:1 1 calc(100% - 42px)}.odw-hp{order:3;flex:1 1 100%;align-items:flex-start;text-align:left}.odw-h2{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.odw-ps{grid-template-columns:minmax(0,1fr)}.odw-ps>div{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px}.odw-ps b{font-size:15px}}
 @container (max-width:520px){
   .odw-tb thead{display:none}.odw-tb,.odw-tb tbody,.odw-tb tr{display:block}
   .odw-tb tr{padding:4px 0}.odw-tb tr+tr{border-top:1px dashed var(--border)}.odw-tb tr+tr td{border-top:0}
@@ -1169,21 +1180,19 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 /* Escritorio: columnas fijas iguales en todos los pedidos (y en su cabecera), para leer los mismos campos en vertical. */
 .ord-head{display:none}
 @media(min-width:1181px){
-  .ord-list,.ord-head{--ord-cols:34px 20px 104px 200px minmax(90px,.8fr) minmax(120px,2.6fr) 104px 98px}
-  .ord-head{display:grid;grid-template-columns:var(--ord-cols);gap:14px;align-items:center;padding:0 13px 6px;margin:0 0 4px;font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--t2);border-bottom:1px solid var(--border)}
+  .ord-list,.ord-head{--ord-cols:34px 20px 92px 174px minmax(90px,1fr) minmax(120px,2fr) 86px 98px}
+  .ord-head{display:grid;grid-template-columns:var(--ord-cols);gap:10px;align-items:center;padding:0 13px 6px;margin:0 0 4px;font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--t2);border-bottom:1px solid var(--border)}
   .ord-head span:nth-child(7){text-align:right}
-  .ord-row{display:grid;grid-template-columns:var(--ord-cols);gap:14px;padding:8px 12px}
+  .ord-row{display:grid;grid-template-columns:var(--ord-cols);gap:10px;padding:8px 12px}
   .ord-row>*{min-width:0}
   .ord-row .ord-no,.ord-row .ord-date{width:auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ord-row .ord-cli,.ord-row .ord-desc{width:auto;min-width:0}
-  /* Descripción en hasta 3 líneas (antes, una sola recortada). */
-  .ord-row .ord-desc{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;line-height:1.4;overflow-wrap:anywhere}
-  /* El cliente, en hasta 2 líneas: su columna es más estrecha que antes. */
-  .ord-row .ord-cli{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.3;overflow-wrap:anywhere}
+  /* Cliente y descripción en una sola línea, recortados con «…» (el texto completo queda en el title). */
+  .ord-row .ord-cli,.ord-row .ord-desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ord-row .ord-price{width:auto;min-width:0;justify-self:end}
   .ord-row .ord-acts{display:flex;gap:4px;justify-content:flex-end}
   .ord-row .ord-acts>*{flex:0 0 30px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;padding:0}
-  .ord-row{gap:14px;padding:8px 12px}
+  .ord-row{gap:10px;padding:8px 12px}
   .ord-row .ord-acts>button{opacity:.85;color:var(--t2)}
   .ord-row .ord-acts>button:hover{opacity:1}
   .ord-row .ord-acts .ord-cal.on{color:var(--ac)}
@@ -5001,25 +5010,29 @@ function webSolicitudHTML(o){ if(!o||!o.web_localizador)return '';
   var cli=_wObj(F&&F.cliente), pro=_wObj(F&&F.proyecto), pla=_wObj(F&&F.plazo), arc=_wObj(F&&F.archivos), col=_wObj(F&&F.colores), tas=_wObj(F&&F.tasadora);
   var contacto=_wInline(o.web_contacto||o.cliente_email), nombre=_wInline((cli&&cli.nombre)||o.cliente);
   var pw=o.web_precio, p3=o.web_precio_3dcalc, dif=_wFin(o.web_dif_precio)?Number(o.web_dif_precio):null;
-  /* --- cabecera: una línea con lo esencial --- */
-  var resumen=[nombre,contacto,(pw!=null?('Web '+eur(pw)):'Web sin precio'),(p3!=null?('3DCalc '+eur(p3)):'')].filter(function(x){ return x; }).join(' · ');
+  /* --- cabecera (diseño B3): título y localizador, cliente y fecha debajo, precios a la derecha --- */
+  var dcl=(dif==null)?'':(Math.abs(dif)<=WEB_AVISO_EUR+1e-9?'ok':(dif>0?'up':'dn')), dtx=(dif==null)?'':(dcl==='ok'?'Coincide':(dif>0?'3DCalc más caro':'3DCalc más barato'));
+  var difTx=dif==null?'':((dif>0?'+':(dif<0?'−':''))+eur(Math.abs(dif)));
+  var sub=[nombre,contacto,'recibida '+(_wDT(o.web_creado||o.created_at,true)||'—')].filter(function(x){ return x; }).join(' · ');
   var head='<summary><div class="odw-sm"><div class="odw-h1"><span class="odw-t">Solicitud web</span> <b class="odw-loc">#'+esc(o.web_localizador)+'</b>'
-    +'<span class="ord-web">Web</span>'+(o.web_instantaneo?'<span class="ord-web ok">Instantáneo</span>':'')
-    +'<span class="odw-date">Recibida '+esc(_wDT(o.web_creado||o.created_at,true)||'—')+'</span></div>'
-    +'<div class="odw-h2" title="'+esc(resumen)+'">'+esc(resumen)+'</div></div></summary>';
+    +(o.web_instantaneo?'<span class="ord-web ok">Instantáneo</span>':'')+'</div>'
+    +'<div class="odw-h2" title="'+esc(sub)+'">'+esc(sub)+'</div></div>'
+    +'<div class="odw-hp"><span>Web <b>'+(pw!=null?esc(eur(pw)):'sin precio')+'</b>'+(p3!=null?' · 3DCalc <b>'+esc(eur(p3))+'</b>':'')+'</span>'
+    +(dif!=null?'<span class="odw-dt '+dcl+'">'+(dcl==='ok'?'Coincide':esc(difTx)+' '+dtx)+'</span>':'')+'</div>'
+    +'<span class="odw-chev" aria-hidden="true"></span></summary>';
   /* --- avisos + botón de revisión --- */
   var alerta=av.length?('<div class="odw-al">'+av.map(function(t){ return '<span class="odw-warn">'+esc(t)+'</span>'; }).join('')+'</div>'):'';
   /* --- precio: lo que vio el cliente frente a 3DCalc --- */
-  var dcl=(dif==null)?'':(Math.abs(dif)<=WEB_AVISO_EUR+1e-9?'ok':(dif>0?'up':'dn')), dtx=(dif==null)?'':(dcl==='ok'?'Coincide':(dif>0?'3DCalc más caro':'3DCalc más barato'));
-  var cPrecio=_wCard('Precio',_wRow('Mostrado al cliente',pw!=null?esc(eur(pw)):'<span class="odw-nil">sin precio al momento</span>')
-    +_wRow('3DCalc <small>(1 ud., sin urgencia)</small>',p3!=null?esc(eur(p3)):_W_NIL)
-    +_wRow('Diferencia',dif==null?_W_NIL:('<b class="odw-dif '+dcl+'">'+(dif>0?'+':(dif<0?'−':''))+esc(eur(Math.abs(dif)))+'</b> <span class="odw-dt '+dcl+'">'+dtx+'</span>'))+_wRow('Instantáneo',o.web_instantaneo?'Sí':'No'));
+  var cPrecio='<div class="odw-ps"><div><span>Mostrado al cliente</span><b>'+(pw!=null?esc(eur(pw)):'<span class="odw-nil">sin precio al momento</span>')+'</b></div>'
+    +'<div><span>3DCalc (1 ud., sin urgencia)</span><b>'+(p3!=null?esc(eur(p3)):_W_NIL)+'</b></div>'
+    +'<div><span>Diferencia</span><b class="odw-dif '+dcl+'">'+(dif==null?_W_NIL:esc(difTx))+'</b>'+(dif!=null?'<small class="odw-dt '+dcl+'">'+dtx+'</small>':'')+'</div></div>';
   /* --- datos del formulario --- */
   var tel=cli?cli.telefono:null, difC=contacto&&String(contacto).replace(/\D/g,'')!==String(tel==null?'':tel).replace(/\D/g,'');
   var cCli=_wCard('Cliente',_wRow('Nombre',_wV(cli?cli.nombre:o.cliente))+_wRow('Teléfono',_wV(tel))+(difC?_wRow('Contacto del pedido',_wV(contacto)):'')+_wExtras(cli,['nombre','telefono']));
   var cPro=pro?_wCard('Proyecto',_wRow('Nombre',_wV(pro.nombre))+_wRow('Tipo',_wV(pro.tipoTexto||pro.tipo))+_wRow('Descripción',_wV(pro.descripcion))+_wExtras(pro,['nombre','tipo','tipoTexto','descripcion'])):'';
+  var ent=_wObj(F&&F.entrega);
   var cPla=(pla||F)?_wCard('Plazo y envío',_wRow('Plazo',pla&&!_wNil(pla.tipo)?esc(_W_PLAZO[String(pla.tipo).toLowerCase()]||_wCap(_wInline(pla.tipo))):_W_NIL)+_wRow('Fecha límite',pla&&!_wNil(pla.fecha)?esc(_wDT(pla.fecha)):_W_NIL)+_wRow('Comentario',_wV(pla&&pla.texto))
-    +_wRow('Enviada',F&&!_wNil(F.fecha)?esc(_wDT(F.fecha,true)):_W_NIL)+_wExtras(pla,['tipo','fecha','texto'])):'';
+    +(ent?_wRow('Entrega',_wV(ent.texto||ent.tipo))+_wExtras(ent,['tipo','texto']):'')+_wRow('Enviada',F&&!_wNil(F.fecha)?esc(_wDT(F.fecha,true)):_W_NIL)+_wExtras(pla,['tipo','fecha','texto'])):'';
   var urls=arc&&Array.isArray(arc.urls)?arc.urls:(arc&&!_wNil(arc.urls)?[arc.urls]:[]);
   var anal=tas?(Array.isArray(tas.archivos)?tas.archivos:(_wNil(tas.archivos)?[]:[tas.archivos])).concat(_wNil(tas.archivo)?[]:[tas.archivo])
     .filter(function(x,i,a){ var t=_wInline(x); return t!==''&&a.map(function(y){ return _wInline(y); }).indexOf(t)===i; }):[];
@@ -5069,13 +5082,26 @@ function webSolicitudHTML(o){ if(!o||!o.web_localizador)return '';
           +cell('Soportes',_wNil(q.soportes)?_W_NIL:esc(_wSop(q.soportes)))+cell('Zonas',_wV(q.zonas))+(otros?cell('Otros',ex?esc(ex):_W_NIL):'')+'</tr>'; }).join('')+'</tbody></table></div>','w');
   }
   /* --- claves que no se conocen + volcado completo --- */
-  var KT=['cliente','proyecto','plazo','archivos','colores','tasadora'], ext='';
+  var KT=['cliente','proyecto','plazo','archivos','colores','tasadora','entrega'], ext='';
   if(F){ ext=Object.keys(F).filter(function(k){ return KT.indexOf(k)<0&&k!=='fecha'||(KT.indexOf(k)>=0&&!_wObj(F[k])&&!_wNil(F[k])); }).map(function(k){ return '<div class="odw-r"><span title="'+esc(k)+'">'+esc(_wKey(k))+'</span><div>'+_wV(F[k])+'</div></div>'; }).join(''); }
   var cOtr=_wCard('Otros datos',ext,'w');
-  var raw=''; if(F){ try{ raw='<details class="odw-raw"><summary>Datos en bruto</summary><pre>'+esc(JSON.stringify(F,null,1))+'</pre></details>'; }catch(e){ raw=''; } }
-  return '<details class="od-web">'+head+'<div class="od-web-b">'+alerta
-    +'<div class="odw-g">'+cPrecio+cCli+cPla+cPro+cArc+cCol+cTas+cDet+cOtr+'</div>'
-    +(F?raw:'<div class="odw-none" style="margin-top:8px">Esta solicitud no trae el formulario completo.</div>')+'</div></details>'; }
+  var raw=''; if(F){ try{ raw='<pre class="odw-pre">'+esc(JSON.stringify(F,null,1))+'</pre>'; }catch(e){ raw=''; } }
+  /* Pestañas: Resumen · Archivos y tasadora · Datos en bruto. */
+  var noF=F?'':'<div class="odw-none">Esta solicitud no trae el formulario completo.</div>';
+  var tabs=[['Resumen',(noF?noF.replace('class="odw-none"','class="odw-none" style="margin-bottom:8px"'):'')+'<div class="odw-g">'+cCli+cPla+cPro+cCol+cOtr+'</div>'],['Archivos y tasadora','<div class="odw-g">'+cArc+cTas+cDet+'</div>']];
+  tabs.push(['Datos en bruto',F?raw:noF]);
+  var uid='odw'+(++_odwN);
+  var tb='<div class="odw-tabs" role="tablist" aria-label="Solicitud web #'+esc(o.web_localizador)+'" onkeydown="odwKey(event)">'+tabs.map(function(t,i){ return '<button type="button" role="tab" id="'+uid+'-t'+i+'" aria-controls="'+uid+'-p'+i+'" tabindex="'+(i?'-1':'0')+'" class="odw-tab'+(i?'':' on')+'" aria-selected="'+(i?'false':'true')+'" onclick="odwTab(this,'+i+')">'+t[0]+'</button>'; }).join('')+'</div>';
+  var pn=tabs.map(function(t,i){ return '<div class="odw-pn" role="tabpanel" id="'+uid+'-p'+i+'" aria-labelledby="'+uid+'-t'+i+'" tabindex="0"'+(i?' hidden':'')+'>'+t[1]+'</div>'; }).join('');
+  return '<details class="od-web">'+head+'<div class="od-web-b">'+cPrecio+tb+'<div class="odw-pb">'+alerta+pn+'</div></div></details>'; }
+var _odwN=0;
+function odwTab(b,i,foco){ var w=b.closest('.od-web'); if(!w)return;
+  w.querySelectorAll('.odw-tab').forEach(function(x,j){ x.classList.toggle('on',j===i); x.setAttribute('aria-selected',j===i?'true':'false'); x.tabIndex=j===i?0:-1; if(foco&&j===i)x.focus(); });
+  w.querySelectorAll('.odw-pn').forEach(function(x,j){ x.hidden=j!==i; }); }
+/* Teclado de las pestañas (patrón ARIA): ← → cambian de pestaña, Inicio/Fin van a la primera/última. */
+function odwKey(e){ var b=e.target.closest&&e.target.closest('.odw-tab'); if(!b)return; var ts=Array.prototype.slice.call(e.currentTarget.querySelectorAll('.odw-tab')), i=ts.indexOf(b), n=ts.length, j=null;
+  if(e.key==='ArrowRight')j=(i+1)%n; else if(e.key==='ArrowLeft')j=(i-1+n)%n; else if(e.key==='Home')j=0; else if(e.key==='End')j=n-1;
+  if(j==null)return; e.preventDefault(); odwTab(ts[j],j,true); }
 function webMarkReviewed(id){ var o=getOrder(id); if(!o)return; o.web_revisar=false; save(); reopenOrder(id); try{ if(view==='ord')renderOrders(); }catch(e){} }
 
 /* ===== init ===== */
