@@ -1354,6 +1354,43 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
   details::details-content{transition:none!important}
 }
 </style>
+<style id="calc1fila-css">
+/* ===== Calculadora: cada campo en una sola fila ==============================
+   Un campo = su rótulo (una línea) + sus controles (una línea). Nada se parte
+   en dos líneas a ningún ancho: los textos largos se recortan con «…» y, si
+   dos campos no caben uno al lado del otro con todos sus controles en línea,
+   cada uno pasa a ocupar el ancho entero del panel (uno debajo del otro). */
+.calcF .lbl,.calcF .dz-opt,.calcF .segx-b,.calcF .cfield-txt,.calcF .suffix .u,.calcF .brk .r>span:first-child,.util-in .lbl,.util-in .ut-main .lbl{white-space:nowrap;overflow:hidden;overflow:clip;overflow-clip-margin:3px;text-overflow:ellipsis;min-width:0}
+.calcF .lbl{display:block}
+.calcF .brk .r>span:last-child,.calcF .brk .r>b,.calcF .brk .r>:last-child{white-space:nowrap;flex-shrink:0}
+.calcF .brk .r{gap:10px}
+.calcF .cfield-btn{min-width:0}
+.calcF .cfield-btn>.cfield-car{flex-shrink:0}
+/* Controles de un mismo campo siempre en una línea. */
+.calcF .segx{flex-wrap:nowrap}
+.calcF .segx-b{flex:1 1 0;padding:0 8px;text-overflow:ellipsis}
+.calcF .units-row{flex-direction:row;flex-wrap:nowrap;gap:8px}
+.calcF .units-row .inp{flex:0 0 64px;width:64px}
+.calcF .units-row .segx{flex:1 1 auto;min-width:0}
+.calcF .units-row .segx-b{flex:1 1 auto;padding:0 8px}
+.calcF .date-row,.calcF .dz-row{flex-wrap:nowrap;min-width:0}
+.calcF .date-row .inp,.calcF .dz-row .selx{min-width:0}
+.calcF .date-hoy{flex-shrink:0}
+/* Parejas de campos: van lado a lado solo si cada uno tiene sitio para sus
+   controles en una línea; si no, cada campo baja a su propia fila. */
+.calcF .fg.row{flex-wrap:wrap;row-gap:12px}
+.calcF .fg.row>div{flex:1 1 165px;min-width:0}
+.calcF .fg.row:has(.units-row)>div{flex-basis:250px}
+.calcF .fg.row:has(.segx[data-cf="urgencia_nivel"])>div{flex-basis:230px}
+/* Resultado: total y beneficio lado a lado solo si el beneficio cabe en una
+   línea por rótulo; si no, el beneficio pasa debajo del total, a todo el ancho. */
+.calcF .tot-ben-l,.calcF .tot-ben-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
+@container (max-width:439px){ .calcF .tot-pair{grid-template-columns:minmax(0,1fr)} }
+/* Utilitarios: el desplegable y el contador siempre en la misma fila. */
+.util-in .ut-row{flex-wrap:nowrap}
+@container (max-width:299px){ .util-in .ut-row{flex-wrap:nowrap} .util-in .ut-main{flex:1 1 auto} .util-in .ut-cnt{margin-left:0} }
+.util-in .ut-main .selx{min-width:0}
+</style>
 <style id="calcA-btn-css">
 /* Estilo de botones del diseño «Calculadora A» (segmentados, interruptores, primario plano y contornos),
    aplicado a la Calculadora y a la ventana de pedido, que comparten formulario (.grid2) y cabecera (.calc-new). */
