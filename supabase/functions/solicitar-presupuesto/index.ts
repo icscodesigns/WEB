@@ -503,7 +503,7 @@ function emailSilab(d: any, loc: string, precio: number | null, motivo: string) 
     ? `<div style="font-size:28px;font-weight:800;color:#fff">${eur(precio!)}</div><div style="font-size:12px;color:#D9CDD1">${esc(notaEntrega(d))}</div>`
     : `<div style="font-size:20px;font-weight:800;color:#fff">Pendiente</div><div style="font-size:12px;color:#D9CDD1">${esc(motivo || "Sin precio automático")}</div>`}</td></tr></table></td></tr>
 <tr><td style="padding:18px 20px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-${accion("WhatsApp al cliente", `https://wa.me/${telWa}?text=${encodeURIComponent(frase)}`, true)}${accion("Llamar", "tel:" + tel)}${accion("Abrir en el panel", `https://silab3d.com/admin/?solicitud=${encodeURIComponent(loc)}`)}
+${accion("WhatsApp al cliente", `https://wa.me/${telWa}?text=${encodeURIComponent(frase)}`, true)}${accion("Llamar", "tel:" + tel)}${accion("Abrir en el panel", `https://silab3d.com/admin/?solicitud=${encodeURIComponent(loc.replace("#", ""))}`)}
 </tr></table></td></tr>` +
     rejilla("Cliente", [
       ["Nombre", esc(d.cliente?.nombre)],
