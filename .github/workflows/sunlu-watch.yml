@@ -36,3 +36,9 @@ jobs:
             git push origin HEAD:main
             echo "Datos publicados."
           fi
+      - name: Avisar al móvil de las reposiciones (3DProject)
+        continue-on-error: true
+        run: |
+          # GitHub Pages tarda un poco en publicar el changes.json nuevo.
+          sleep 180
+          curl -fsS -X POST "https://yyezkumbjqnushwgqkzf.supabase.co/functions/v1/push-3dproject" -H "Content-Type: application/json" -d '{"accion":"revisar"}'

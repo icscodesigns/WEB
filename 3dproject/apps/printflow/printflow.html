@@ -1389,7 +1389,8 @@ function seedDemo(){
 /* ════════ FILE SYNC (File System Access API) ════════ */
 const fileSupported=('showSaveFilePicker' in window);
 let fileHandle=null,fileLinked=false,filePending=false,fileWriteTimer=null,fileBusy=false;
-const IDB_DB='bioflow_fs',IDB_STORE='handles',IDB_KEY='dataFile';
+/* El archivo vinculado es de la cuenta que lo eligió: cada cuenta tiene su propia base. */
+const IDB_DB=(function(){try{const g=k=>Storage.prototype.getItem.call(localStorage,k),c=g('dp3-cuenta');if(c&&c!==g('dp3-cuenta-inicial'))return 'bioflow_fs_'+c;}catch(_){}return 'bioflow_fs';})(),IDB_STORE='handles',IDB_KEY='dataFile';
 
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(IDB_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(IDB_STORE);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function idbSet(k,v){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}

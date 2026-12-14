@@ -49,18 +49,112 @@ async function _steps(code) {
   return snap.docs.map(d => ({ id: d.id, order_id: code, ...d.data(), updated_at: ts(d.data().updated_at) }));
 }
 
+// ── SEPARACIÓN POR CUENTA ──
+// Cada credencial tiene su propio 3DProject. Los datos por usuario ya cuelgan de users/{uid};
+// las colecciones comunes (orders, presets, feedback) llevan el campo `owner` y se consultan
+// SIEMPRE filtradas por él (las reglas de Firestore lo exigen).
+const uid = () => (auth.currentUser && !auth.currentUser.isAnonymous) ? auth.currentUser.uid : null;
+const mine = (nombre) => query(collection(db, nombre), where("owner", "==", uid()));
+const millis = (v) => !v ? Date.now() : (v.toMillis ? v.toMillis() : (+new Date(v) || 0));
+
+// Lo que las apps guardan en el navegador (no en la nube) también es de cada cuenta: al entrar
+// otra distinta en el mismo dispositivo se aparta lo de la anterior y se recupera lo de la nueva.
+const CLAVES_CUENTA = ["dp3-feedback", "dp3-notif-seen", "dp3-notif-avisadas", "dp3-launcher", "lab-recent",
+  "dp3-linea-presets", "rb-resimgs", "dp3_billing", "dp3_billing_ts", "dp3_3dcalc", "dp3_3dcalc_ts",
+  "bioflow6", "printflow_ts", "3dp_ev", "3dp_params", "planner_ts", "dp3-push"];
+// Se usa Storage.prototype porque algunas apps sustituyen localStorage.getItem/setItem.
+const LS = {
+  get: (k) => Storage.prototype.getItem.call(localStorage, k),
+  set: (k, v) => Storage.prototype.setItem.call(localStorage, k, v),
+  del: (k) => Storage.prototype.removeItem.call(localStorage, k)
+};
+function cambiarCuentaLocal(nueva) {
+  try {
+    const anterior = LS.get("dp3-cuenta");
+    if (anterior === nueva) return false;
+    // La primera cuenta que entra en un dispositivo se queda con lo que ya había.
+    if (!anterior) { LS.set("dp3-cuenta", nueva); LS.set("dp3-cuenta-inicial", nueva); return false; }
+    CLAVES_CUENTA.forEach((k) => {
+      const actual = LS.get(k);
+      if (actual !== null) { LS.del(k); LS.set("dp3@" + anterior + ":" + k, actual); }
+      const suyo = LS.get("dp3@" + nueva + ":" + k);
+      if (suyo !== null) { LS.del("dp3@" + nueva + ":" + k); LS.set(k, suyo); }
+    });
+    try { sessionStorage.removeItem("dp3-admin-shared"); sessionStorage.removeItem("dp3-billing-import"); } catch (e) {}
+    LS.set("dp3-cuenta", nueva);
+    return true;
+  } catch (e) { console.warn("[DPCloud] no se pudo separar los datos locales", e); return false; }
+}
+// Si cambia la cuenta, se recarga: nada de la anterior puede quedar en memoria ni escuchando.
+// Mientras tanto, esta página (y las apps abiertas en ella) ya no puede escribir en la nube: lo que
+// tenga en memoria es de la cuenta anterior y acabaría guardado en la nueva (p. ej. al descargarse).
+let cuentaVista = null, cuentaPagina = null, recargando = false;
+function cuentaDeLaPagina() {
+  const u = auth.currentUser;
+  if (!u || u.isAnonymous) return !!u;
+  if (!cuentaPagina) cuentaPagina = u.uid;
+  return !recargando && u.uid === cuentaPagina;
+}
+function exigirCuenta() { if (!cuentaDeLaPagina()) throw new Error("La sesión ha cambiado de cuenta: recargando."); }
+// El dispositivo deja de recibir los avisos de la cuenta anterior (su suscripción caduca y el
+// servidor la borra al primer envío fallido): la nueva cuenta los activa de nuevo si quiere.
+async function soltarAvisos() {
+  try {
+    const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(new URL("../", import.meta.url).href);
+    const s = r && r.pushManager && await r.pushManager.getSubscription();
+    if (s) await s.unsubscribe();
+  } catch (e) {}
+}
+onAuthStateChanged(auth, (u) => {
+  if (!u || u.isAnonymous) return;
+  if (!cuentaPagina) cuentaPagina = u.uid;
+  const cambiada = cambiarCuentaLocal(u.uid);
+  const otra = (cuentaVista && cuentaVista !== u.uid) || cuentaPagina !== u.uid;
+  cuentaVista = u.uid;
+  if (!(cambiada || otra) || recargando) return;
+  recargando = true;
+  // Se recarga la suite entera, también si quien lo detecta es una app dentro del visor.
+  let destino = location;
+  try { if (window.top !== window && window.top.location.origin === location.origin) destino = window.top.location; } catch (e) {}
+  Promise.race([cambiada ? soltarAvisos() : Promise.resolve(), new Promise((r) => setTimeout(r, 1500))])
+    .then(() => destino.reload());
+});
+
+// ── AVISOS DEL MÓVIL: dispositivos suscritos de ESTA cuenta ──
+async function savePush(id, datos) {
+  if (!uid()) throw new Error("sin sesión");
+  exigirCuenta();
+  await setDoc(doc(db, "users", uid(), "push", id), { ...datos, at: Date.now() });
+}
+async function deletePush(id) { if (uid()) await deleteDoc(doc(db, "users", uid(), "push", id)); }
+async function idToken() { return uid() ? auth.currentUser.getIdToken() : null; }
+// Antes de cerrar sesión, este dispositivo deja de recibir los avisos de la cuenta.
+const antesDeSalir = [];
+async function logout() {
+  await Promise.race([
+    Promise.all(antesDeSalir.map((f) => Promise.resolve().then(f).catch(() => {}))),
+    new Promise((r) => setTimeout(r, 4000))
+  ]);
+  return signOut(auth);
+}
+
 // ── PEDIDOS (colección "orders"; el ID del documento ES el código) ──
 async function listOrders() {
-  const snap = await getDocs(query(collection(db, "orders"), orderBy("created_at", "desc")));
-  const orders = snap.docs.map(d => ({ id: d.id, ...d.data(), created_at: ts(d.data().created_at) }));
+  if (!uid()) return [];
+  // Se ordena aquí (no en la consulta) para no necesitar un índice compuesto en Firestore.
+  const snap = await getDocs(mine("orders"));
+  const orders = snap.docs.map(d => ({ id: d.id, ...d.data(), created_at: ts(d.data().created_at) }))
+    .sort((a, b) => millis(b.created_at) - millis(a.created_at));
   // Adjuntar etapas para que el panel muestre el estado real.
   await Promise.all(orders.map(async o => { try { o.order_steps = await _steps(o.id); } catch (e) { o.order_steps = []; } }));
   return orders;
 }
 async function createOrder({ customer_email, customer_name, description, order_code }) {
+  exigirCuenta();
   const code = order_code || genCode();
   await setDoc(doc(db, "orders", code), {
     order_code: code,
+    owner: uid(),
     customer_email: customer_email || "",
     customer_name:  customer_name  || "",
     description:    description     || "",
@@ -101,13 +195,15 @@ async function deleteOrder(code) {
 
 // ── FEEDBACK ──
 async function listFeedback() {
-  const snap = await getDocs(query(collection(db, "feedback"), orderBy("created", "desc")));
-  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  if (!uid()) return [];
+  const snap = await getDocs(mine("feedback"));
+  return snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created || 0) - (a.created || 0));
 }
 async function addFeedback(d) {
+  exigirCuenta();
   const ref = await addDoc(collection(db, "feedback"), {
     app: d.app, type: d.type, title: d.title, detail: d.detail || "",
-    status: "active", created: Date.now()
+    status: "active", created: Date.now(), owner: uid()
   });
   return ref.id;
 }
@@ -142,6 +238,7 @@ async function loadState(appKey) {
 }
 async function saveState(appKey, data, updated) {
   const u = auth.currentUser; if (!u) { console.warn("[DPCloud] saveState sin sesión:", appKey); return; }
+  exigirCuenta();
   let clean; try { clean = JSON.parse(JSON.stringify(data)); } catch (e) { clean = data; }
   await setDoc(doc(db, "users", u.uid, "appState", appKey), { data: clean, updated: updated || Date.now() });
 }
@@ -157,33 +254,35 @@ function watchState(appKey, cb) {
 
 // ── PLANTILLAS de etapas (colección "presets") ──
 async function listPresets() {
-  const snap = await getDocs(query(collection(db, "presets"), orderBy("created", "asc")));
-  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  if (!uid()) return [];
+  const snap = await getDocs(mine("presets"));
+  return snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.created || 0) - (b.created || 0));
 }
 async function createPreset({ name, steps }) {
-  const ref = await addDoc(collection(db, "presets"), { name: name, steps: steps || [], created: Date.now() });
+  exigirCuenta();
+  const ref = await addDoc(collection(db, "presets"), { name: name, steps: steps || [], created: Date.now(), owner: uid() });
   return ref.id;
 }
 async function deletePreset(id) { await deleteDoc(doc(db, "presets", id)); }
 
 // ── Escuchas en vivo de colecciones (sincronización instantánea) ──
 function watchOrders(cb) {
-  const u = auth.currentUser; if (!u) return function(){};
-  try { return onSnapshot(query(collection(db, "orders"), orderBy("created_at", "desc")),
+  if (!uid()) return function(){};
+  try { return onSnapshot(mine("orders"),
     () => cb(), (err) => console.warn("watchOrders", err && err.message)); }
   catch (e) { return function(){}; }
 }
 // Como watchOrders, pero entrega los documentos (sin etapas): 3DCalc los usa para aplicar los cambios de estado hechos en 3DTracker.
 function watchOrderDocs(cb) {
-  const u = auth.currentUser; if (!u) return function(){};
-  try { return onSnapshot(collection(db, "orders"),
+  if (!uid()) return function(){};
+  try { return onSnapshot(mine("orders"),
     (snap) => { cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))); },
     (err) => console.warn("watchOrderDocs", err && err.message)); }
   catch (e) { return function(){}; }
 }
 function watchFeedback(cb) {
-  const u = auth.currentUser; if (!u) return function(){};
-  try { return onSnapshot(query(collection(db, "feedback"), orderBy("created", "desc")),
+  if (!uid()) return function(){};
+  try { return onSnapshot(mine("feedback"),
     () => cb(), (err) => console.warn("watchFeedback", err && err.message)); }
   catch (e) { return function(){}; }
 }
@@ -204,7 +303,10 @@ function watchWebOrders(cb, onErr) {
   try {
     return onSnapshot(query(collection(db, "pedidos_web"), where("importado", "==", false)),
       (snap) => { cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))); },
-      (err) => { console.warn("watchWebOrders", err && err.message); if (onErr) { try { onErr(err); } catch (e) {} } });
+      (err) => {
+        // Las solicitudes de la web son del negocio: las demás cuentas no tienen acceso (no es un error).
+        if (err && err.code === "permission-denied") return;
+        console.warn("watchWebOrders", err && err.message); if (onErr) { try { onErr(err); } catch (e) {} } });
   } catch (e) { return function(){}; }
 }
 async function markWebOrderImported(id) {
@@ -216,7 +318,9 @@ window.DPCloud = {
   ready, configured: FIREBASE_LISTO,
   login:  (email, pwd) => signInWithEmailAndPassword(auth, email, pwd),
   loginGuest: () => signInAnonymously(auth),
-  logout: () => signOut(auth),
+  logout,
+  beforeLogout: (f) => antesDeSalir.push(f),
+  savePush, deletePush, idToken,
   onAuth: (cb) => onAuthStateChanged(auth, cb),
   currentUser: () => auth.currentUser,
   reauth,

@@ -2,11 +2,17 @@
 <html lang="es" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>3DProject</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<meta name="theme-color" content="#0B0E1A">
+<meta name="theme-color" content="#07080F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="3DProject">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@1&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script type="module" src="firebase/dpcloud.js"></script>
@@ -888,6 +894,35 @@ html.dp-noboot .card{opacity:1!important;animation:none!important}
   body.dpmenu-open .fb-toggle,body.dpmenu-open #dpLogout,body.dpmenu-open .dp-launch-toggle{width:auto;padding:0 16px 0 13px;visibility:visible}
 }
 </style>
+<style>
+/* ── Avisos del móvil ── */
+.dp-push{position:fixed;top:28px;left:76px;z-index:120;width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--glass);color:var(--t1);display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .15s,border-color .15s,transform .12s}
+.dp-push:active{transform:scale(.94)}
+.dp-push:disabled{opacity:.5}
+.dp-push.on{color:#34D399;border-color:rgba(52,211,153,.5)}
+.dp-push .dpp-txt{display:none}
+[data-theme=light] .dp-push{background:#fff;border-color:rgba(18,22,34,.16);box-shadow:0 2px 10px rgba(16,24,40,.10)}
+[data-theme=light] .dp-push.on{color:#0B7A53;border-color:rgba(11,122,83,.45)}
+body:not(.dp-authed) .dp-push{display:none}
+.dp-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);z-index:10001;width:max-content;max-width:min(420px,calc(100vw - 32px));padding:14px 18px;border-radius:14px;background:#161927;color:#E8EBF4;border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 40px rgba(0,0,0,.45);font:500 13px/1.45 'Outfit',sans-serif;text-align:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .2s,visibility 0s .2s}
+.dp-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .2s,transform .2s}
+@media (pointer:coarse),(max-width:900px){ .dp-push{width:44px;height:44px} .fb-toggle + .dp-push,.dp-push{left:80px} }
+@media(max-width:640px){
+  .dp-push,.fb-toggle + .dp-push{top:240px;left:22px;padding:0;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px) scale(.9);transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s}
+  body.dpmenu-open .dp-push{opacity:1;visibility:visible;pointer-events:auto;transform:none;width:auto;padding:0 16px 0 13px;justify-content:flex-start;white-space:nowrap;font:600 13px 'Outfit',sans-serif;transition-delay:.14s}
+  body.dpmenu-open .dp-push .dpp-txt{display:inline}
+  /* El desplegable va sobre el título: fondo opaco para que se lea. */
+  body.dpmenu-open .dp-launch-toggle,body.dpmenu-open .fb-toggle,body.dpmenu-open #dpLogout,body.dpmenu-open .dp-push{background:#161927}
+  [data-theme=light] body.dpmenu-open .dp-launch-toggle,[data-theme=light] body.dpmenu-open .fb-toggle,[data-theme=light] body.dpmenu-open #dpLogout,[data-theme=light] body.dpmenu-open .dp-push{background:#fff}
+}
+/* ── App instalada: respeta muescas y barras del sistema ── */
+@media (display-mode:standalone){
+  .dp-mobmenu,.dp-push,.fb-toggle,.dp-launch-toggle,#dpLogout,.dpn-fab,.dpn-panel{margin-top:env(safe-area-inset-top,0px);margin-left:env(safe-area-inset-left,0px);margin-right:env(safe-area-inset-right,0px)}
+  .shell{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+  .viewer{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+}
+@media (display-mode:standalone) and (min-width:641px){ .dpn-fab,.dpn-panel{margin-bottom:env(safe-area-inset-bottom,0px)} }
+</style>
 </head>
 <body>
 <div id="authGate">
@@ -948,6 +983,13 @@ html.dp-noboot .card{opacity:1!important;animation:none!important}
   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.6-.8L3 21l1.9-4.3A8.38 8.38 0 0 1 4 12.5 8.5 8.5 0 0 1 12.5 4 8.38 8.38 0 0 1 21 11.5z"/></svg>
   <span class="fb-badge" id="fbBadge">!</span>
 </button>
+
+<button id="dpPush" class="dp-push" type="button" onclick="dpPushToggle()" title="Activar avisos" aria-label="Activar avisos" aria-pressed="false">
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/><path d="M9.5 8.5h5M9.5 11.5h3"/></svg>
+  <span class="dpp-txt">Activar avisos</span>
+</button>
+<div id="dpToast" class="dp-toast" role="status" aria-live="polite"></div>
+<script src="pwa.js"></script>
 
 <button id="dpMobMenu" class="dp-mobmenu" onclick="dpMobMenuToggle(event)" title="Menú" aria-label="Menú">
   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
@@ -1310,7 +1352,7 @@ html.dp-noboot .card{opacity:1!important;animation:none!important}
       });
     });
   }
-  window.DPNotif={ set:function(k,items){ store[k]=Array.isArray(items)?items:[]; render(); } };
+  window.DPNotif={ set:function(k,items){ store[k]=Array.isArray(items)?items:[]; render(); if(window.dpAvisarNuevos) window.dpAvisarNuevos(k,store[k]); } };
   window.dpnToggle=function(ev){ if(ev&&ev.stopPropagation)ev.stopPropagation();
     var p=document.getElementById('dpnPanel'); if(!p)return;
     if(p.classList.contains('open')) dpnClose(); else p.classList.add('open');
@@ -1462,7 +1504,7 @@ const APPS = {
 let currentApp = null;
 /* Versión de despliegue: fuerza recarga sin caché de las subapps tras cada cambio.
    Súbela (bump) cuando cambies el código de una subapp. */
-const APP_VER = '20261011-1200';
+const APP_VER = '20261214-2000';
 
 /* La cortina dura lo mismo que el aviso que oculta (~0,5 s) y se va con un
    fundido corto; si la app tarda más, aparecerá su propio aviso al retirarse. */

@@ -4,45 +4,70 @@ rules_version = '2';
 //  Pegalas en: Consola Firebase -> Firestore Database ->
 //  pestana "Reglas" -> "Publicar".
 // ------------------------------------------------------------
-//  - Pedidos: el ADMIN (con sesion) crea, lista y edita.
-//    El CLIENTE puede CONSULTAR su pedido por su codigo (get),
-//    pero NO listar todos.
-//  - Etapas: lectura publica (portal de seguimiento); solo el
-//    admin las modifica.
-//  - Feedback y datos de PrintFlow/3DPlanner: solo con sesion.
-//  - Solicitudes de presupuesto de la web (pedidos_web): las escribe la funcion
-//    de Supabase con cuenta de servicio (salta las reglas) y 3DCalc las lee y marca
-//    como importadas. Llevan datos de clientes: solo sesion real, NO invitados anonimos.
+//  CADA CUENTA TIENE SU PROPIO 3DPROJECT:
+//  - users/{uid}/...: solo su dueno.
+//  - orders, presets y feedback: cada documento lleva "owner" (el uid
+//    que lo creo) y solo ese usuario lo lista, edita o borra.
+//  - El CLIENTE puede seguir CONSULTANDO su pedido por su codigo (get)
+//    en silab3d.com/pedidos/, sin sesion, pero NO listar pedidos.
+//  - pedidos_web (solicitudes de la web de SILAB3D): solo la cuenta
+//    del negocio. Cual es lo escribe el servidor en _servidor/principal,
+//    una coleccion que ningun navegador puede leer ni escribir.
+//  - Las sesiones anonimas no cuentan como cuenta.
 // ============================================================
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function conCuenta() {
+      return request.auth != null
+          && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function esSuyo() {
+      return conCuenta() && resource.data.owner == request.auth.uid;
+    }
+    function creaLoSuyo() {
+      return conCuenta() && request.resource.data.owner == request.auth.uid;
+    }
+    function sigueSiendoSuyo() {
+      return esSuyo() && request.resource.data.owner == request.auth.uid;
+    }
+    function esPrincipal() {
+      return conCuenta()
+          && get(/databases/$(database)/documents/_servidor/principal).data.uid == request.auth.uid;
+    }
+
     match /orders/{orderId} {
-      allow get:   if true;
-      allow list:  if request.auth != null;
-      allow write: if request.auth != null;
+      allow get:    if true;
+      allow list:   if esSuyo();
+      allow create: if creaLoSuyo();
+      allow update: if sigueSiendoSuyo();
+      allow delete: if esSuyo();
 
       match /steps/{stepId} {
         allow read:  if true;
-        allow write: if request.auth != null;
+        allow write: if conCuenta()
+          && get(/databases/$(database)/documents/orders/$(orderId)).data.owner == request.auth.uid;
       }
     }
 
     match /presets/{id} {
-      allow read, write: if request.auth != null;
-    }
-
-    match /pedidos_web/{id} {
-      allow read, write: if request.auth != null
-                         && request.auth.token.firebase.sign_in_provider != 'anonymous';
+      allow read, delete: if esSuyo();
+      allow create: if creaLoSuyo();
+      allow update: if sigueSiendoSuyo();
     }
 
     match /feedback/{docId} {
-      allow read, write: if request.auth != null;
+      allow read, delete: if esSuyo();
+      allow create: if creaLoSuyo();
+      allow update: if sigueSiendoSuyo();
+    }
+
+    match /pedidos_web/{id} {
+      allow read, write: if esPrincipal();
     }
 
     match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if conCuenta() && request.auth.uid == userId;
     }
   }
 }
