@@ -3705,7 +3705,7 @@ function _tplCardSync(i){ var c=ensureTpl().client.conds[i]; if(!c)return;
 /* ── Tokens ── */
 var TPL_TOKENS=[['{cliente}','Nombre del cliente'],['{fecha}','Fecha del presupuesto'],['{número pedido}','Nº de pedido: el mismo con el que se guarda en Pedidos y se sigue en 3DTracker'],['{seguimiento}','Código de seguimiento de 3DTracker (#3DP-…), el que el cliente escribe en silab3d.com/pedidos'],['{enlace seguimiento}','Enlace directo al seguimiento del pedido: silab3d.com/pedidos/?code=3DP-…'],['{descripcion}','Descripción del proyecto'],
   ['{precio}','Precio final (en cada panel, el de su tarifa)'],['{anticipo}','Anticipo redondeado: el resto en la entrega es múltiplo de 5'],['{resto}','Diferencia que se paga en la entrega (múltiplo de 5)'],['{anticipo50}','50% exacto del total'],
-  ['{plazo}','Plazo de entrega: Inicios (L-M) / Mediados (X-J) / Finales (V-S) de la semana del…'],['{cantidad}','Unidades'],['{segunda unidad}','Coste de la segunda unidad: precio con 2 uds (multiplicador) − precio con 1 ud (multiplicador)'],['{material}','Material'],['{peso}','Peso'],['{tiempo}','Tiempo de impresión'],['{empresa}','Nombre de la empresa'],['{lema}','Lema']];
+  ['{plazo}','Plazo de entrega: Inicios (L-M) / Mediados (X-J) / Finales (V-S) de la semana del…'],['{cantidad}','Unidades'],['{segunda unidad}','Coste de la segunda unidad: parámetros básicos de 1 ud + markup + accesorios + post-procesado por unidad'],['{material}','Material'],['{peso}','Peso'],['{tiempo}','Tiempo de impresión'],['{empresa}','Nombre de la empresa'],['{lema}','Lema']];
 function tplFocus(el){ if(!el)return; if(el.hasAttribute('data-tok'))_tplFocused=el; var f=el.getAttribute('data-pf'); tplBlur(); if(f)[].forEach.call(document.querySelectorAll('#tplPaper [data-f="'+f+'"]'),function(n){ n.classList.add('hl'); }); }
 function tplBlur(){ [].forEach.call(document.querySelectorAll('#tplPaper .hl'),function(n){ n.classList.remove('hl'); }); }
 function _tplInsert(el,tok){ var v=el.value, s=el.selectionStart, e=el.selectionEnd; if(s==null||isNaN(s)){ s=v.length; e=s; } if(e==null||e<s)e=s;
@@ -3730,18 +3730,21 @@ function updatePreset(id){ var p=pdfPresets().filter(function(x){return x.id===i
 function delPreset(id){ if(!Array.isArray(S.global_config.pdf_presets))return; var p=pdfPresets().filter(function(x){return x.id===id;})[0]; if(!p)return;
   if(!confirm('¿Eliminar el preset «'+p.name+'»? No se puede deshacer.'))return;
   S.global_config.pdf_presets=S.global_config.pdf_presets.filter(function(x){return x.id!==id;}); save(); renderPlantillas(); }
-/* Coste de la SEGUNDA unidad = precio de 2 uds (modo multiplicador) − precio de 1 ud (modo multiplicador).
-   La base de una unidad es el peso/tiempo/gramos de UNA ud: en un pedido en multiplicador ya vienen así (ordBase);
-   en uno en divisor son los totales ÷ N. Con la tarifa urgente se aplica el mismo recargo por días ganados a ambos
-   precios. Devuelve null si no se puede calcular. */
-function secondUnitCost(o,urgente){
+/* Coste de la SEGUNDA unidad (regla de Iván) = parámetros básicos de 1 ud. + markup + accesorios + tarifa de
+   post-procesado aplicada por unidad. Sin diseño, gastos extra, fondo de error, tasa de ahorro, urgencia ni tarifa
+   mínima. La base de 1 ud. es su peso/tiempo/gramos: en un pedido en multiplicador ya vienen así (ordBase); en divisor,
+   los totales ÷ N; los accesorios, los del pedido ÷ N. El post-procesado es lo que añade una unidad más («Por unidad»;
+   en «Total» se cobra una sola vez y no suma). Redondeado hacia arriba a 0,05. Devuelve null si no se puede calcular. */
+function secondUnitCost(o){
   try{
     var n=Math.max(1,Math.floor(num(o&&o.cantidad)||1)), mul=(cantModo(o)==='mul'), b=ordBase(o), f=mul?1:1/n;
-    var cs=orderToCalcState(o); cs.cant_modo='mul'; cs.peso_g=String(round4(num(b.peso)*f)); cs.tiempo_h=String(round4(num(b.horas)*f));
+    var cs=orderToCalcState(o); cs.cant_modo='mul'; cs.cantidad=1; cs.peso_g=String(round4(num(b.peso)*f)); cs.tiempo_h=String(round4(num(b.horas)*f));
     if(Array.isArray(cs.material_breakdown))cs.material_breakdown=cs.material_breakdown.map(function(it){ return Object.assign({},it,{grams:round4(num(it.grams)*f)}); });
-    var days=null; if(urgente){ var d=orderDual(o); days=d.days; }
-    function pr(q){ var c1=Object.assign({},cs,{cantidad:q}), r=computeUrg(c1,'Normal'); return urgente?urgSurcharge(r.precio,days||0,r.bloqueA).total:roundMoney(r.precio); }
-    var v=roundMoney(pr(2)-pr(1)); return isFinite(v)?v:null;
+    var v=withTar(ordTar(o),function(){
+      var r=compute(cs), labor=num(S.global_config.labor_cost_h);
+      function pp(q){ var x=postprocPartes(Object.assign({},cs,{cantidad:q}),labor,0); return x.postproc+x.soportes; }
+      return r.bruto*r.markup+accessoriesTotal(cs)/n+(pp(2)-pp(1)); });
+    v=roundMoney(roundUpToNickel(roundMoney(v))); return isFinite(v)?v:null;
   }catch(e){ return null; } }
 function pdfTokens(o,r,priceOverride,plazoText,urgente){
   var precio=(priceOverride!=null?priceOverride:(Number(o.precio_final)||(r?r.precio:0)));
@@ -3753,8 +3756,7 @@ function pdfTokens(o,r,priceOverride,plazoText,urgente){
     '{precio}':eur(precio),'{cantidad}':String(o.cantidad||1),'{material}':(o.filamento||'—'),'{peso}':((o.peso_g||0)+' g'),'{tiempo}':(decToHM(o.horas)+' h'),
     '{anticipo50}':eur(anticipo50),'{anticipo}':eur(anticipo),'{resto}':eur(resto),'{plazo}':(plazoText||'—') };
   /* Se calcula solo si alguna frase lo usa (getter perezoso: applyTokens/_tplRich comprueban antes de leer). */
-  var isU=(urgente!=null?!!urgente:(o.urgencia_nivel==='Urgente'));
-  Object.defineProperty(tk,'{segunda unidad}',{enumerable:true,get:function(){ var v=secondUnitCost(o,isU); return v==null?'—':eur(v); }});
+  Object.defineProperty(tk,'{segunda unidad}',{enumerable:true,get:function(){ var v=secondUnitCost(o); return v==null?'—':eur(v); }});
   return tk;
 }
 function applyTokens(text,tok){ text=String(text==null?'':text); Object.keys(tok).forEach(function(k){ if(text.indexOf(k)>=0)text=text.split(k).join(tok[k]); }); return text.replace(/(\d) +€/g,'$1 €'); /* también los importes escritos a mano en la frase */ }
