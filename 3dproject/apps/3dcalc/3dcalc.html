@@ -1260,18 +1260,20 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
    separan hasta 34 px como mucho (una fila partida en dos líneas conserva su alto); lo que aún sobre se reparte por
    igual entre las filas (space-evenly), sin dejar un hueco bajo la cabecera. En Utilitarios el alto extra va a los
    huecos entre sus filas, no al padding, para que el margen siga igual en los cuatro lados.
-   Con «Tiempo de producción» activado no se estira: el formulario crece cientos de píxeles. */
+   Con «Tiempo de producción» activado no se estira: el formulario crece cientos de píxeles.
+   Solo en la ventana de un pedido: en la Calculadora los paneles tienen alto fijo (calcfijo-css). */
 .calc-side{align-self:start}
 @media(min-width:961px){
-  .calcF:not(.prod-on) .calc-side{align-self:stretch}
-  .calcF:not(.prod-on) .res{flex:3 1 auto;display:flex;flex-direction:column}
-  .calcF:not(.prod-on) .util-card{flex:1 1 auto}
-  .calcF:not(.prod-on) .util-in{flex:1 0 auto;justify-content:space-between}
-  .calcF:not(.prod-on) .brk2{flex:1 0 auto;display:flex;flex-direction:column}
-  .calcF:not(.prod-on) .brk2>.bsec{flex:1 0 auto;display:flex;flex-direction:column}
-  .calcF:not(.prod-on) .bsec-b{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly}
-  .calcF:not(.prod-on) .bsec-b>.r{flex:1 1 auto;max-height:34px;min-height:min-content;display:flex;align-items:center}
+  .modal .calcF:not(.prod-on) .calc-side{align-self:stretch}
+  .modal .calcF:not(.prod-on) .res{flex:3 1 auto;display:flex;flex-direction:column}
+  .modal .calcF:not(.prod-on) .util-card{flex:1 1 auto}
+  .modal .calcF:not(.prod-on) .util-in{flex:1 0 auto;justify-content:space-between}
+  .modal .calcF:not(.prod-on) .brk2{flex:1 0 auto;display:flex;flex-direction:column}
+  .modal .calcF:not(.prod-on) .brk2>.bsec{flex:1 0 auto;display:flex;flex-direction:column}
+  .modal .calcF:not(.prod-on) .bsec-b{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly}
+  .modal .calcF:not(.prod-on) .bsec-b>.r{flex:1 1 auto;max-height:34px;min-height:min-content;display:flex;align-items:center}
 }
+
 .util-in{display:flex;flex-direction:column;gap:var(--ut-space);min-width:0}
 /* Hueco óptico (CLAUDE.md): se descuenta el medio interlineado del título y del total (line-height 1.3 → -0.15em). */
 .util-in>.card-h{margin:0;line-height:1.3;margin-block:-.15em}
@@ -1390,6 +1392,27 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 .util-in .ut-row{flex-wrap:nowrap}
 @container (max-width:299px){ .util-in .ut-row{flex-wrap:nowrap} .util-in .ut-main{flex:1 1 auto} .util-in .ut-cnt{margin-left:0} }
 .util-in .ut-main .selx{min-width:0}
+</style>
+<style id="calcfijo-css">
+/* ===== Calculadora: paneles fijos ============================================
+   Ningún panel cambia de alto al cambiar un dato. La cabecera del resultado
+   mide lo mismo con una o dos tarifas y el desglose reserva todas sus líneas
+   (las que no suman nada muestran 0,00). El lateral va a su altura natural.
+   Solo en la Calculadora (#view): la ventana de un pedido no cambia. */
+#view .calcF .tot-main{min-width:0}
+#view .calcF .tot-main .total,#view .calcF .tot-2{height:52px;margin:0;display:flex;flex-direction:column;justify-content:center}
+#view .calcF .tot-main .total{white-space:nowrap}
+#view .calcF .tot-2>div{display:flex;align-items:baseline;gap:8px;line-height:26px;white-space:nowrap;min-width:0}
+#view .calcF .tot-2 span{font-size:12px;font-weight:600;color:var(--t2)}
+#view .calcF .tot-2 em{font-size:11px;font-style:normal;color:var(--t3);min-width:0;overflow:hidden;text-overflow:ellipsis}
+#view .calcF .tot-2 b{margin-left:auto;font-size:20px;font-weight:800;color:var(--ac)}
+#view .calcF .tot-2 .urg b{color:#F4B740}
+[data-theme=light] #view .calcF .tot-2 .urg b{color:#8A5A00}
+#view .calcF .tot-main .total-u{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Con importes enormes el rótulo de cada apartado del desglose no salta de línea (cambiaría el alto). */
+#view .calcF .bsec-h>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#view .calcF .bsec-h>b{flex-shrink:0}
+#view .calcF .tot-ben-v{white-space:nowrap}
 </style>
 <style id="calcA-btn-css">
 /* Estilo de botones del diseño «Calculadora A» (segmentados, interruptores, primario plano y contornos),
@@ -2389,7 +2412,22 @@ function _resultHTML(){
   function _benHTML(w){ var sub='Total a abonar − parámetros básicos'+(r.accesorios>0?' − accesorios':'');
     return w?('<div class="tot-ben w"><span class="tot-ben-l">Beneficio total</span><span class="tot-ben-v">'+fmt(r.beneficioTotal)+'</span><span class="tot-ben-s" style="flex-basis:100%">'+sub+' · tarifa normal</span></div>')
             :('<div class="tot-ben"><span class="tot-ben-l">Beneficio total</span><span class="tot-ben-v">'+fmt(r.beneficioTotal)+'</span><span class="tot-ben-s">'+sub+'</span></div>'); }
-  var html=(_dual
+  /* En la Calculadora los paneles no cambian de alto: la cabecera tiene la misma estructura con una
+     tarifa o con dos (rótulo, importes y una línea de detalle) y el desglose muestra siempre todas sus líneas. */
+  var _fijo=!ed;
+  function _cabFija(){
+    var mult=r.K>1?('peso ×'+r.K+' = '+_fmtG(r.peso)+' g · tiempo '+decToHM(r.horas)+' h'):'';
+    var val, sub;
+    if(_dual){
+      var linea=function(cls,l,f,v){ return '<div class="'+cls+'"><span>'+l+'</span>'+(f?'<em title="Entrega estimada: '+_fmtEntrega(f)+'">'+_fmtEntrega(f)+'</em>':'')+'<b>'+fmt(v)+'</b></div>'; };
+      val='<div class="tot-2">'+linea('','Normal',_fS,_pN)+linea('urg','\u26A1 Urgente',_fU,_ru.precio)+'</div>';
+      sub=_noProd?'Activa «Tiempo de producción» para el recargo urgente'
+        :(_dg!=null?('Urgente +'+Math.round(((_su&&_su.rate)||0)*100)+'% · '+(_dg>0?('entrega '+_dg+' día'+(_dg===1?'':'s')+' antes'):'no adelanta la entrega')):'Tarifas normal y urgente');
+    }else{ val='<div class="total">'+fmt(_pT)+'</div>'; sub=fmt(_pU)+' / unidad'; }
+    if(mult)sub+=' · '+mult;
+    return '<div class="tot-pair"><div class="tot-main"><div class="total-lbl">Total a abonar'+(r.cant>1?' ('+r.cant+' uds)':'')+'</div>'+val+'<div class="total-u" title="'+esc(sub)+'">'+sub+'</div></div>'+_benHTML(false)+'</div>';
+  }
+  var html=_fijo?(_cabFija()+'<div class="brk brk2">'):((_dual
     ? '<div class="total-lbl">Total a abonar'+(r.cant>1?' ('+r.cant+' uds)':'')+'</div><div class="dual-tot"><div class="dt-box"><span class="dt-l">Tarifa normal</span><span class="dt-v">'+fmt(_pN)+'</span>'+(_fS?'<span class="dt-d" title="Entrega estimada: día hábil siguiente a la última impresión">'+_fmtEntrega(_fS)+'</span>':'')+'</div><div class="dt-box dt-urg"><span class="dt-l">\u26A1 Urgente'+(_su&&_dg!=null?' (+'+Math.round(_su.rate*100)+'%)':'')+'</span><span class="dt-v">'+fmt(_ru.precio)+'</span>'+(_fU?'<span class="dt-d dt-d-u" title="Entrega estimada: día hábil siguiente a la última impresión">'+_fmtEntrega(_fU)+'</span>':'')+(_dg!=null?(function(){ /* Los días ganados (_dg) son los de la entrega: mismo número en el texto, el % y urg_days. En un pedido guardado manda el urg_days guardado (el precio no cambia solo); si la cola ha cambiado desde entonces, se avisa en el tooltip. */
         var _de=(_fS&&_fU)?diasGanadosEntrega(_fS,_fU):null, n=_dg, tt=' title="Recargo urgente +'+Math.round(((_su&&_su.rate)||0)*100)+' %: 5 % por cada día de entrega ganado ('+_dg+')'+((_de!=null&&_de!==_dg)?'. Con el calendario actual serían '+_de+' día'+(_de===1?'':'s')+'; el precio conserva los '+_dg+' con los que se fijó':'')+'"';
         return '<span class="dt-d dt-d-u"'+tt+'>'+(n>0?('entrega '+n+' día'+(n===1?'':'s')+' antes'):'no adelanta la entrega')+'</span>'; })():'')+'</div></div>'+_benHTML(true)+(_noProd?'<div class="pill" style="display:block;margin:8px 0 2px;color:#F4B740;border-color:rgba(244,183,64,.4)">Activa «Tiempo de producción» para calcular el recargo urgente (5 % por cada día de entrega ganado, máx. 50 %).</div>':'')
@@ -2400,22 +2438,24 @@ function _resultHTML(){
     +(r.K>1?'<div class="total-u" title="Modo multiplicador">Modo multiplicador · peso ×'+r.K+' = '+_fmtG(r.peso)+' g · tiempo ×'+r.K+' = '+decToHM(r.horas)+' h</div>':'')
     /* Desglose separado del precio: cada apartado es un bloque con su subtotal destacado en la cabecera,
        por encima de sus componentes (en letra menor). */
-    +'<div class="brk brk2">';
+    +'<div class="brk brk2">');
   function sec(cls,t,tot,body,pre){ return '<section class="bsec '+cls+'"><div class="bsec-h"><span>'+t+'</span><b>'+(pre||'')+fmt(tot)+'</b></div><div class="bsec-b">'+body+'</div></section>'; }
   html+=sec('b-bas','Parámetros básicos',r.bruto,row('Filamento',r.filamento)+row('Electricidad',r.electricidad)+row('Deterioro impresora',r.deterioro));
-  if(r.resto>0){
+  if(_fijo){
+    html+=sec('b-com','Parámetros complementarios',r.resto,row('Diseño &amp; modelado',r.diseno+r.busqueda)+row('Postprocesado',r.soportes+r.postproc)+row('Extras / misc.',r.gastoMisc));  /* búsqueda y soportes antiguos van en su línea: no añaden filas */
+  } else if(r.resto>0){
     html+=sec('b-com','Parámetros complementarios',r.resto,row('Diseño &amp; modelado',r.diseno)+(r.busqueda>0?row('Búsqueda modelos',r.busqueda):'')+(r.soportes>0?row('Elim. soportes',r.soportes):'')+row('Postprocesado',r.postproc)
       +(r.gastoMisc>0?row('Extras / misc.',r.gastoMisc):''));
   }
   var _mg='<div class="r"><span>Markup (×'+r.markup.toFixed(1)+')</span><b>+'+fmt(r.markupVal)+'</b></div>';
-  if(r.errorVal>0)_mg+='<div class="r"><span>Fondo error ('+esc(c.probabilidad_error)+')</span><b>+'+fmt(r.errorVal)+'</b></div>';
+  if(_fijo||r.errorVal>0)_mg+='<div class="r"><span>Fondo error ('+esc(c.probabilidad_error)+')</span><b>+'+fmt(r.errorVal)+'</b></div>';
   if(r.recargo>0)_mg+='<div class="r"><span>Plus urgencia</span><b>+'+fmt(r.recargo)+'</b></div>';
-  if(r.cajonTasa>0)_mg+='<div class="r"><span>Tasa de ahorro ('+(r.cajonPct*100).toFixed((r.cajonPct*100)%1?1:0)+'% · '+esc(r.cajonTipo)+')</span><b>+'+fmt(r.cajonTasa)+'</b></div>';
+  if(_fijo||r.cajonTasa>0)_mg+='<div class="r"><span>Tasa de ahorro ('+(r.cajonPct*100).toFixed((r.cajonPct*100)%1?1:0)+'% · '+esc(r.cajonTipo)+')</span><b>+'+fmt(r.cajonTasa)+'</b></div>';
   html+=sec('b-mar','Márgenes',r.subtotalMargen,_mg,'+');
   /* «Otros»: lo que se suma al PVP sin formar parte del beneficio. */
   var _otros='';
-  if(r.accesorios>0)_otros+='<div class="r"><span>Accesorios</span><b>+'+fmt(r.accesorios)+'</b></div>';
-  if(r.minAjuste>0)_otros+='<div class="r"><span>Ajuste hasta la tarifa mínima ('+fmt(r.precioMin)+')</span><b>+'+fmt(r.minAjuste)+'</b></div>';
+  if(_fijo||r.accesorios>0)_otros+='<div class="r"><span>Accesorios</span><b>+'+fmt(r.accesorios)+'</b></div>';
+  if(_fijo||r.minAjuste>0)_otros+='<div class="r"><span>Ajuste hasta la tarifa mínima ('+fmt(r.precioMin)+')</span><b>+'+fmt(r.minAjuste)+'</b></div>';
   if(_otros)html+=sec('b-otr','Otros',r.subtotalOtros,_otros,'+');
   html+='</div>';
     +'</div>';
