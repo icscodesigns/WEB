@@ -333,11 +333,13 @@ ${cuerpo}
 SILAB 3D · Impresión 3D en Salamanca<br><a href="https://silab3d.com" style="color:${C.marcaOscura}">silab3d.com</a> · <a href="https://wa.me/34644070487" style="color:${C.marcaOscura}">644 07 04 87</a> · <a href="mailto:silab3d@gmail.com" style="color:${C.marcaOscura}">silab3d@gmail.com</a>
 </td></tr></table></td></tr></table></body></html>`;
 }
+// Entregas locales: «alberca» (punto A) y «basilios» (punto B); «filiberto» solo en solicitudes antiguas
+const esLocal = (tipo: unknown) => tipo === "alberca" || tipo === "basilios" || tipo === "filiberto";
 // Nota bajo el precio según la modalidad de entrega (las solicitudes antiguas no la traen: «Envío aparte»)
 // deno-lint-ignore no-explicit-any
 function notaEntrega(d: any) {
   const tipo = d.entrega?.tipo;
-  return tipo === "basilios" || tipo === "filiberto" ? "Recogida en punto de entrega" : "Envío aparte";
+  return esLocal(tipo) ?"Recogida en punto de entrega" : "Envío aparte";
 }
 // Cabecera con el localizador y, si lo hay, el precio
 function cabecera(titulo: string, subtitulo: string, loc: string, precio: number | null, notaSinPrecio: string, notaPrecio = "Envío aparte") {
@@ -398,7 +400,7 @@ function emailCliente(d: any, loc: string, precio: number | null) {
   const frase = `¡Hola! Soy ${d.cliente?.nombre ?? ""}. Os escribo por mi presupuesto ${loc}.`;
   const t = d.tasadora, conPrecio = precio != null;
   const fecha = new Date(d.fecha ?? Date.now()).toLocaleString("es-ES", { timeZone: "Europe/Madrid", dateStyle: "long", timeStyle: "short" });
-  const local = d.entrega?.tipo === "basilios" || d.entrega?.tipo === "filiberto";
+  const local = esLocal(d.entrega?.tipo);
   // Pasos: el primero hecho; el segundo, el actual
   const pasos = [["✓", "Recibido"], ["2", conPrecio ? "Confirmamos" : "Revisamos"], ["3", "Imprimimos"], ["4", local ? "Recogida" : d.entrega?.tipo === "envio" ? "Envío" : "Entrega"]]
     .map(([n, txt], i) => `<td width="25%" align="center" style="padding:0 4px;vertical-align:top">
@@ -614,7 +616,12 @@ Deno.serve(async (req) => {
   if (await recientesDelTelefono(String(d.cliente.telefono)) >= MAX_POR_TELEFONO) return json({ error: "Ya hemos recibido varias solicitudes de este teléfono. Espera unos minutos." }, 429);
   delete d.localizador;   // lo asigna el servidor
   // Modalidad de entrega: solo las tres opciones del formulario, con su texto fijado aquí
-  const ENTREGAS: Record<string, string> = { basilios: "Entrega local · Plaza de los Basilios", filiberto: "Entrega local · Avenida Filiberto Villalobos", envio: "Envío" };
+  // («filiberto» se sigue aceptando por si llega desde una página antigua en caché)
+  const ENTREGAS: Record<string, string> = {
+    alberca: "Punto de entrega A: Entrega local en Calle de la Alberca, 40, Salamanca",
+    basilios: "Punto de entrega B: Entrega local en Plaza de los Basilios, Salamanca",
+    filiberto: "Entrega local · Avenida Filiberto Villalobos", envio: "Envío",
+  };
   const tipoEntrega = String(d.entrega?.tipo ?? "");
   d.entrega = ENTREGAS[tipoEntrega] ? { tipo: tipoEntrega, texto: ENTREGAS[tipoEntrega] } : null;
   // Enlaces de los adjuntos: firmados a partir de las rutas (con el bucket privado, los públicos no abren)

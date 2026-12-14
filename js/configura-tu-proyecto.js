@@ -132,8 +132,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* Modalidad de entrega (13/12/2026): obligatoria en la página 3 */
     const deliveryLabels = {
-        basilios: 'Entrega local · Plaza de los Basilios',
-        filiberto: 'Entrega local · Avenida Filiberto Villalobos',
+        alberca: 'Punto de entrega A: Entrega local en Calle de la Alberca, 40, Salamanca',
+        basilios: 'Punto de entrega B: Entrega local en Plaza de los Basilios, Salamanca',
         envio: 'Envío'
     };
     document.querySelectorAll('input[name="projectDelivery"]').forEach(function (input) {
