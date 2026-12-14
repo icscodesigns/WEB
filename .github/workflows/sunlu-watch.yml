@@ -1,7 +1,9 @@
 name: Sunlu stock watch
 on:
   schedule:
-    - cron: '0 */6 * * *'
+    # Una vez al día, a las 10:00 hora de España (GitHub aplica el cambio de hora).
+    - cron: '0 10 * * *'
+      timezone: 'Europe/Madrid'
   workflow_dispatch:
   push:
     paths:

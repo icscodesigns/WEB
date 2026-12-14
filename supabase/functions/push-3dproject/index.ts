@@ -8,6 +8,9 @@
 //  POST {accion:"revisar"}  → mira las reposiciones nuevas de 3DStock y avisa a cada cuenta
 //                             de SUS filamentos favoritos. La llama el workflow sunlu-watch.
 //  POST {accion:"probar", idToken} → aviso de prueba a los dispositivos de quien lo pide
+//  POST ?accion=bizum       → una notificación de Revolut reenviada desde el móvil (MacroDroid).
+//                             Cabecera x-clave: la clave personal de la app «Cobros»; cuerpo: el texto
+//                             de la notificación. Solo se guardan los «X te ha enviado Y €».
 //  POST {accion:"migrar"}   → pone "owner" (la cuenta del negocio) a pedidos, plantillas y
 //                             feedback anteriores a la separación por cuentas. Repetible.
 //
@@ -178,6 +181,51 @@ async function revisar() {
   return { nuevas: nuevas.length, enviados };
 }
 
+/* ---------- Cobros por Bizum (notificación de Revolut reenviada desde el móvil) ---------- */
+export function leerBizum(cuerpo) {
+  const lineas = String(cuerpo ?? "").slice(0, 600).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const re = /^[^\p{L}\p{N}]*(.{1,80}?)\s+te\s+ha\s+enviado\s+(€\s*)?(\d{1,3}(?:\.\d{3})+|\d+)(?:[,.](\d{1,2}))?(?!\d)\s*(€|eur)?/iu;
+  // Primero cada línea suelta y después todo junto (nombre en el título y el resto en el texto).
+  for (const linea of [...lineas, lineas.join(" ")]) {
+    const m = linea.match(re);
+    if (!m || !(m[2] || m[5])) continue;
+    // «Revolut» delante (título de la notificación unido al texto) no es quien envía.
+    const de = m[1].replace(/^revolut(?:[\s:·-]+|$)/i, "").trim();
+    const importe = Number(m[3].replace(/\./g, "") + "." + (m[4] ?? "0"));
+    if (de && importe > 0) return { de, importe };
+  }
+  return null;
+}
+async function sha(t) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))), (x) => x.toString(16).padStart(2, "0")).join("");
+}
+async function bizum(clave, cuerpo) {
+  // La clave es «uid.secreto»: dice de quién es sin tener que buscar entre todas las cuentas.
+  const [uid, secreto] = String(clave ?? "").trim().split(".");
+  if (!/^[A-Za-z0-9]{6,128}$/.test(uid ?? "") || !/^[a-f0-9]{32,64}$/.test(secreto ?? "")) return json({ error: "Clave no válida" }, 401);
+  const doc = await fs(raiz() + "/users/" + uid + "/integraciones/cobros");
+  const guardada = doc?.fields?.clave?.stringValue ?? "";
+  if (!guardada || await sha(guardada) !== await sha(String(clave).trim())) return json({ error: "Clave no válida" }, 401);
+  const cobro = leerBizum(cuerpo);
+  if (!cobro) return json({ guardado: false, motivo: "no es un «te ha enviado»" });
+  // El móvil puede repetir la misma notificación: mismo nombre e importe en 2 minutos cuenta una vez.
+  const ahora = Date.now();
+  const huella = cobro.de.toLowerCase() + "|" + cobro.importe + "|";
+  const id = (await sha(huella + Math.floor(ahora / 120_000))).slice(0, 32);
+  const base = raiz() + "/users/" + uid + "/cobros/";
+  if (await fs(base + (await sha(huella + (Math.floor(ahora / 120_000) - 1))).slice(0, 32))) return json({ guardado: false, motivo: "repetido" });
+  try {
+    await fs(base + id + "?currentDocument.exists=false", { method: "PATCH", body: JSON.stringify({ fields: { de: texto(cobro.de), importe: { doubleValue: cobro.importe }, at: { integerValue: String(ahora) } } }) });
+  } catch (e) {
+    if (/Firestore (400|409)/.test(e.message)) return json({ guardado: false, motivo: "repetido" });
+    throw e;
+  }
+  const aviso = { title: "Bizum recibido", body: cobro.de + " · " + cobro.importe.toFixed(2).replace(".", ",") + " €", tag: "cobro:" + id, app: "cobros" };
+  let enviados = 0;
+  for (const d of (await dispositivos()).filter((x) => x.uid === uid)) if (await enviar(d, aviso)) enviados++;
+  return json({ guardado: true, enviados });
+}
+
 /* ---------- Datos anteriores a la separación por cuentas ---------- */
 async function migrar() {
   await fijarPrincipal();
@@ -234,6 +282,7 @@ Deno.serve(async (req) => {
       return json({ publicKey: (await claves()).publica });
     }
     if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
+    if (new URL(req.url).searchParams.get("accion") === "bizum") return await bizum(req.headers.get("x-clave"), await req.text());
     const b = await req.json().catch(() => ({}));
     if (b.accion === "revisar") return json(await revisar());
     if (b.accion === "migrar") return json(await migrar());

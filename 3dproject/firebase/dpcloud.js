@@ -17,7 +17,7 @@ import {
 import {
   getFirestore, collection, doc,
   getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc,
-  query, orderBy, where, serverTimestamp, onSnapshot
+  query, orderBy, where, limit, serverTimestamp, onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig, FIREBASE_LISTO } from "./firebase-config.js";
 
@@ -314,7 +314,30 @@ async function markWebOrderImported(id) {
   await updateDoc(doc(db, "pedidos_web", id), { importado: true, importado_en: serverTimestamp() });
 }
 
+// ── COBROS (Bizum recibidos; los escribe el servidor) ──
+// La clave personal la usa el móvil para reenviar las notificaciones: «uid.secreto».
+async function claveCobros(nueva) {
+  if (!uid()) throw new Error("sin sesión");
+  exigirCuenta();
+  const ref = doc(db, "users", uid(), "integraciones", "cobros");
+  if (!nueva) { const d = await getDoc(ref); if (d.exists() && d.data().clave) return d.data().clave; }
+  const azar = Array.from(crypto.getRandomValues(new Uint8Array(24)), (x) => x.toString(16).padStart(2, "0")).join("");
+  const clave = uid() + "." + azar;
+  await setDoc(ref, { clave, creada: Date.now() });
+  return clave;
+}
+function watchCobros(cb, onErr) {
+  if (!uid()) return function(){};
+  try {
+    return onSnapshot(query(collection(db, "users", uid(), "cobros"), orderBy("at", "desc"), limit(200)),
+      (snap) => { cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))); },
+      (err) => { console.warn("watchCobros", err && err.message); if (onErr) onErr(err); });
+  } catch (e) { return function(){}; }
+}
+async function deleteCobro(id) { exigirCuenta(); await deleteDoc(doc(db, "users", uid(), "cobros", id)); }
+
 window.DPCloud = {
+  claveCobros, watchCobros, deleteCobro,
   ready, configured: FIREBASE_LISTO,
   login:  (email, pwd) => signInWithEmailAndPassword(auth, email, pwd),
   loginGuest: () => signInAnonymously(auth),

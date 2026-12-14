@@ -167,7 +167,7 @@ select.selx{color:var(--t1)}option{background:#161922;color:#E8EBF4}
       <a data-v="log" onclick="go('log')"><svg width="17" height="17" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h14M4 11h14M4 17h9"/><circle cx="18.2" cy="17" r="1.2" fill="currentColor" stroke="none"/></svg> Registro</a>
       <a data-v="avi" onclick="go('avi')"><svg width="17" height="17" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3a5.5 5.5 0 0 0-5.5 5.5c0 4.2-1.6 5.5-1.6 5.5h14.2s-1.6-1.3-1.6-5.5A5.5 5.5 0 0 0 11 3z"/><path d="M9.3 17.5a1.9 1.9 0 0 0 3.4 0"/></svg> Avisos <span id="aviBadge"></span></a>
     </nav>
-    <div class="side-note">Datos de <b>store.sunlu.com</b> (filamentos con envío a Europa). Captura automática cada 6 h; el registro conserva los últimos <b>6 meses</b>.</div>
+    <div class="side-note">Datos de <b>store.sunlu.com</b> (filamentos con envío a Europa). Captura automática cada día a las 10:00; el registro conserva los últimos <b>6 meses</b>.</div>
   </aside>
   <main class="main"><div class="wrap" id="view"></div></main>
 </div>
@@ -320,7 +320,7 @@ function chRow(c,unseen){
     +'<div class="rmain"><div class="rname">'+esc(c.variant)+'</div><div class="rsub">'+esc(c.product)+(det?(' · '+det):'')+'</div></div>'
     +'<span class="rdate">'+fmtD(c.ts)+'</span></div>';
 }
-function noData(){ return '<div class="card"><div class="empty">Aún no hay datos capturados.<br>Pulsa <b>⟲ Actualizar ahora</b> para un sondeo en vivo, o espera a la captura automática (cada 6 h tras publicar el repositorio).</div></div>'; }
+function noData(){ return '<div class="card"><div class="empty">Aún no hay datos capturados.<br>Pulsa <b>⟲ Actualizar ahora</b> para un sondeo en vivo, o espera a la captura automática (cada día a las 10:00 tras publicar el repositorio).</div></div>'; }
 function render(){ if(!loaded)return; aviBadge();
   var h='';
   if(view==='cat'){ h='<div class="h1">Catálogo EU</div><div class="h-sub">Filamentos de Sunlu con envío a Europa. Marca ★ en cualquier fila para recibir sus cambios en Avisos.</div>'; }
@@ -389,7 +389,7 @@ function catBodyHTML(){ return topcardHTML()+kpisHTML()+'<div id="catList">'+cat
 
 /* ===== registro ===== */
 function logListHTML(){
-  if(!CH.length)return '<div class="card"><div class="empty">Todavía no hay cambios registrados.<br>El registro lo alimenta la captura automática (cada 6 h) y conserva 6 meses.</div></div>';
+  if(!CH.length)return '<div class="card"><div class="empty">Todavía no hay cambios registrados.<br>El registro lo alimenta la captura automática (cada día a las 10:00) y conserva 6 meses.</div></div>';
   var list=CH.filter(function(c){ if(LT!=='all'&&c.type!==LT)return false; if(LQ.trim()&&!kwMatch(LQ,String(c.variant)))return false; return true; });
   return '<div class="card">'+(list.length?list.map(function(c){return chRow(c,false);}).join(''):'<div class="empty">Sin cambios que coincidan con el filtro.</div>')+'</div>';
 }
@@ -561,7 +561,7 @@ function runUpdate(){ if(liveBusy)return;
     liveBusy=false; renderBody();
     var m=(e&&e.e)||(e&&e.message)||'error';
     diag('SONDEO FALLIDO: '+m);
-    setStatus('No se pudo actualizar en vivo ('+m+'). Suele ser temporal: reintenta en 30–60 s. La captura automática cada 6 h no depende de esto.');
+    setStatus('No se pudo actualizar en vivo ('+m+'). Suele ser temporal: reintenta en 30–60 s. La captura automática cada día a las 10:00 no depende de esto.');
   });
 }
 /* ===== captura oficial (GitHub, opcional, en segundo plano) ===== */
@@ -617,7 +617,7 @@ function fireOfficial(){
 /* Ayuda contextual de la app (icono ? en el banner superior) */
 (function(){
   if(window.DPHelp) return;
-  var C={"title": "3DStock", "accent": "#22D3EE", "tagline": "Vigilancia de stock de filamentos Sunlu", "sections": [{"h": "Qué es", "p": "Vigila el stock de filamentos Sunlu con envío a Europa: registro de reposiciones, agotamientos y precios, capturado cada 6 horas, con avisos por filamento."}, {"h": "Pestañas", "defs": [["Catálogo", "Todos los filamentos por categorías plegables."], ["Registro", "Historial de cambios (nuevo, repuesto, agotado, precio)."], ["Mi panel cromático", "Los que vigilas, con tiempos medios de disponibilidad y ausencia."], ["Avisos", "Novedades de tus filamentos vigilados."]]}, {"h": "Primeros pasos", "steps": ["En el Catálogo, marca con ★ los filamentos a vigilar.", "Revisa «Mi panel cromático» para disponibilidad y tiempos.", "Consulta «Avisos» para las novedades.", "Pulsa «Comprar» para abrir el producto en shop.app."]}, {"h": "Funciones clave", "defs": [["Buscador", "Filtra por palabras del título (texto en amarillo)."], ["Precio promedio", "Media histórica frente al precio actual."], ["Sondeo en vivo", "Consulta el estado ahora mismo."]]}, {"h": "Nota", "p": "Los datos se capturan cada 6 horas mediante una tarea automática."}]};
+  var C={"title": "3DStock", "accent": "#22D3EE", "tagline": "Vigilancia de stock de filamentos Sunlu", "sections": [{"h": "Qué es", "p": "Vigila el stock de filamentos Sunlu con envío a Europa: registro de reposiciones, agotamientos y precios, capturado cada día a las 10:00, con avisos por filamento."}, {"h": "Pestañas", "defs": [["Catálogo", "Todos los filamentos por categorías plegables."], ["Registro", "Historial de cambios (nuevo, repuesto, agotado, precio)."], ["Mi panel cromático", "Los que vigilas, con tiempos medios de disponibilidad y ausencia."], ["Avisos", "Novedades de tus filamentos vigilados."]]}, {"h": "Primeros pasos", "steps": ["En el Catálogo, marca con ★ los filamentos a vigilar.", "Revisa «Mi panel cromático» para disponibilidad y tiempos.", "Consulta «Avisos» para las novedades.", "Pulsa «Comprar» para abrir el producto en shop.app."]}, {"h": "Funciones clave", "defs": [["Buscador", "Filtra por palabras del título (texto en amarillo)."], ["Precio promedio", "Media histórica frente al precio actual."], ["Sondeo en vivo", "Consulta el estado ahora mismo."]]}, {"h": "Nota", "p": "Los datos se capturan cada día a las 10:00 mediante una tarea automática."}]};
   var CSS=".dph-veil{position:fixed;inset:0;z-index:99998;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,8,15,.66);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.dph-veil.open{display:flex}.dph-modal{width:min(660px,96vw);max-height:88vh;overflow:auto;background:#12141d;color:#e7eaf2;border:1px solid rgba(255,255,255,.1);border-radius:16px;box-shadow:0 30px 90px rgba(0,0,0,.6);font-family:'Outfit',system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.55}[data-theme=light] .dph-modal{background:#fff;color:#1b1e27;border-color:rgba(0,0,0,.1)}.dph-hd{position:sticky;top:0;display:flex;align-items:center;gap:11px;padding:15px 18px;background:inherit;border-bottom:1px solid rgba(255,255,255,.09);border-radius:16px 16px 0 0}[data-theme=light] .dph-hd{border-color:rgba(0,0,0,.09)}.dph-ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}.dph-ti{font-weight:700;font-size:16px}.dph-tg{font-size:12px;opacity:.7}.dph-x{margin-left:auto;border:none;background:transparent;color:inherit;opacity:.55;font-size:22px;cursor:pointer;line-height:1;padding:0 4px}.dph-x:hover{opacity:1}.dph-bd{padding:4px 18px 20px}.dph-sec{margin-top:15px}.dph-h{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;opacity:.6;margin-bottom:5px}.dph-p{margin:0 0 3px}.dph-bd ul,.dph-bd ol{margin:4px 0 0;padding-left:20px}.dph-bd li{margin:3px 0}.dph-def{display:flex;gap:10px;margin:5px 0}.dph-def b{flex-shrink:0;min-width:130px}";
   var HDIC="<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.2-2.7 4\"/><circle cx=\"12\" cy=\"17.3\" r=\".6\" fill=\"currentColor\"/></svg>";
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
