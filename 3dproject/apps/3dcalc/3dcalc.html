@@ -1242,6 +1242,62 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 [data-theme=light] .cfg-bar.dirty .cfg-bar-t{color:#8A5A0B}
 [data-theme=light] .cfg-bar{box-shadow:0 -6px 22px rgba(0,0,0,.08)}
 </style>
+<style id="calcF-css">
+/* ── Calculadora · diseño F ───────────────────────────────────────────────── */
+/* La Calculadora usa más ancho que el resto de vistas (el formulario a tres columnas necesita sitio). */
+.wrap:has(>.calc-top){max-width:1240px}
+.grid2.calcF{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:stretch}
+.calcF>.calc-form{min-width:0}
+.calc-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.calc-side>.card{margin-top:0}
+/* El resultado ya no es fijo: debajo va Utilitarios y lo taparía al desplazarse. */
+.grid2.calcF .res,.modal.od-wide .grid2.calcF .res{position:static;top:auto}
+.calcF{--ut-margin:20px;--ut-space:14px}
+/* Utilitarios: altura natural, contenido centrado y márgenes iguales en los cuatro lados (--ut-margin). */
+.util-card{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;padding:var(--ut-margin)}
+/* El alto que sobra junto al formulario lo absorbe el desglose: sus recuadros se estiran y reparten las filas.
+   Siempre que haya dos columnas (>820 px), para que ambas terminen a la misma altura. Con «Tiempo de producción»
+   activado no se estira: el formulario crece cientos de píxeles y el desglose quedaría desproporcionado. */
+.calc-side{align-self:start}
+@media(min-width:821px){
+  .calcF:not(.prod-on) .calc-side{align-self:stretch}
+  .calcF:not(.prod-on) .res{flex:1 1 auto;display:flex;flex-direction:column}
+  .calcF:not(.prod-on) .brk2{flex:1 0 auto}
+  .calcF:not(.prod-on) .brk2>.bsec{flex:1 0 auto;display:flex;flex-direction:column}
+  .calcF:not(.prod-on) .bsec-b{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly}
+}
+.util-in{display:flex;flex-direction:column;gap:var(--ut-space);min-width:0}
+/* Hueco óptico (CLAUDE.md): se descuenta el medio interlineado del título y del total (line-height 1.3 → -0.15em). */
+.util-in>.card-h{margin:0;line-height:1.3;margin-block:-.15em}
+.util-in .ut-row{margin:0}
+.util-in .ut-total{margin:0;line-height:1.3;margin-block:-.15em}
+/* Desglose: cuatro recuadros en dos columnas cuando el panel es lo bastante ancho. */
+.calcF .res{container-type:inline-size}
+@container (min-width:440px){ .calcF .brk2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start} }
+.calcF .bsec-b .r{gap:8px}.calcF .bsec-b .r b{white-space:nowrap}
+/* Columna del resultado estrecha (tabletas, 821–1100 px): total y beneficio uno debajo del otro, y en Utilitarios
+   el contador pasa bajo el desplegable para que este no quede aplastado. */
+@container (max-width:299px){ .calcF .tot-pair{grid-template-columns:minmax(0,1fr)} .calcF .dual-tot{flex-direction:column} }
+.util-card{container-type:inline-size}
+@container (max-width:299px){ .util-in .ut-row{flex-wrap:wrap;row-gap:8px} .util-in .ut-main{flex:1 1 100%} .util-in .ut-cnt{margin-left:auto} }
+/* Información del proyecto: dos columnas (contacto y tipo a lo ancho) o tres si la tarjeta es ancha. */
+.pj-card{container-type:inline-size}
+.pj-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 10px;align-items:end}
+.pj-g>.fg{margin:0;min-width:0}
+.pj-g>.pj-w{grid-column:1/-1}
+@container (min-width:560px){ .pj-g{grid-template-columns:repeat(3,minmax(0,1fr))} .pj-g>.pj-w{grid-column:auto} }
+@container (max-width:419px){ .pj-g{grid-template-columns:minmax(0,1fr)} }
+.pj-g .date-row .inp{min-width:0}
+/* PDF cliente / interno: uno al lado del otro si caben, si no uno debajo del otro. */
+.calcF .pdf-actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.calcF .pdf-card{min-width:0}
+@media(max-width:820px){
+  .grid2.calcF{grid-template-columns:minmax(0,1fr)}
+  .calc-side{display:contents}
+  .calcF>.calc-form{order:0}.calcF .util-card{order:1}.calcF .res{order:2}
+}
+@media(max-width:480px){ .calcF{--ut-margin:16px;--ut-space:12px} }
+</style>
 <style id="calcA-btn-css">
 /* Estilo de botones del diseño «Calculadora A» (segmentados, interruptores, primario plano y contornos),
    aplicado a la Calculadora y a la ventana de pedido, que comparten formulario (.grid2) y cabecera (.calc-new). */
@@ -2102,8 +2158,14 @@ function setMix(i,f,v){ var a=CS().material_breakdown; if(a&&a[i]){a[i][f]=v; _c
 function delMix(i){ var a=CS().material_breakdown; if(a){a.splice(i,1); _chg(true);} }
 /* Formulario de la Calculadora (información, parámetros, utilitarios y producción).
    Lo usan tanto la vista Calculadora como la ventana de un pedido. */
-function calcFormHTML(c){ return withTar(c&&c._tar,function(){ return _calcFormHTML(c); }); }
-function _calcFormHTML(c){
+function calcFormHTML(c,sinUtil){ return withTar(c&&c._tar,function(){ return _calcFormHTML(c,sinUtil); }); }
+/* Tarjeta «Utilitarios» suelta: en el diseño F va en la columna del resultado, bajo el total. */
+function calcUtilCardHTML(c){ return withTar(c&&c._tar,function(){ return '<div class="card util-card"><div class="util-in"><div class="card-h">Utilitarios</div>'+utilHTML(c)+'</div></div>'; }); }
+/* Diseño F (Calculadora y ventana del pedido): formulario a la izquierda; a la derecha el resultado y, debajo,
+   Utilitarios, que se estira hasta el final del formulario y centra su contenido. En una columna (≤820 px)
+   Utilitarios vuelve detrás del formulario y el resultado queda al final. */
+function calcLayoutHTML(c,resId){ return '<div class="grid2 calcF'+(c&&c.prod_on?' prod-on':'')+'"><div class="calc-form">'+calcFormHTML(c,true)+'</div><div class="calc-side"><div class="card res" id="'+resId+'">'+resultHTML()+'</div>'+calcUtilCardHTML(c)+'</div></div>'; }
+function _calcFormHTML(c,sinUtil){
   var g=S.global_config, u=g.money_unit||'€';
   var evTxt='oninput';
   var colorNames=Object.keys(COLOR_MAP).concat(['Pendiente de configurar']); if(c.filamento_color&&colorNames.indexOf(c.filamento_color)<0)colorNames=[c.filamento_color].concat(colorNames);
@@ -2130,14 +2192,14 @@ function _calcFormHTML(c){
   return ''
    /* ── Información del proyecto ─────────────────────────────────────────────
       Filas según esquema: empresa+fecha · cliente+descripción · contacto solo. */
-   +'<div class="card"><div class="card-h">Información del proyecto</div>'
-     +'<div class="fg row"><div><label class="lbl">Empresa</label>'+(empresaOptKeys(_empCur).length<=4?segHTML('empresa','empresa',empresaOptKeys(_empCur).map(function(k){return [k,k];}),_empCur):('<select class="selx" data-cf="empresa" onchange="setCalc(\'empresa\',this.value)">'+empresaOpts+'</select>'))+'</div>'
-       +'<div><label class="lbl">Fecha</label><div class="date-row"><input class="inp" type="date" value="'+esc(c.fecha)+'" onchange="setCalcFecha(this.value)"><button type="button" class="btn ghost date-hoy" title="Actualizar a la fecha de hoy" onclick="calcFechaHoy()">Hoy</button></div></div></div>'
-     +'<div class="fg row"><div><label class="lbl">Nombre del cliente</label><input class="inp" value="'+esc(c.cliente)+'" '+evTxt+'="setCalc(\'cliente\',this.value)"></div>'
-       +'<div><label class="lbl">Descripción del proyecto</label><input class="inp" value="'+esc(c.descripcion)+'" oninput="setCalc(\'descripcion\',this.value)"></div></div>'
-     +'<div class="fg"><label class="lbl">Información de contacto <em class="prod-src">teléfono, email o lo que prefieras</em></label><input class="inp" value="'+esc(c.cliente_email||'')+'" placeholder="Ej. 600 123 456 · cliente@correo.com" '+evTxt+'="setCalc(\'cliente_email\',this.value)"></div>'
-     +'<div class="fg"><label class="lbl">Tipo de proyecto <em class="prod-src">define la tasa del cajón y el reparto de producción</em></label>'+segHTML('tipo_proyecto','tipo_proyecto',[['Técnico','Técnico'],['Artístico','Artístico']],(c.tipo_proyecto||'Técnico'))+'</div>'
-   +'</div>'
+   +'<div class="card pj-card"><div class="card-h">Información del proyecto</div><div class="pj-g">'
+     +'<div class="fg"><label class="lbl">Empresa</label>'+(empresaOptKeys(_empCur).length<=4?segHTML('empresa','empresa',empresaOptKeys(_empCur).map(function(k){return [k,k];}),_empCur):('<select class="selx" data-cf="empresa" onchange="setCalc(\'empresa\',this.value)">'+empresaOpts+'</select>'))+'</div>'
+       +'<div class="fg"><label class="lbl">Fecha</label><div class="date-row"><input class="inp" type="date" value="'+esc(c.fecha)+'" onchange="setCalcFecha(this.value)"><button type="button" class="btn ghost date-hoy" title="Actualizar a la fecha de hoy" onclick="calcFechaHoy()">Hoy</button></div></div>'
+     +'<div class="fg"><label class="lbl">Nombre del cliente</label><input class="inp" value="'+esc(c.cliente)+'" '+evTxt+'="setCalc(\'cliente\',this.value)"></div>'
+       +'<div class="fg"><label class="lbl">Descripción del proyecto</label><input class="inp" value="'+esc(c.descripcion)+'" oninput="setCalc(\'descripcion\',this.value)"></div>'
+     +'<div class="fg pj-w"><label class="lbl">Información de contacto <em class="prod-src">teléfono, email o lo que prefieras</em></label><input class="inp" value="'+esc(c.cliente_email||'')+'" placeholder="Teléfono o email" '+evTxt+'="setCalc(\'cliente_email\',this.value)"></div>'
+     +'<div class="fg pj-w"><label class="lbl">Tipo de proyecto <em class="prod-src">define la tasa del cajón y el reparto de producción</em></label>'+segHTML('tipo_proyecto','tipo_proyecto',[['Técnico','Técnico'],['Artístico','Artístico']],(c.tipo_proyecto||'Técnico'))+'</div>'
+   +'</div></div>'
    /* ── Parámetros básicos: impresora+unidades · filamento+color · peso+tiempo ── */
    +'<div class="card"><div class="card-h">Parámetros básicos</div>'
      +'<div class="fg row"><div><label class="lbl">Impresora</label><select class="selx" data-cf="impresora" onchange="setCalc(\'impresora\',this.value)">'+printerOpts+'</select></div>'
@@ -2161,15 +2223,14 @@ function _calcFormHTML(c){
      +'<div class="fg row"><div><label class="lbl">Urgencia</label>'+segHTML('urgencia_nivel','urgencia_nivel',URG_OPTS.map(function(k){return [k,k];}),c.urgencia_nivel)+'</div>'
        +'<div><label class="lbl">Gastos extra / misc.</label><div class="suffix"><input class="inp" type="number" step="0.01" value="'+esc(c.gasto_misc)+'" oninput="setCalc(\'gasto_misc\',this.value)"><span class="u">'+esc(u)+'</span></div></div></div>'
    +'</div>'
-   +'<div class="card"><div class="card-h">Utilitarios</div>'+utilHTML(c)
-   +'</div>'
+   +(sinUtil?'':('<div class="card"><div class="card-h">Utilitarios</div>'+utilHTML(c)+'</div>'))
    +prodFormHTML(c);
 }
 function renderCalc(){
   document.getElementById('view').innerHTML=
    '<div class="calc-top"><div><div class="h1">Calculadora de presupuesto</div><div class="h-sub">Réplica fiel de la calculadora de referencia: mismos factores y misma fórmula de precio.</div></div>'
    +'<button type="button" class="btn calc-new" title="Vaciar el formulario y empezar un presupuesto nuevo" onclick="calcNuevo()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Nuevo pedido</button></div>'
-   +'<div class="grid2"><div>'+calcFormHTML(S.calc_state)+'</div><div><div class="card res" id="resultBox">'+resultHTML()+'</div></div></div>';
+   +calcLayoutHTML(S.calc_state,'resultBox');
   calcMarkEmpty();
 }
 /* ── «Nuevo pedido» ──────────────────────────────────────────────────────────
@@ -4275,7 +4336,7 @@ function orderModalHTML(o){
       +'</div>'
     +'<button class="btn" style="width:100%;margin:2px 0 4px;background:linear-gradient(120deg,#2FBF71,#1F9E5A);color:#fff;border:none;font-weight:600" onclick="openInTracker(\''+I+'\')"'+(ordState(o)==='Rechazado'?' disabled title="Los rechazados no están en 3DTracker" ':'')+'>↗ Ver en 3DTracker</button>'
     +webSolicitudHTML(o)
-    +'<div class="grid2"><div>'+calcFormHTML(c)+'</div><div><div class="card res" id="ordResultBox">'+resultHTML()+'</div></div></div>'
+    +calcLayoutHTML(c,'ordResultBox')
     +'<div class="od-actions"><div class="od-tools">'
         +'<button class="btn ghost" onclick="loadOrderToCalc(\''+I+'\')">'+ic('<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>')+'Abrir en calculadora</button>'
         +'<button class="btn ghost" onclick="dupOrder(\''+I+'\')">'+ic('<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>')+'Duplicar</button>'
