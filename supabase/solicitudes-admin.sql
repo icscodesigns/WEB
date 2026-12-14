@@ -6,13 +6,13 @@
 --  (js/admin-tasadora-solicitudes.js) para abrir en la tasadora los
 --  archivos de diseño de una solicitud.
 --
---  Hoy el bucket es público y el panel ya puede leerlos por su URL
---  pública; esta política hace que siga funcionando cuando el bucket
---  pase a privado (recomendación de la auditoría: URLs firmadas).
+--  Aplicado el 14/12/2026, junto con el paso del bucket a privado
+--  (update storage.buckets set public = false where id = 'solicitudes'):
+--  los enlaces de los emails son firmados y la web solo sube (INSERT).
 --  Solo da lectura a la sesión del panel (rol authenticated), no a
 --  los visitantes.
 --
---  Ejecutar una vez en Supabase › SQL Editor.
+--  Ya ejecutado; solo hace falta repetirlo en un proyecto nuevo.
 -- ============================================================
 
 drop policy if exists "solicitudes: admin descarga" on storage.objects;
