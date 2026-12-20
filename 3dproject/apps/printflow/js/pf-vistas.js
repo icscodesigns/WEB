@@ -40,7 +40,7 @@ function renderFac(){
 }
 /* Pedidos marcados → pestaña Facturación (antes: sessionStorage «dp3-billing-import» + abrir 3DBilling). */
 function pfSendToFacturacion(payload,n){
-  if(!(window.PFFacturacion&&typeof window.PFFacturacion.importLines==='function')){ toast3('La facturación no está disponible ahora','#FF6B8A'); renderOrders(); return; }
+  if(!(window.PFFacturacion&&typeof window.PFFacturacion.importLines==='function')){ toast3('La facturación no está disponible ahora','#FF6B8A'); if(view==='ord')renderOrders(); return; }
   go('fac');   /* primero se monta la pestaña (con su api) y después se añaden las líneas */
   try{ window.PFFacturacion.importLines(payload,pfFacApi); }
   catch(e){ console.error('[PrintFlow] importLines:',e); toast3('No se pudieron llevar los pedidos a Facturación','#FF6B8A'); return; }
