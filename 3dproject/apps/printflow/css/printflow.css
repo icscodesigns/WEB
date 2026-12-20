@@ -2138,6 +2138,7 @@ body.pf *,body.pf *::before,body.pf *::after{transition-property:transform,opaci
 .pf .pf-grid>.pf-span-all{flex-basis:100%}
 .pf-local-note{display:block;margin:0 0 var(--pf-gap)!important;padding:10px var(--pf-p1)!important;border-radius:var(--r-lg)!important;
   background:color-mix(in srgb,var(--st-pend) 9%,transparent);font-size:13px!important}
+html[data-theme=light] .pf .pf-local-note,html[data-theme=light] .pf .pf-local-note :is(b,strong){color:#764600}
 .pf-local-note::before{content:'';display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:var(--st-pend);vertical-align:1px}
 .pf-dash-new{--pf-min:320px}
 .pf-dash-new>.pf-card{gap:14px}
