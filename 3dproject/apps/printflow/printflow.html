@@ -1534,9 +1534,9 @@ function calMatrixCard(){
     +'<tr>'+_rh('Diseño')+cell('Sí',SI)+cell('Sí',SI)+cell('Sí',SI)+'</tr>'
     +'<tr>'+_rh('Testado')+cell('Sí',SI)+cell('No*',NO)+cell('No',NO)+'</tr>'
     +'<tr>'+_rh('Impresión')+cell('Sí',SI)+cell('No',NO)+cell('No',NO)+'</tr></table>';
-  return '<div class="card" style="margin-top:14px"><div class="card-h" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">Compatibilidad de fases · técnico vs artístico<button class="btn ghost" style="font-size:12px;padding:4px 12px" onclick="calInfo()">Ver todas las reglas</button></div>'
-    +'<div class="h-sub" style="margin:-2px 0 4px">Un pedido técnico y uno artístico el mismo día:</div>'+mtx
-    +'<div class="note" style="margin-top:8px;font-size:11px"><b>Columnas</b> = fases del pedido <b style="color:#4D9FFF">técnico</b>; <b>filas</b> = fases del pedido <b style="color:#B87CFF">artístico</b>. <b>No*</b>: dos testados no coinciden, salvo en tarifa urgente (tests simples entre sí). La impresión no coincide con testado, sí con diseño de <b>otro</b> pedido — nunca con otras fases del <b>mismo</b> pedido.</div></div>';
+  return '<div class="pf-info-n" style="margin:0 0 4px">Un pedido técnico y uno artístico el mismo día:</div>'+mtx
+    +'<div class="note" style="margin-top:8px;font-size:11px"><b>Columnas</b> = fases del pedido <b style="color:#4D9FFF">técnico</b>; <b>filas</b> = fases del pedido <b style="color:#B87CFF">artístico</b>. <b>No*</b>: dos testados no coinciden, salvo en tarifa urgente (tests simples entre sí). La impresión no coincide con testado, sí con diseño de <b>otro</b> pedido — nunca con otras fases del <b>mismo</b> pedido.</div>'
+    +'<div style="margin-top:12px"><button type="button" class="btn ghost" style="font-size:12px;padding:4px 12px" onclick="pfInfoClose();calInfo()">Ver todas las reglas</button></div>';
 }
 /* Insignia de fase (D/T/I). La palabra completa solo aparece en las celdas anchas (@container) y siempre en la leyenda/tooltips. */
 var PH_LBL={d:'Diseño',t:'Testado',i:'Impresión'};
@@ -1563,7 +1563,7 @@ function renderCalendar(){
   var MON=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   var y=calMonth.y, m=calMonth.m, first=new Date(y,m,1), startW=(first.getDay()+6)%7, dim=new Date(y,m+1,0).getDate(), todayK=_dk(new Date());
   var nSched=Object.keys(sched).length;
-  var h='<div class="h1" role="heading" aria-level="1" style="display:flex;align-items:center;gap:10px">Calendario de producción<button class="cal-info-btn" title="Reglas de tiempos de producción" onclick="calInfo()">i</button></div><div class="h-sub">Programación automática de tus pedidos: días de diseño, testado e impresión. Se saltan domingos y días especiales, salvo en tarifa urgente, que sí trabaja en domingo. El fin de producción es el último día de impresión y la entrega, el día hábil siguiente (nunca domingo ni vacaciones).</div>';
+  var h='<div class="h1" role="heading" aria-level="1" style="display:flex;align-items:center;gap:10px">Calendario de producción'+pfInfoHTML('Compatibilidad de fases · técnico vs artístico',calMatrixCard(),'Compatibilidad de fases y reglas de producción')+'</div><div class="h-sub">Programación automática de tus pedidos: días de diseño, testado e impresión. Se saltan domingos y días especiales, salvo en tarifa urgente, que sí trabaja en domingo. El fin de producción es el último día de impresión y la entrega, el día hábil siguiente (nunca domingo ni vacaciones).</div>';
   h+='<div class="cal-top"><div class="cal-nav"><button class="btn ghost" onclick="calShift(-1)">‹</button>'
     +'<div class="cal-title">'+MON[m].charAt(0).toUpperCase()+MON[m].slice(1)+' '+y+'</div>'
     +'<button class="btn ghost" onclick="calShift(1)">›</button><button class="btn ghost" onclick="calToday()">Hoy</button></div>'
@@ -1600,7 +1600,6 @@ function renderCalendar(){
   if(cds.length){ _spH+='<div class="cd-list">'; cds.forEach(function(cd){ _spH+='<div class="cd-item"><span class="cd-tag cd-'+cd.type+'">'+CDLBL[cd.type]+'</span><span class="cd-range">'+_fmtDk(cd.start)+(cd.end!==cd.start?(' → '+_fmtDk(cd.end)):'')+'</span><button class="del" onclick="delCalDay(\''+cd.id+'\')">✕</button></div>'; }); _spH+='</div>'; }
   else _spH+='<div class="h-sub" style="margin:0">No hay días especiales próximos. Añade periodos en los que no se asignará producción; los pedidos afectados se pospondrán a después. «Sin técnico» también bloquea la impresión de los artísticos.</div>';
   h+=foldHTML('calSp','Días especiales',cds.length,_spH,'cal-special');
-  h+=calMatrixCard();
   document.getElementById('view').innerHTML=h;
 }
 /* editar producción de un pedido existente */
@@ -2683,18 +2682,18 @@ function dashPanelHTML(title,sub,st){
 function renderDash(){
   var now=Date.now(), monthAgo=_md(now).getTime()-29*864e5, y0=new Date(new Date().getFullYear(),0,1).getTime();
   var m30=dashStats(monthAgo,now+864e5), yr=dashStats(y0,now+864e5);
-  var recent=S.orders.slice().sort(function(a,b){return (toTs(b.created_at)||0)-(toTs(a.created_at)||0);}).slice(0,5);
+  var recent=S.orders.slice().sort(function(a,b){return (toTs(b.created_at)||0)-(toTs(a.created_at)||0);}).slice(0,6);
   var recentHTML=recent.length?recent.map(function(o){ var st=ordState(o), col=estColor(o.estado); var fch=_fmtDMY(o.fecha||(o.created_at?String(o.created_at).slice(0,10):''));
     return '<div class="ri" onclick="openOrder(\''+o.id+'\')" style="cursor:pointer"><div class="ic"><svg width="16" height="16" viewBox="0 0 22 22" fill="none"><path d="M6 2h8l3 3v15H6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div style="flex:1;min-width:0"><div class="who">'+esc(o.cliente||'—')+' <span style="color:var(--t3);font-weight:400;font-size:11.5px">#'+esc(o.number||'')+'</span></div><div class="desc">'+esc(o.descripcion||'')+'</div></div><div style="text-align:right"><div style="font-weight:700;font-size:13px">'+eur(o.precio_final)+'</div><span class="stbadge" style="color:'+col+'">'+esc(st)+' · '+esc(fch)+'</span></div></div>';
   }).join(''):'<div class="empty">No hay pedidos registrados.</div>';
   var _fd=function(t){ return new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'}); };
   document.getElementById('view').innerHTML=
-   '<div class="h1" role="heading" aria-level="1">Dashboard</div><div class="h-sub">'+esc(new Date().toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'}))+'</div>'
+   '<div class="h1" role="heading" aria-level="1">Dashboard</div><div class="h-sub pf-dash-date">'+esc(new Date().toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'}))+pfLocalPill()+'</div>'
    +'<div class="dpans">'+dashPanelHTML('Últimos 30 días',_fd(monthAgo)+' – '+_fd(now),m30)+dashPanelHTML('Año '+new Date().getFullYear(),'desde el 1 de enero',yr)+'</div>'
    +pfDashExtraHTML()
    +subsHTML()
-   +'<div class="card-h pf-sec-h">Cajón de ahorro<button type="button" class="cal-info-btn" title="Cómo funciona el cajón de ahorro" aria-label="Información del cajón de ahorro" onclick="cajonInfo()">i</button></div>'+cajonHTML()
-   +'<div class="card-h pf-sec-h">Actividad reciente</div><div class="card dash-recent">'+recentHTML+'</div>';
+   +'<div class="pf-dash-low"><div class="pf-dash-col"><div class="card-h pf-sec-h">Cajón de ahorro<button type="button" class="cal-info-btn" title="Cómo funciona el cajón de ahorro" aria-label="Información del cajón de ahorro" onclick="cajonInfo()">i</button></div>'+cajonHTML()+'</div>'
+   +'<div class="pf-dash-col"><div class="card-h pf-sec-h">Actividad reciente</div><div class="card dash-recent">'+recentHTML+'</div></div></div>';
 }
 
 /* (La pestaña «Clientes» se eliminó: S.clients se conserva en los datos guardados pero ya no se usa ni se rellena.) */

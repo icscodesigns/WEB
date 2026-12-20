@@ -16,7 +16,7 @@ function pfNavSync(){
     var on=(b.getAttribute('data-v')===tab); b.classList.toggle('is-active',on);
     if(on)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   try{ document.title=(PF_VIEWS[tab]?PF_VIEWS[tab]+' · ':'')+'PrintFlow — SILAB3D'; }catch(e){}
-  pfTabReveal();
+  pfTabReveal(); try{ pfInfoClose(); }catch(e){}
   try{ window.scrollTo(0,0); var m=document.querySelector('.pf-main'); if(m)m.scrollTop=0; }catch(e){}
 }
 
@@ -37,6 +37,66 @@ function pfTabReveal(){
     clearTimeout(_pfTabRT); _pfTabRT=setTimeout(function(){ _pfTabCenter(true); },360); }catch(e){}
 }
 window.addEventListener('resize',function(){ clearTimeout(_pfTabRT); _pfTabRT=setTimeout(function(){ _pfTabCenter(false); },150); });
+
+
+/* ── Icono de información (.pf-info) ───────────────────────────────────────────
+   Botón «i» con aria-label que abre un cuadro flotante con la explicación (se abre con clic, Intro o Espacio; con el ratón
+   también al pasar por encima). El cuadro es UNO solo, colgado de <body> y con position:fixed: así ningún panel con
+   desplazamiento o filtro lo recorta, y se coloca dentro de la pantalla (debajo o encima del botón, sin salirse por los lados;
+   si no cabe entero, se desplaza por dentro). Se anima solo con opacity/transform. Esc o un clic fuera lo cierran y el foco
+   vuelve al botón.  pfInfoHTML(titulo, htmlCuerpo, etiquetaAria [, textoPastilla]) devuelve el botón con su contenido. */
+var _pfInfoBtn=null, _pfInfoId=0, _pfInfoHT=0;
+function pfInfoHTML(title,body,label,pill){
+  var id='pfi'+(++_pfInfoId), lb=escA(label||('Información: '+title));
+  return '<span class="pf-info"><button type="button" class="pf-info-btn'+(pill?' pf-info-pill':'')+'" aria-label="'+lb+'" aria-haspopup="dialog" aria-expanded="false" aria-controls="pfInfoPop" data-pfi="'+id+'" onclick="pfInfoToggle(this)">'
+    +(pill?('<span class="pf-info-dot" aria-hidden="true"></span><span class="pf-info-t">'+esc(pill)+'</span>'):'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v6"/><path d="M12 7h.01"/></svg>')
+    +'</button><template class="pf-info-c"><div class="pf-info-h">'+title+'</div><div class="pf-info-b">'+body+'</div></template></span>';
+}
+function _pfInfoEl(){
+  var e=document.getElementById('pfInfoPop');
+  if(!e){ e=document.createElement('div'); e.id='pfInfoPop'; e.className='pf-info-pop'; e.setAttribute('role','dialog'); e.tabIndex=-1; document.body.appendChild(e); }
+  return e;
+}
+function pfInfoPlace(){
+  var b=_pfInfoBtn, e=document.getElementById('pfInfoPop'); if(!b||!e)return;
+  if(!b.isConnected){ pfInfoClose(); return; }
+  var vw=document.documentElement.clientWidth, vh=window.innerHeight, M=12, r=b.getBoundingClientRect();
+  e.style.maxHeight=(vh-2*M)+'px';
+  var w=e.offsetWidth, h=e.offsetHeight;
+  var left=Math.max(M,Math.min(r.left+r.width/2-w/2,vw-M-w));
+  var below=vh-M-r.bottom-8, above=r.top-M-8, top, org;
+  if(h<=below){ top=r.bottom+8; org='top'; }
+  else if(h<=above){ top=r.top-8-h; org='bottom'; }
+  else { top=Math.max(M,Math.min(vh-M-h,r.bottom+8)); org=(below>=above)?'top':'bottom'; }
+  e.style.left=Math.round(left)+'px'; e.style.top=Math.round(top)+'px';
+  e.style.transformOrigin=(Math.round(r.left+r.width/2-left))+'px '+(org==='top'?'0':'100%');
+}
+function pfInfoToggle(btn,hover){
+  if(_pfInfoBtn===btn){ if(!hover)pfInfoClose(true); return; }
+  pfInfoClose();
+  var t=btn.parentNode.querySelector('template.pf-info-c'); if(!t)return;
+  var e=_pfInfoEl(); e.innerHTML=t.innerHTML; e.setAttribute('aria-label',btn.getAttribute('aria-label')||'Información');
+  _pfInfoBtn=btn; btn.setAttribute('aria-expanded','true');
+  e.classList.remove('is-open'); e.style.left='0px'; e.style.top='0px'; pfInfoPlace();
+  requestAnimationFrame(function(){ if(_pfInfoBtn!==btn)return; pfInfoPlace(); e.classList.add('is-open'); if(!hover){ try{ e.focus({preventScroll:true}); }catch(x){} } });
+}
+function pfInfoClose(refocus){
+  var b=_pfInfoBtn, e=document.getElementById('pfInfoPop'); _pfInfoBtn=null;
+  if(e)e.classList.remove('is-open');
+  if(b){ b.setAttribute('aria-expanded','false'); if(refocus&&b.isConnected){ try{ b.focus({preventScroll:true}); }catch(x){} } }
+}
+document.addEventListener('pointerdown',function(ev){ if(!_pfInfoBtn)return; var t=ev.target; if(t&&t.closest&&(t.closest('#pfInfoPop')||t.closest('.pf-info-btn')))return; pfInfoClose(); },true);
+document.addEventListener('keydown',function(ev){ if(_pfInfoBtn&&ev.key==='Escape'){ ev.preventDefault(); pfInfoClose(true); } });
+window.addEventListener('resize',function(){ if(_pfInfoBtn)pfInfoPlace(); });
+window.addEventListener('scroll',function(){ if(_pfInfoBtn)pfInfoPlace(); },true);
+/* Ratón: se abre al pasar por encima y se cierra al salir (salvo que se haya abierto con clic/teclado). */
+document.addEventListener('mouseover',function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('.pf-info-btn'); if(!b||_pfInfoBtn===b)return;
+  try{ if(!window.matchMedia('(hover:hover) and (pointer:fine)').matches)return; }catch(x){ return; }
+  clearTimeout(_pfInfoHT); pfInfoToggle(b,true); b._hov=true; });
+document.addEventListener('mouseout',function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('.pf-info-btn'); if(!b||!b._hov)return;
+  var to=ev.relatedTarget; if(to&&to.closest&&(to.closest('#pfInfoPop')||to.closest('.pf-info-btn')))return;
+  _pfInfoHT=setTimeout(function(){ if(_pfInfoBtn===b&&b._hov){ b._hov=false; pfInfoClose(); } },160); });
+document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('.pf-info-btn'); if(b)b._hov=false; },true);
 
 /* ── Facturación ──────────────────────────────────────────────────────────── */
 var pfFacApi={
@@ -105,14 +165,17 @@ function _pfDashWeb(){
       +'<div class="pf-web-res"><p class="pf-sub pf-today-nexth">Resultado de las '+all.length+(all.length===1?' solicitud':' solicitudes')+(dec?(' · '+pct+' % aceptadas'):'')+'</p>'
       +'<div class="hbars pf-dash-bars">'+bar('Pendientes',c.Pendiente,estColor('Pendiente'))+bar('Aceptadas',c.Activo,estColor('Activo'))+bar('Finalizadas',c.Finalizado,estColor('Finalizado'))+bar('Rechazadas',c.Rechazado,estColor('Rechazado'))+'</div></div>';
   } else {
+    var bz=function(l,k){ return _pfBar(l,0,0,estColor(k)); };
     body='<div class="pf-dash-list dash-recent"><div class="empty">Aún no ha llegado ninguna solicitud de la web.</div></div>'
-      +'<div class="pf-web-res"><p class="pf-sub pf-today-nexth">Cómo llegan</p>'
-      +'<ol class="pf-how"><li>El cliente envía su solicitud desde <b>silab3d.com</b>.</li><li>Aparece aquí y en Pedidos como <b>Pendiente</b>, marcada como nueva.</li><li>La revisas, envías el presupuesto y, si acepta, la activas.</li></ol></div>';
+      +'<div class="pf-web-res"><p class="pf-sub pf-today-nexth">Resultado de las solicitudes</p>'
+      +'<div class="hbars pf-dash-bars">'+bz('Pendientes','Pendiente')+bz('Aceptadas','Activo')+bz('Finalizadas','Finalizado')+bz('Rechazadas','Rechazado')+'</div></div>';
   }
-  return '<section class="pf-card pf-dash-web" aria-label="Solicitudes web"><div class="pf-card-h">Solicitudes web'+(nuevas?(' <span class="pf-badge">'+nuevas+'</span>'):'')+'</div>'
+  var wl={on:'En directo',off:'Sin conexión',wait:'Conectando'}[ws[0]]||'Sin conexión';
+  var winfo=pfInfoHTML('Cómo llegan las solicitudes web','<p class="pf-info-st pf-dash-foot--'+ws[0]+'"><span class="pf-dash-dot" aria-hidden="true"></span><span>'+esc(ws[1])+'</span></p>'
+    +'<ol class="pf-how"><li>El cliente envía su solicitud desde <b>silab3d.com</b>.</li><li>Aparece aquí y en Pedidos como <b>Pendiente</b>, marcada como nueva.</li><li>La revisas, envías el presupuesto y, si acepta, la activas.</li></ol>','Cómo llegan las solicitudes web');
+  return '<section class="pf-card pf-dash-web" aria-label="Solicitudes web"><div class="pf-card-h"><span class="pf-card-t">Solicitudes web'+(nuevas?(' <span class="pf-badge">'+nuevas+'</span>'):'')+'</span><span class="pf-card-r"><span class="pf-wstat pf-dash-foot--'+ws[0]+'" title="'+escA(ws[1])+'"><span class="pf-dash-dot" aria-hidden="true"></span>'+wl+'</span>'+winfo+'</span></div>'
     +'<div class="dpan-g pf-dash-kpis">'+_pfStat('Nuevas',nuevas,'sin abrir')+_pfStat('Por revisar',rev,'precio o datos')+_pfStat('Recibidas',all.length,'en total')+'</div>'
-    +body
-    +'<div class="note pf-dash-foot pf-dash-foot--'+ws[0]+'"><span class="pf-dash-dot" aria-hidden="true"></span>'+esc(ws[1])+'</div></section>';
+    +body+'</section>';
 }
 /* Fecha de entrega según el calendario (la misma que muestra Pedidos): «23/12/2026» o, con tarifa por elegir, «23/12 · ⚡21/12». */
 function _pfDueInfo(o){ var d=null; try{ d=ordDelivDks(o); }catch(e){} if(!d||!d.std)return null;
@@ -199,11 +262,10 @@ function _pfDashToday(){
     body+=_pfGroup(esc(_pfDayLbl(k)),'pf-today--next','Tareas del '+_pfDayLbl(k),li,k); });
   var un=_pfUnplanned(map);
   if(un.length)body+=_pfGroup('Sin fechas en el calendario <span class="pf-badge">'+un.length+'</span>','pf-today--unplanned','Pedidos sin fechas en el calendario',un.slice(0,PF_UNPLAN_MAX),hoy);
-  if(!items.length&&!nDays&&!un.length)body='<p class="pf-today-none">No hay pedidos pendientes ni activos.</p>'
-    +'<p class="pf-sub pf-today-nexth">Cómo se planifica</p>'
-    +'<ol class="pf-how"><li>Guarda el pedido desde la <b>Calculadora</b> (o llega solo desde la web).</li><li>En el pedido, indica su <b>tiempo de producción</b>: diseño, testado e impresión.</li><li>El <b>Calendario</b> reparte las fases y calcula su fecha de entrega; las de cada día salen aquí.</li></ol>';
+  if(!items.length&&!nDays&&!un.length)body='<p class="pf-today-none">No hay pedidos pendientes ni activos.</p>';
+  var tinfo=pfInfoHTML('Cómo se planifica','<ol class="pf-how"><li>Guarda el pedido desde la <b>Calculadora</b> (o llega solo desde la web).</li><li>En el pedido, indica su <b>tiempo de producción</b>: diseño, testado e impresión.</li><li>El <b>Calendario</b> reparte las fases y calcula su fecha de entrega; las de cada día salen aquí.</li></ol><p class="pf-info-n">Debajo de las tareas, «Próximos 7 días» muestra la carga de cada día del calendario (la barra) y sus entregas.</p>','Cómo se planifican las tareas de hoy');
   var nx=_pfNextDay(map,hoy), dkFoot=items.length?hoy:(nx||hoy);
-  return '<section class="pf-card pf-dash-today" aria-label="Tareas de hoy"><div class="pf-card-h">Tareas de hoy'+(items.length?(' <span class="pf-badge">'+items.length+'</span>'):'')+'</div>'
+  return '<section class="pf-card pf-dash-today" aria-label="Tareas de hoy"><div class="pf-card-h"><span class="pf-card-t">Tareas de hoy'+(items.length?(' <span class="pf-badge">'+items.length+'</span>'):'')+'</span><span class="pf-card-r">'+tinfo+'</span></div>'
     +'<p class="pf-sub">'+esc(_pfDayLbl(hoy))+(cond.length?(' '+cond.join(' ')):'')+'</p>'
     +'<div class="pf-today-body">'+body+_pfWeek(map,hoy)+'</div>'
     +'<div class="pf-dash-foot"><button type="button" class="btn ghost pf-btn pf-btn--ghost" onclick="pfDashOpenDay(\''+dkFoot+'\')">'+(more?('Ver '+more+' más en el calendario'):(dkFoot===hoy?'Ver hoy en el calendario':'Ver el próximo día en el calendario'))+'</button></div></section>';
@@ -238,13 +300,17 @@ function _pfDashTl(){
   var all=act.concat(pen), shown=pfTlAll?all:all.slice(0,PF_TL_MAX);
   var foot='<div class="pf-dash-foot">'+(all.length>PF_TL_MAX?('<button type="button" class="btn ghost pf-btn pf-btn--ghost" onclick="pfTlToggle()" aria-expanded="'+(pfTlAll?'true':'false')+'">'+(pfTlAll?'Ver menos':('Ver todos ('+all.length+')'))+'</button>'):'')
     +'<button type="button" class="btn ghost pf-btn pf-btn--ghost" onclick="go(\'ord\')">Ir a Pedidos</button></div>';
-  return '<section class="pf-card pf-dash-tl" aria-label="Pedidos activos"><div class="pf-card-h">Pedidos activos <span class="pf-badge">'+all.length+'</span></div>'
-    +'<p class="pf-sub">'+act.length+(act.length===1?' activo':' activos')+' · '+pen.length+(pen.length===1?' pendiente':' pendientes')+' · paso actual de cada pedido</p>'
+  return '<section class="pf-card pf-dash-tl" aria-label="Pedidos activos"><div class="pf-card-h"><span class="pf-card-t">Pedidos activos <span class="pf-badge">'+all.length+'</span></span><span class="pf-card-r"><span class="pf-card-cnt">'+act.length+(act.length===1?' activo':' activos')+' · '+pen.length+(pen.length===1?' pendiente':' pendientes')+'</span>'
+      +pfInfoHTML('Paso actual de cada pedido','<p>Cada fila es un pedido y sus puntos son las etapas del seguimiento: las <b>completadas</b> en verde y la <b>actual</b> resaltada. Los activos usan las etapas de Configuración › Pedidos y seguimiento; los pendientes, las del proceso previo (solicitud, revisión, presupuesto, aceptación). Se ordenan por fecha de entrega.</p>','Qué muestra la lista de pedidos activos')+'</span></div>'
     +(shown.length?('<div class="pf-tl" role="list">'+shown.map(_pfTlRow).join('')+'</div>'):'<div class="empty">No hay pedidos pendientes ni activos.</div>')
     +foot+'</section>';
 }
 function pfDashExtraHTML(){
-  return (PF_LOCAL?'<div class="od-warn pf-local-note">Estás usando PrintFlow <b>sin sesión</b>: los datos se guardan solo en este navegador y no se publican seguimientos ni se reciben solicitudes web.</div>':'')
-    +'<div class="pf-grid pf-dash-new">'+_pfDashToday()+_pfDashWeb()+'</div>'
+  return '<div class="pf-grid pf-dash-new">'+_pfDashToday()+_pfDashWeb()+'</div>'
     +'<div class="pf-grid pf-dash-tlg">'+_pfDashTl()+'</div>';
+}
+
+/* Aviso «sin sesión» del Dashboard: pastilla compacta junto a la fecha; el detalle va en el icono de información. */
+function pfLocalPill(){
+  return PF_LOCAL?pfInfoHTML('Estás usando PrintFlow sin sesión','<p>Los datos se guardan solo en este navegador. No se publican seguimientos ni se reciben solicitudes web hasta que inicies sesión con tu cuenta.</p>','Aviso: estás usando PrintFlow sin sesión','Sin sesión'):'';
 }
