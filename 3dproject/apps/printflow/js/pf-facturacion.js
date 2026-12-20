@@ -37,6 +37,7 @@
   var dockSecOpen={modalidad:true,nombre:true,cabecera:true,frases:true};
   var pfLogo='', setLogo='';
   var saveT=null;
+  var BOUND='_facBound'+Math.random().toString(36).slice(2,8);
 
   var DEFAULT_TERMS='Nuestros términos y condiciones generales están disponibles en silab3d.com y se aplican a este documento.';
   var ANTRES_TPL='Se requiere el abono de {anticipo} como anticipo para iniciar la producción; la diferencia de {resto} se abonará como límite en el momento de la entrega.';
@@ -364,12 +365,12 @@
     if(!ensureState()){ el.innerHTML='<div class="empty">No hay datos de facturación disponibles.</div>'; return; }
     drainImports();
     el.innerHTML=shellHTML();
-    if(!el._facBound){
+    if(!el[BOUND]){
       el.addEventListener('click',function(e){ if(root===el) onClick(e); });
       el.addEventListener('keydown',function(e){ if(root===el) onKey(e); });
       el.addEventListener('input',function(e){ if(root===el) onInput(e); });
       el.addEventListener('change',function(e){ if(root===el) onChange(e); });
-      el._facBound=true;
+      el[BOUND]=true;
     }
     renderAll();
   }
@@ -381,7 +382,7 @@
     if(!el) return;
     setRoot=el;
     if(!ensureState()){ el.innerHTML='<div class="empty">No hay datos de facturación disponibles.</div>'; return; }
-    if(!el._facSetBound){
+    if(!el[BOUND+'s']){
       el.addEventListener('click',function(e){
         if(setRoot!==el) return;
         var b=e.target.closest('[data-sact]'); if(!b)return;
@@ -397,7 +398,7 @@
         var t=e.target; if(!t.classList||!t.classList.contains('fac-set-file'))return;
         readLogo(t,function(d){ setLogo=d; var pv=el.querySelector('.fac-set-form .fac-prev'); if(pv)pv.innerHTML='<img src="'+d+'" alt="">'; });
       });
-      el._facSetBound=true;
+      el[BOUND+'s']=true;
     }
     renderSettingsBody();
   }
