@@ -38,7 +38,7 @@ function pfCfgGo(g){
 function pfCfgRender(P){
   var g=(cfgGrp==='pdf')?'flow':cfgGrp, ro=P.ro, sec=P.sec, body='';
   var roNote=ro?'<div class="od-warn" style="margin-bottom:14px">Configuración en solo lectura: para modificarla hace falta una sesión con correo y contraseña de Firebase (no un invitado), porque cada cambio se confirma con la contraseña.</div>':'';
-  if(g==='flow')body=pfFlowHTML();
+  if(g==='flow')body=pfFlowHTML()+pfFlowNowHTML();
   else if(g==='calc')body=roNote
      +sec('c_global','Configuración global',P.glob)
      +sec('c_emp','Empresas',P.empT)
@@ -99,6 +99,28 @@ function pfFlowHTML(){
     +'<div class="pf-flow-lrow"><span class="pf-flow-lt">En cualquier momento</span><span class="pf-flow-chips">'+_pfChip('Rechazado')+'<span class="pf-sub">el pedido sale del calendario y el cliente lo ve como no activo.</span></span></div>'
     +'<div class="pf-flow-lrow"><span class="pf-flow-lt">Producción</span><span class="pf-flow-chips">'+_pfIco('cal')+'<span class="pf-sub">El calendario reparte la cola de impresión y calcula la fecha de entrega de cada pedido.</span></span></div></div>'
     +'</div>';
+}
+
+/* Debajo del diagrama, los pedidos de verdad en cada punto del flujo (mismas cifras que Pedidos). */
+function pfFlowNowHTML(){
+  var all=(S.orders||[]).filter(function(o){ return o; }), c={Pendiente:0,Activo:0,Finalizado:0,Rechazado:0};
+  all.forEach(function(o){ var st=ordState(o); c[st]=(c[st]||0)+1; });
+  var web=all.filter(function(o){ return o.web_localizador; }), nuevas=web.filter(function(o){ return o.web_nuevo; }).length;
+  var ops=pfTrackOpts(), act=all.filter(function(o){ return ordState(o)==='Activo'; }), sin=0, per=ops.map(function(){ return 0; });
+  act.forEach(function(o){ var i=pfTrackIdx(o); if(i<0)sin++; else per[i]++; });
+  var bars=ops.map(function(x,i){ return _pfBar((i+1)+'. '+x,per[i],act.length,estColor(i===ops.length-1?'Finalizado':'Activo')); }).join('')
+    +(sin?_pfBar('Sin etapa elegida',sin,act.length,estColor('Pendiente')):'');
+  return '<section class="pf-card pf-flow-now" aria-label="Tus pedidos en el flujo ahora"><div class="pf-card-h">Tus pedidos ahora</div>'
+    +'<p class="pf-sub">En qué punto del flujo está cada pedido en este momento.</p>'
+    +'<div class="dpan-g pf-dash-kpis pf-flow-kpis">'
+      +_pfStat('Solicitudes web',web.length,nuevas+(nuevas===1?' nueva sin abrir':' nuevas sin abrir'))
+      +_pfStat('Pendientes',c.Pendiente,'por presupuestar o aceptar')
+      +_pfStat('Activos',c.Activo,'con seguimiento')
+      +_pfStat('Finalizados',c.Finalizado,'entregados y pagados')
+      +_pfStat('Rechazados',c.Rechazado,'fuera del flujo')+'</div>'
+    +'<p class="pf-sub pf-today-nexth">Activos por etapa del seguimiento</p>'
+    +(act.length?'<div class="hbars pf-dash-bars pf-flow-bars">'+bars+'</div>':'<div class="empty pf-flow-none">Ahora no hay pedidos activos: cuando actives uno, aquí verás en qué etapa está.</div>')
+    +'<div class="pf-dash-foot"><button type="button" class="btn ghost pf-btn pf-btn--ghost" onclick="go(\'ord\')">Ir a Pedidos</button><button type="button" class="btn ghost pf-btn pf-btn--ghost" onclick="go(\'dash\')">Ver el Dashboard</button></div></section>';
 }
 
 /* ── Pedidos y seguimiento: opciones del desplegable ──────────────────────── */

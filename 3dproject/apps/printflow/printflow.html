@@ -45,7 +45,7 @@ window.dpHome=function(){if(window.self!==window.top){try{window.parent.postMess
 window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type==='theme'&&d.theme){applyTheme(d.theme);}});
 (function(){var p=null;try{p=new URLSearchParams(location.search).get('dptheme');}catch(e){}var s=null;try{s=localStorage.getItem('dp3-theme');}catch(e){}applyTheme(p||s||'dark');})();
 
-/* ===== estado (modelo del repositorio de referencia) ===== */
+/* ===== estado (modelo de 3DCalc) ===== */
 var SK='dp3_printflow_app';   /* copia local (sin sesión); en la nube: appState 'printflow_app' */
 var PF_KEY='printflow_app';
 /* Tarifas de diseño: importes FIJOS en € (antes eran fracciones de hora × coste/hora).
@@ -1979,7 +1979,7 @@ function delPr(i){ cfgBegin(); S.printers.splice(i,1); save(); renderCfg(); }
 function setFt(i,f,v){ cfgBegin(); if(f!=='name')v=num(v); S.filament_types[i][f]=v; save(); }
 function addFt(){ cfgBegin(); S.filament_types.push({name:'Material '+(S.filament_types.length+1),price_per_kg:20}); save(); renderCfg(); }
 function delFt(i){ cfgBegin(); S.filament_types.splice(i,1); save(); renderCfg(); }
-function resetCfg(){ if(!confirm('¿Restablecer la configuración a los valores del repositorio de referencia?'))return; cfgBegin(); var d=defData(); S.printers=d.printers; S.filament_types=d.filament_types; S.global_config=d.global_config; rebuildTarifas(); applyBrand(); save(); renderCfg(); }
+function resetCfg(){ if(!confirm('¿Restablecer la configuración de la Calculadora (impresoras, filamentos y tarifas) a los valores por defecto?'))return; cfgBegin(); var d=defData(); S.printers=d.printers; S.filament_types=d.filament_types; S.global_config=d.global_config; rebuildTarifas(); applyBrand(); save(); renderCfg(); }
 function gcField(label,f,suf){ return '<div class="fg"><label class="lbl">'+label+'</label><div class="suffix"><input class="inp" type="number" step="0.01" value="'+esc(S.global_config[f])+'" oninput="setGC(\''+f+'\',this.value)"><span class="u">'+(suf||'')+'</span></div></div>'; }
 var UTIL_DEFAULTS={simple:0.30,caja_m:1,caja_l:2,bolsa_s:0.15,bolsa_m:0.80,bolsa_l:1.50};
 function utilPrice(k){ var up=(S.global_config&&S.global_config.util_prices)||{}; var v=up[k]; return (v==null||isNaN(Number(v)))?UTIL_DEFAULTS[k]:Number(v); }
@@ -2736,11 +2736,17 @@ function renderCatalog(){
   var body = list.length
    ? '<div class="cat-tb"><table class="t"><thead><tr><th class="c-prod">Producto</th><th class="c-med">Medidas</th><th class="c-pre">Precio estimado</th><th class="c-act"></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
      +'<div class="cat-foot"><span><b>'+list.length+'</b> producto'+(list.length===1?'':'s')+(catQ?' de '+all.length:'')+'</span><span>Precio estimado acumulado: <b>'+eur(tot)+'</b></span></div>'
-   : '<div class="empty">'+(catQ?'Ningún producto coincide con la búsqueda.':'Aún no hay productos en el catálogo. Añade el primero con «＋ Nuevo producto».')+'</div>';
+   : (catQ?'<div class="empty">Ningún producto coincide con la búsqueda.</div>'
+     :'<div class="pf-cat-empty"><p class="pf-today-none">Aún no hay productos en el catálogo.</p>'
+       +'<p class="pf-sub pf-today-nexth">Para qué sirve</p>'
+       +'<ol class="pf-how"><li>Guarda cada producto que repites con su <b>nombre</b>, una <b>descripción</b> (acabado, material, variantes) y sus <b>medidas</b>.</li>'
+       +'<li>Anota su <b>precio estimado</b> para responder rápido a un cliente; el precio final se calcula en la <b>Calculadora</b>.</li>'
+       +'<li>Búscalo, edítalo o <b>duplícalo</b> para crear variantes sin empezar de cero.</li></ol>'
+       +'<div class="pf-dash-foot"><button type="button" class="btn pf-btn pf-btn--primary" onclick="newProduct()">＋ Añadir el primer producto</button></div></div>');
   document.getElementById('view').innerHTML=
    '<div class="h1" role="heading" aria-level="1">Catálogo</div><div class="h-sub">Tus productos con sus medidas y precio estimado de referencia.</div>'
    +'<div class="ord-toolbar"><input class="inp ord-search" placeholder="Buscar producto…" value="'+esc(catQ)+'" oninput="catSearch(this.value)"><span class="sp"></span><button class="btn" onclick="newProduct()">＋ Nuevo producto</button></div>'
-   +'<div class="card">'+body+'</div>';
+   +'<div class="card pf-cat-card'+(list.length?'':' is-empty')+'">'+body+'</div>';
 }
 
 /* ===== paneles plegables ====================================================

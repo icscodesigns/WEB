@@ -16,9 +16,27 @@ function pfNavSync(){
     var on=(b.getAttribute('data-v')===tab); b.classList.toggle('is-active',on);
     if(on)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   try{ document.title=(PF_VIEWS[tab]?PF_VIEWS[tab]+' · ':'')+'PrintFlow — SILAB3D'; }catch(e){}
-  try{ var a=document.querySelector('#nav .pf-tab.is-active'); if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){}
+  pfTabReveal();
   try{ window.scrollTo(0,0); var m=document.querySelector('.pf-main'); if(m)m.scrollTop=0; }catch(e){}
 }
+
+/* Pestaña activa siempre entera a la vista cuando la barra se desplaza en horizontal (móvil):
+   se centra en la barra (lejos del degradado de los bordes) sin mover la página, y se repite
+   cuando terminan de asentarse el ancho de la pestaña activa y el ajuste (scroll-snap) de la barra. */
+var _pfTabRT=0;
+function _pfTabCenter(smooth){
+  var n=document.getElementById('nav'), a=n&&n.querySelector('.pf-tab.is-active'); if(!a||n.scrollWidth<=n.clientWidth+1)return;
+  var nr=n.getBoundingClientRect(), ar=a.getBoundingClientRect();
+  var to=Math.max(0,Math.min(n.scrollWidth-n.clientWidth,Math.round(n.scrollLeft+(ar.left-nr.left)-(nr.width-ar.width)/2)));
+  if(Math.abs(to-n.scrollLeft)<1)return;
+  var red=false; try{ red=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  try{ n.scrollTo({left:to,behavior:(smooth&&!red)?'smooth':'auto'}); }catch(e){ n.scrollLeft=to; }
+}
+function pfTabReveal(){
+  try{ _pfTabCenter(true); requestAnimationFrame(function(){ _pfTabCenter(true); });
+    clearTimeout(_pfTabRT); _pfTabRT=setTimeout(function(){ _pfTabCenter(true); },360); }catch(e){}
+}
+window.addEventListener('resize',function(){ clearTimeout(_pfTabRT); _pfTabRT=setTimeout(function(){ _pfTabCenter(false); },150); });
 
 /* ── Facturación ──────────────────────────────────────────────────────────── */
 var pfFacApi={
@@ -65,6 +83,7 @@ function _pfRi(o,sub,right,badge){
   return '<div class="ri pf-dash-it" role="button" tabindex="0" onclick="openOrder(\''+o.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openOrder(\''+o.id+'\');}" style="cursor:pointer">'+_PF_RI_IC
     +'<div style="flex:1;min-width:0"><div class="who">'+esc(o.cliente||'—')+' <span style="color:var(--t3);font-weight:400;font-size:11.5px">#'+esc(o.number||'')+'</span></div><div class="desc">'+sub+'</div></div>'
     +'<div style="text-align:right">'+right+(badge||'')+'</div></div>'; }
+function _pfBar(l,n,tot,col){ return '<div class="hb"><span class="name">'+esc(l)+'</span><span class="track"><i style="width:'+(n&&tot?Math.max(4,Math.round(n*100/tot)):0)+'%;background:'+col+'"></i></span><span class="val">'+n+'</span></div>'; }
 function _pfStat(l,v,s){ return '<div class="dstat"><span class="dstat-l">'+l+'</span><span class="dstat-v">'+v+'</span><span class="dstat-s">'+s+'</span></div>'; }
 /* Solicitudes web: KPI, la lista completa (con desplazamiento interno, más recientes arriba) y el
    resultado de todas las recibidas (pendientes, aceptadas, finalizadas, rechazadas) para que el panel
@@ -81,7 +100,7 @@ function _pfDashWeb(){
       return _pfRi(o,'Web #'+esc(o.web_localizador)+(f?(' · '+esc(f)):'')+' · '+esc(o.descripcion||'sin descripción'),'<div style="font-weight:700;font-size:13px">'+eur(o.precio_final)+'</div>',tag); }).join('');
     var c={Pendiente:0,Activo:0,Finalizado:0,Rechazado:0}; all.forEach(function(o){ c[ordState(o)]=(c[ordState(o)]||0)+1; });
     var acc=c.Activo+c.Finalizado, dec=acc+c.Rechazado, pct=dec?Math.round(acc*100/dec):0;
-    var bar=function(l,n,col){ return '<div class="hb"><span class="name">'+l+'</span><span class="track"><i style="width:'+(n?Math.max(4,Math.round(n*100/all.length)):0)+'%;background:'+col+'"></i></span><span class="val">'+n+'</span></div>'; };
+    var bar=function(l,n,col){ return _pfBar(l,n,all.length,col); };
     body='<div class="pf-dash-list dash-recent" aria-label="Solicitudes recibidas">'+list+'</div>'
       +'<div class="pf-web-res"><p class="pf-sub pf-today-nexth">Resultado de las '+all.length+(all.length===1?' solicitud':' solicitudes')+(dec?(' · '+pct+' % aceptadas'):'')+'</p>'
       +'<div class="hbars pf-dash-bars">'+bar('Pendientes',c.Pendiente,estColor('Pendiente'))+bar('Aceptadas',c.Activo,estColor('Activo'))+bar('Finalizadas',c.Finalizado,estColor('Finalizado'))+bar('Rechazadas',c.Rechazado,estColor('Rechazado'))+'</div></div>';
@@ -141,6 +160,31 @@ function _pfUnplanned(map){ var sc=map.__sched||{};
   return (S.orders||[]).filter(function(o){ var st=ordState(o); return o&&!o.archived&&(st==='Activo'||st==='Pendiente')&&!sc[o.id]; })
     .sort(function(a,b){ return ((ordState(a)==='Activo')?0:1)-((ordState(b)==='Activo')?0:1)||((toTs(b.created_at)||0)-(toTs(a.created_at)||0)); })
     .map(function(o){ return {o:o,ph:[],why:(o.prod&&o.cal_off)?'Fuera del calendario':'Sin tiempo de producción'}; }); }
+/* Semana del calendario (hoy y los 6 días siguientes): carga de cada día (tareas, entregas y clientes),
+   domingos y días especiales. Va siempre al final de la agenda: con pocos pedidos es lo que rellena el
+   panel (sus filas se estiran) y con muchos queda al final del desplazamiento. */
+var PF_WEEK_DAYS=7, _PF_WD=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+function _pfWeek(map,hoy){
+  var days=[], max=1, d0=_fromDk(hoy);
+  for(var i=0;i<PF_WEEK_DAYS;i++){ var dk=_dk(_addD(d0,i)), its=_pfDayItems(map,dk);
+    var nt=its.filter(function(x){ return x.ph.length; }).length, ne=its.filter(function(x){ return x.deliv; }).length;
+    days.push({dk:dk,its:its,nt:nt,ne:ne,d:_fromDk(dk),sp:_daySpecial(dk)}); if(nt>max)max=nt; }
+  var lis=days.map(function(x,i){
+    var sun=_isSun(x.d), vac=x.sp.indexOf('vac')>=0, parts=[];
+    if(x.nt)parts.push(x.nt+(x.nt===1?' tarea':' tareas'));
+    if(x.ne)parts.push(x.ne+(x.ne===1?' entrega':' entregas'));
+    var who=x.its.map(function(it){ return it.o.cliente||it.o.number||''; }).filter(function(s,j,a){ return s&&a.indexOf(s)===j; });
+    var c=parts.length?parts[0]:(vac?'Vacaciones':(sun?'Domingo':'Libre'));
+    var k=x.nt?String(x.nt):(x.ne?String(x.ne):'–');
+    var full=_pfDayLbl(x.dk)+': '+(parts.length?(parts.join(', ')+(who.length?(' ('+who.join(', ')+')'):'')):(vac?'vacaciones, sin producción':(sun?'domingo, solo urgentes':'libre para producir')))
+      +(x.sp.filter(function(t){ return t!=='vac'; }).length?(' · '+x.sp.filter(function(t){ return t!=='vac'; }).map(function(t){ return CDLBL[t]||t; }).join(', ')):'');
+    var cls='pf-week-day'+(i===0?' is-today':'')+((sun||vac)?' is-off':'')+(x.nt?' has-tasks':'')+(x.ne?' has-deliv':'')+(x.sp.length?' has-special':'');
+    return '<li class="'+cls+'" style="--load:'+(x.nt/max).toFixed(2)+'"><button type="button" class="pf-week-btn" onclick="pfDashOpenDay(\''+x.dk+'\')" title="'+escA(full)+'" aria-label="'+escA(full)+'">'
+      +'<span class="pf-week-w">'+esc(i===0?'Hoy':_PF_WD[x.d.getDay()])+'</span><span class="pf-week-n">'+x.d.getDate()+'</span>'
+      +'<span class="pf-week-bar" aria-hidden="true"><i></i></span>'
+      +'<span class="pf-week-k" aria-hidden="true">'+k+'</span><span class="pf-week-c" aria-hidden="true">'+esc(c)+'</span></button></li>'; }).join('');
+  return '<p class="pf-sub pf-today-nexth">Próximos '+PF_WEEK_DAYS+' días</p><ol class="pf-week" aria-label="Carga del calendario en los próximos '+PF_WEEK_DAYS+' días">'+lis+'</ol>';
+}
 function _pfGroup(h,cls,lbl,items,dk){ return '<p class="pf-sub pf-today-nexth">'+h+'</p><ul class="pf-today'+(cls?' '+cls:'')+'" aria-label="'+escA(lbl)+'">'+items.map(function(it){ return _pfTodayIt(it,dk); }).join('')+'</ul>'; }
 function _pfDashToday(){
   var hoy=todayISO(), map=pfCalTaskMap(), items=_pfDayItems(map,hoy), d=_fromDk(hoy);
@@ -161,7 +205,7 @@ function _pfDashToday(){
   var nx=_pfNextDay(map,hoy), dkFoot=items.length?hoy:(nx||hoy);
   return '<section class="pf-card pf-dash-today" aria-label="Tareas de hoy"><div class="pf-card-h">Tareas de hoy'+(items.length?(' <span class="pf-badge">'+items.length+'</span>'):'')+'</div>'
     +'<p class="pf-sub">'+esc(_pfDayLbl(hoy))+(cond.length?(' '+cond.join(' ')):'')+'</p>'
-    +'<div class="pf-today-body">'+body+'</div>'
+    +'<div class="pf-today-body">'+body+_pfWeek(map,hoy)+'</div>'
     +'<div class="pf-dash-foot"><button type="button" class="btn ghost pf-btn pf-btn--ghost" onclick="pfDashOpenDay(\''+dkFoot+'\')">'+(more?('Ver '+more+' más en el calendario'):(dkFoot===hoy?'Ver hoy en el calendario':'Ver el próximo día en el calendario'))+'</button></div></section>';
 }
 
