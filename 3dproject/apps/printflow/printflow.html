@@ -12,6 +12,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="js/pf-facturacion.js"></script>
 </head>
 <body class="pf">
@@ -39,7 +40,7 @@
 function tic(t){return t==='dark'
   ?'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.3"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></svg>'
   :'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';}
-function applyTheme(t){t=(t==='light')?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('dp3-theme',t);}catch(e){}var b=document.getElementById('dpThemeBtn');if(b)b.innerHTML=tic(t);if(window.self!==window.top){try{window.parent.postMessage({__dp3:true,type:'theme',theme:t},'*');}catch(e){}}}
+function applyTheme(t){t=(t==='light')?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('dp3-theme',t);}catch(e){}var b=document.getElementById('dpThemeBtn');if(b)b.innerHTML=tic(t);if(window.self!==window.top){try{window.parent.postMessage({__dp3:true,type:'theme',theme:t},'*');}catch(e){}}try{ if(typeof S!=='undefined'&&S)applyBrand(); }catch(e){}}
 window.dpToggleTheme=function(){applyTheme((document.documentElement.getAttribute('data-theme')||'dark')==='dark'?'light':'dark');};
 window.dpHome=function(){if(window.self!==window.top){try{window.parent.postMessage({__dp3:true,type:'home'},'*');}catch(e){}}else{window.location.href='../../index.html';}};
 window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type==='theme'&&d.theme){applyTheme(d.theme);}});
@@ -2634,7 +2635,7 @@ function renderCfg(){
      +gcField('Post-procesado por unidad','postproc_unit_pct','% de la tarifa por cada unidad adicional')
      +'<div class="fg"><label class="lbl">Unidad monetaria</label><input class="inp" value="'+esc(S.global_config.money_unit)+'" oninput="setGC(\'money_unit\',this.value)"></div>'
    +'</div>';
-  var brandT='<div class="cfg-grid"><div class="fg"><label class="lbl">Color de marca</label><div style="display:flex;gap:8px;align-items:center"><input type="color" value="'+esc(S.global_config.brand_color||'#00DDB8')+'" style="width:42px;height:38px;border:none;background:none;cursor:pointer" onchange="setBrand(this.value)" aria-label="Color de marca"><input class="inp" value="'+esc(S.global_config.brand_color||'')+'" placeholder="#00DDB8" onchange="setBrand(this.value)" aria-label="Color de marca (hexadecimal)"></div></div></div>';
+  var brandT='<div class="cfg-grid"><div class="fg"><label class="lbl">Color de marca</label><div style="display:flex;gap:8px;align-items:center"><input type="color" value="'+esc(S.global_config.brand_color||'#00DDB8')+'" style="width:42px;height:38px;border:none;background:none;cursor:pointer" onchange="setBrand(this.value)" aria-label="Color de marca"><input class="inp" value="'+esc(S.global_config.brand_color||'')+'" placeholder="#00DDB8" onchange="setBrand(this.value)" aria-label="Color de marca (hexadecimal)"></div><div class="note" style="margin-top:6px">Se guarda con tus datos. La interfaz de PrintFlow mantiene su acento azul para que los temas claro y oscuro se lean bien, y los PDF conservan su diseño de siempre.</div></div></div>';
   var prT='<div class="tbl-w"><table class="t"><thead><tr><th title="Impresora predeterminada">Pred.</th><th>Nombre</th><th>Precio (€)</th><th>Amortización (h)</th><th>Mant. vida (€)</th><th>Consumo (kWh)</th><th></th></tr></thead><tbody>'+prRows+'</tbody></table></div>'
      +'<div style="margin-top:12px"><button class="btn ghost" onclick="addPr()">＋ Añadir impresora</button></div>';
   var ftT='<div class="tbl-w"><table class="t"><thead><tr><th>Material</th><th>Precio (€/kg)</th><th></th></tr></thead><tbody>'+ftRows+'</tbody></table></div>'
@@ -2758,10 +2759,15 @@ function pmContrast(hex){ try{var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.s
 function getOrder(id){ return S.orders.filter(function(o){return o.id===id;})[0]; }
 /* Ya no existe el bolsillo de archivados: un pedido «Entregado» (heredado) cobrado pasa a Finalizado. */
 function autoArchive(o){ if(o && !o.archived && o.estado==='Entregado' && num(o.precio_final)>0 && num(o.importe_pagado)>=num(o.precio_final)) o.estado='Finalizado'; else pfAutoFinish(o); }
-function applyBrand(){ try{var c=S.global_config&&S.global_config.brand_color; if(c){var hex=(c[0]==='#'?c:('#'+c)); if(/^#[0-9a-fA-F]{6}$/.test(hex)){document.documentElement.style.setProperty('--ac',hex);document.documentElement.style.setProperty('--ac2',hex);
-    /* Texto del botón primario plano: blanco o casi negro, el que más contraste dé con el color de marca. */
-    var L=function(h){ return [1,3,5].map(function(i){ var v=parseInt(h.substr(i,2),16)/255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }).reduce(function(s,v,k){ return s+v*[0.2126,0.7152,0.0722][k]; },0); }, l=L(hex);
-    document.documentElement.style.setProperty('--ac-ink',(1.05/(l+0.05))>=((l+0.05)/(L('#0b0d14')+0.05))?'#fff':'#0b0d14');}}}catch(e){} }
+/* Color de marca: en PrintFlow NO cambia el acento de la interfaz (--ac/--ac2/--ac-ink los fija css/printflow.css
+   por tema, azul, para que claro y oscuro mantengan su contraste). En 3DCalc solo teñía la interfaz: sus PDF usan
+   colores fijos, así que los PDF siguen idénticos. El valor se conserva (clonado de 3DCalc) y queda disponible
+   como --pf-brand por si la capa visual lo usa en algún detalle de marca. */
+function applyBrand(){ try{ var r=document.documentElement.style; ['--ac','--ac2','--ac-ink'].forEach(function(k){ r.removeProperty(k); });
+  /* Red de seguridad: si la hoja de estilos dejara --ac sin valor (p. ej. una declaración cíclica «--ac:var(--ac)»
+     heredada de 3DCalc, donde la tapaba el color de marca), se fija el acento azul del tema. */
+  try{ if(!getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()){ var lt=document.documentElement.getAttribute('data-theme')==='light'; r.setProperty('--ac',lt?'#1F6FD1':'#4D9FFF'); r.setProperty('--ac2',lt?'#1A5FB4':'#3B8BF0'); } }catch(e){}
+  var c=S.global_config&&S.global_config.brand_color; if(c){ var hex=(c[0]==='#'?c:('#'+c)); if(/^#[0-9a-fA-F]{6}$/.test(hex))r.setProperty('--pf-brand',hex); else r.removeProperty('--pf-brand'); } else r.removeProperty('--pf-brand'); }catch(e){} }
 function setBrand(v){ cfgBegin(); S.global_config.brand_color=v; save(); applyBrand(); }
 function normOrder(o){ o=o||{}; o.payment_history=Array.isArray(o.payment_history)?o.payment_history:[]; o.material_contabilizado=!!o.material_contabilizado; o.archived=!!o.archived; o.repeticiones_error=num(o.repeticiones_error); o.imagen=o.imagen||''; if(o.importe_pagado==null)o.importe_pagado=0; return o; }
 
@@ -3763,7 +3769,8 @@ function _purge(){ try{localStorage.removeItem(SK);localStorage.removeItem(SK+'_
   _msg('Cargando tus datos\u2026','Conectando con tu cuenta.');
   var _sub=false, _first=true, _localT=null;
   /* Pone en marcha la app con un estado ya cargado (de la nube, del navegador o recién clonado). */
-  function _boot(st){ S=st; migNames(S); rebuildTarifas(); loaded=true; _webMarkLoaded(); applyBrand(); go('dash'); _migFlush(); }
+  function _boot(st){ try{ var dd=defData(); Object.keys(dd).forEach(function(k){ if(st[k]==null)st[k]=dd[k]; }); }catch(e){}   /* claves que falten (estado antiguo o incompleto): valores por defecto */
+    S=st; migNames(S); rebuildTarifas(); loaded=true; _webMarkLoaded(); applyBrand(); go('dash'); _migFlush(); }
   function applyRemote(d){
     if(_first){
       _first=false;
