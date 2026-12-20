@@ -2625,3 +2625,17 @@ html[data-theme=light] .pf-week-day.has-deliv .pf-week-k,html[data-theme=light] 
 .pf-flow-now>.pf-flow-bars .hb .val{width:28px;font-variant-numeric:tabular-nums}
 .pf-flow-now>.pf-flow-none{flex:1 0 auto;display:block;align-content:center;margin:0;padding:var(--pf-p2);font-size:13px;line-height:1.5;color:var(--t2);text-align:center;
   border:1px dashed var(--border);border-radius:var(--r-md);background:var(--glass)}
+
+/* 11.8 Ajustes del documento bajo la hoja (ventanas medianas): dos columnas sin huecos; la cabecera (la sección
+   más alta) ocupa la columna derecha y las otras tres se apilan a la izquierda. */
+@media (min-width:600px) and (max-width:1279px){
+  .fac-dock{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"top top" "mod cab" "nom cab" "fra cab";grid-template-rows:auto auto auto 1fr}
+  .fac-dock>.fac-dock-top{grid-area:top}
+  .fac-dock>.fac-dock-sec[data-sec=modalidad]{grid-area:mod}
+  .fac-dock>.fac-dock-sec[data-sec=nombre]{grid-area:nom}
+  .fac-dock>.fac-dock-sec[data-sec=cabecera]{grid-area:cab}
+  .fac-dock>.fac-dock-sec[data-sec=frases]{grid-area:fra}
+}
+@media (max-width:599px){
+  .fac-dock{grid-template-columns:minmax(0,1fr)}
+}
