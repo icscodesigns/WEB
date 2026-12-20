@@ -74,8 +74,7 @@ function pfSetTrack(id,val,ctx){
   pfAutoFinish(o);
   save(); updateOrdBadge();
   trackerLink(o);
-  var fin=(antes!==ordState(o));
-  toast3(fin?('Entregado y pagado: pedido #'+(o.number||'')+' finalizado'):('Seguimiento: '+val+(PF_LOCAL?' (sin publicar: no hay sesión)':' · visible para el cliente')),fin?'#34D399':'#4D9FFF');
+  if(antes===ordState(o))toast3('Seguimiento: '+val+(PF_LOCAL?' (sin publicar: no hay sesión)':' · visible para el cliente'),'#4D9FFF');   /* si ha pasado a Finalizado, ya avisa pfAutoFinish */
   if(ED()&&EDIT.id===id)reopenOrder(id); else if(view==='ord')renderOrders(); else if(view==='dash')renderDash();
 }
 /* Al pasar a Activo, el seguimiento empieza en la primera opción. */
@@ -90,6 +89,7 @@ function pfAutoFinish(o){
   o.estado='Finalizado'; o.status_updated_at=Date.now(); o.notif_snooze_until=0;
   try{ cajonSync(o); }catch(e){}
   setTimeout(function(){ try{ trackerLink(o); }catch(e){} },0);
+  try{ toast3('Entregado y pagado: pedido #'+(o.number||'')+' finalizado','#34D399'); }catch(e){}
   return true;
 }
 
