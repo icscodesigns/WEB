@@ -19,7 +19,7 @@ var PF_CFG_GROUPS=[
   ['ord','Pedidos y seguimiento','Etapas del desplegable de seguimiento de los pedidos activos (el cliente las ve en la página de seguimiento de la web).'],
   ['fac','Facturación','Cabecera, logo, datos del emisor y textos de los recibos y presupuestos.'],
   ['pdf','PDF y marca','Frases, textos y presets de los PDF de cliente e interno, y la marca que los encabeza.'],
-  ['gen','General y datos','Color de marca, origen de los datos y reimportación desde 3DCalc y 3DBilling.']
+  ['gen','General y datos','Origen de los datos y reimportación desde 3DCalc y 3DBilling.']
 ];
 function _pfGrp(k){ for(var i=0;i<PF_CFG_GROUPS.length;i++)if(PF_CFG_GROUPS[i][0]===k)return PF_CFG_GROUPS[i]; return PF_CFG_GROUPS[0]; }
 function pfCfgHeadHTML(g){
@@ -50,7 +50,7 @@ function pfCfgRender(P){
      +'<div style="margin:16px 0"><button class="btn ghost" onclick="resetCfg()"'+(ro?' disabled':'')+'>Restablecer valores por defecto</button></div>';
   else if(g==='ord')body=pfTrackCfgHTML();
   else if(g==='fac')body='<div class="pf-fac-cfg" id="pfFacCfg"></div>';
-  else if(g==='gen')body=roNote+sec('c_brand','Color de marca',P.brandT)+pfDataCardHTML();
+  else if(g==='gen')body=roNote+pfDataCardHTML();
   var bar=(ro||!(g==='calc'||g==='gen'||_cfgDirty))?'':'<div class="cfg-bar'+(_cfgDirty?' dirty':'')+'" id="cfgBar"><span class="cfg-bar-t">'+(_cfgDirty?'Hay cambios pendientes: aún no se han guardado.':'Sin cambios pendientes.')+'</span><button type="button" class="btn" onclick="cfgAsk(null)"'+(_cfgDirty?'':' disabled')+'>Confirmar cambios</button></div>';
   document.getElementById('view').innerHTML=pfCfgHeadHTML(g)+'<section class="pf-cfg-group" data-g="'+g+'">'+body+'</section>'+bar;
   if(g==='fac'){

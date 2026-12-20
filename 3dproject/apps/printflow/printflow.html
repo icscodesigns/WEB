@@ -227,7 +227,7 @@ function defData(){return {
   printers:[{name:'Creality K1SE Combo',material_diameter_mm:1.75,price_eur:738,depreciation_time_h:3000,service_costs_life_eur:100,energy_consumption_kwh:0.15}],
   filament_types:[{name:'PLA',price_per_kg:20},{name:'PETG',price_per_kg:18},{name:'PLA SILK/MARBLE',price_per_kg:23},{name:'ASA',price_per_kg:24},{name:'TPU',price_per_kg:21}],
   filament_stock:[{material:'PLA',color:'Negro',remaining_g:1000,buy_threshold_g:150},{material:'PLA',color:'Blanco',remaining_g:1000,buy_threshold_g:150},{material:'PETG',color:'Transparente',remaining_g:1000,buy_threshold_g:150}],
-  global_config:{energy_cost_kwh:0.24,labor_cost_h:15,money_unit:'€',precio_minimo:3,optimizacion_pct:30,postproc_unit_pct:50,brand_color:'#3b82f6',empresas:['3DCC','SILAB3D'],empresa_def:'3DCC',util_prices:{simple:0.30,caja_m:1,caja_l:2,bolsa_s:0.15,bolsa_m:0.80,bolsa_l:1.50},tarifas:{dis:{},post:{}}},
+  global_config:{energy_cost_kwh:0.24,labor_cost_h:15,money_unit:'€',precio_minimo:3,optimizacion_pct:30,postproc_unit_pct:50,empresas:['3DCC','SILAB3D'],empresa_def:'3DCC',util_prices:{simple:0.30,caja_m:1,caja_l:2,bolsa_s:0.15,bolsa_m:0.80,bolsa_l:1.50},tarifas:{dis:{},post:{}}},
   calc_state:{empresa:'3DCC',cliente:'',cliente_email:'',tipo_proyecto:'Técnico',fecha:new Date().toISOString().slice(0,10),descripcion:'',impresora:'Creality K1SE Combo',filamento_tipo:'PLA',filamento_color:'Negro',is_multimaterial:false,material_breakdown:[],peso_g:'50',tiempo_h:'1',diseno_modelado:'No necesario',busqueda_modelos:'No',eliminacion_soportes:'No',postprocesado:'Limpio (pocos soportes sin lijado)',postproc_modo:'Total',probabilidad_error:'Baja (25%)',markup:'Normal (230%)',urgencia_nivel:'Normal',gasto_misc:0,cantidad:1,cant_modo:'div',is_shared:false,shared_percent_3dcc:50,shared_percent_silab3d:50,prod_on:false,prod:null},
   orders:[], oseq:0, clients:[], catalog:[], calDays:[], purge:{values:[],active:{},colors:[]},
   cajon:{movs:[]}
@@ -1958,7 +1958,7 @@ function statCSV(){
 
 
 /* ===== configuración (global + impresoras + materiales) ===== */
-function setGC(f,v){ cfgBegin(); if(f!=='money_unit'&&f!=='brand_color'&&f!=='pdf_company'&&f!=='pdf_slogan'&&f!=='pdf_logo')v=num(v); S.global_config[f]=v; save(); }
+function setGC(f,v){ cfgBegin(); if(f!=='money_unit'&&f!=='pdf_company'&&f!=='pdf_slogan'&&f!=='pdf_logo')v=num(v); S.global_config[f]=v; save(); }
 function setPr(i,f,v){ cfgBegin(); if(f!=='name')v=num(v); S.printers[i][f]=v; save(); }
 function setPrDef(i){ cfgBegin(); S.printers.forEach(function(p,j){ if(j===i)p.def=true; else delete p.def; }); save(); renderCfg(); }
 /* Lista de empresas (Configuración): todos los cambios quedan pendientes hasta confirmar con la contraseña. */
@@ -2634,7 +2634,6 @@ function renderCfg(){
      +gcField('Post-procesado por unidad','postproc_unit_pct','% de la tarifa por cada unidad adicional')
      +'<div class="fg"><label class="lbl">Unidad monetaria</label><input class="inp" value="'+esc(S.global_config.money_unit)+'" oninput="setGC(\'money_unit\',this.value)"></div>'
    +'</div>';
-  var brandT='<div class="cfg-grid"><div class="fg"><label class="lbl">Color de marca</label><div style="display:flex;gap:8px;align-items:center"><input type="color" value="'+esc(S.global_config.brand_color||'#00DDB8')+'" style="width:42px;height:38px;border:none;background:none;cursor:pointer" onchange="setBrand(this.value)" aria-label="Color de marca"><input class="inp" value="'+esc(S.global_config.brand_color||'')+'" placeholder="#00DDB8" onchange="setBrand(this.value)" aria-label="Color de marca (hexadecimal)"></div><div class="note" style="margin-top:6px">Se guarda con tus datos. La interfaz de PrintFlow mantiene su acento azul para que los temas claro y oscuro se lean bien, y los PDF conservan su diseño de siempre.</div></div></div>';
   var prT='<div class="tbl-w"><table class="t"><thead><tr><th title="Impresora predeterminada">Pred.</th><th>Nombre</th><th>Precio (€)</th><th>Amortización (h)</th><th>Mant. vida (€)</th><th>Consumo (kWh)</th><th></th></tr></thead><tbody>'+prRows+'</tbody></table></div>'
      +'<div style="margin-top:12px"><button class="btn ghost" onclick="addPr()">＋ Añadir impresora</button></div>';
   var ftT='<div class="tbl-w"><table class="t"><thead><tr><th>Material</th><th>Precio (€/kg)</th><th></th></tr></thead><tbody>'+ftRows+'</tbody></table></div>'
@@ -2643,7 +2642,7 @@ function renderCfg(){
      +'<div class="ut-cfg">'+utilCatalog().map(function(g,gi){ return gcUtilGroup(gi,g); }).join('')+'</div>'
      +'<div style="margin-top:12px"><button class="btn ghost" onclick="addUtilGrp()">＋ Añadir grupo de utilitarios</button></div>';
   /* PrintFlow: las piezas de siempre se reparten en grupos según la pestaña a la que afectan (js/pf-config.js). */
-  pfCfgRender({sec:sec, ro:ro, glob:glob, empT:empT, prT:prT, ftT:ftT, utT:utT, brandT:brandT});
+  pfCfgRender({sec:sec, ro:ro, glob:glob, empT:empT, prT:prT, ftT:ftT, utT:utT});
 }
 
 /* ===== modal ===== */
@@ -2764,16 +2763,13 @@ function pmContrast(hex){ try{var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.s
 function getOrder(id){ return S.orders.filter(function(o){return o.id===id;})[0]; }
 /* Ya no existe el bolsillo de archivados: un pedido «Entregado» (heredado) cobrado pasa a Finalizado. */
 function autoArchive(o){ if(o && !o.archived && o.estado==='Entregado' && num(o.precio_final)>0 && num(o.importe_pagado)>=num(o.precio_final)) o.estado='Finalizado'; else pfAutoFinish(o); }
-/* Color de marca: en PrintFlow NO cambia el acento de la interfaz (--ac/--ac2/--ac-ink los fija css/printflow.css
-   por tema, azul, para que claro y oscuro mantengan su contraste). En 3DCalc solo teñía la interfaz: sus PDF usan
-   colores fijos, así que los PDF siguen idénticos. El valor se conserva (clonado de 3DCalc) y queda disponible
-   como --pf-brand por si la capa visual lo usa en algún detalle de marca. */
+/* El acento de la interfaz (--ac/--ac2/--ac-ink) lo fija css/printflow.css por tema (azul), para que claro y oscuro mantengan su contraste;
+   los PDF usan colores fijos. */
 function applyBrand(){ try{ var r=document.documentElement.style; ['--ac','--ac2','--ac-ink'].forEach(function(k){ r.removeProperty(k); });
   /* Red de seguridad: si la hoja de estilos dejara --ac sin valor (p. ej. una declaración cíclica «--ac:var(--ac)»
      heredada de 3DCalc, donde la tapaba el color de marca), se fija el acento azul del tema. */
   try{ if(!getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()){ var lt=document.documentElement.getAttribute('data-theme')==='light'; r.setProperty('--ac',lt?'#1F6FD1':'#4D9FFF'); r.setProperty('--ac2',lt?'#1A5FB4':'#3B8BF0'); } }catch(e){}
-  var c=S.global_config&&S.global_config.brand_color; if(c){ var hex=(c[0]==='#'?c:('#'+c)); if(/^#[0-9a-fA-F]{6}$/.test(hex))r.setProperty('--pf-brand',hex); else r.removeProperty('--pf-brand'); } else r.removeProperty('--pf-brand'); }catch(e){} }
-function setBrand(v){ cfgBegin(); S.global_config.brand_color=v; save(); applyBrand(); }
+  }catch(e){} }
 function normOrder(o){ o=o||{}; o.payment_history=Array.isArray(o.payment_history)?o.payment_history:[]; o.material_contabilizado=!!o.material_contabilizado; o.archived=!!o.archived; o.repeticiones_error=num(o.repeticiones_error); o.imagen=o.imagen||''; if(o.importe_pagado==null)o.importe_pagado=0; return o; }
 
 /* ===== gestión de pedidos (detalle) ===== */
