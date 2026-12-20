@@ -1697,10 +1697,15 @@ html[data-theme=light] .pf [style^="color:#FF6B8A"],html[data-theme=light] .pf [
 .fac-bitem--dash{font-weight:600;font-size:14px}
 .fac-bitem--doc{margin-left:6px}
 .fac-bic{width:18px;height:18px;display:grid;place-items:center;color:var(--ac);flex:0 0 auto}
-.fac-bi-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.fac-bi-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+/* Documento: el número se ve siempre entero; lo que se recorta es el nombre propio y el cliente. */
+.fac-bi-l1,.fac-bi-l2{display:flex;align-items:baseline;gap:8px;min-width:0}
+.fac-bi-l1{gap:0}
 .fac-bi-num{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fac-bi-sub{font-size:11.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fac-bi-tot{font-size:12px;font-weight:700;color:var(--ac);flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fac-bi-l1>.fac-bi-num{flex:0 0 auto;overflow:visible;text-overflow:clip;font-variant-numeric:tabular-nums}
+.fac-bi-tt{flex:1 1 auto;min-width:0;font-size:13px;font-weight:600;color:var(--t2);white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.fac-bi-sub{flex:1 1 auto;min-width:0;font-size:11.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fac-bi-tot{font-size:12px;font-weight:700;color:var(--ac-t);flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fac-bi-del{flex:0 0 auto;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:var(--r-sm);background:transparent;color:var(--t2);font-size:13px;cursor:pointer;opacity:0;transition:opacity var(--d-fast)}
 .fac-bitem:hover .fac-bi-del,.fac-bitem:focus-within .fac-bi-del,.fac-bitem.on .fac-bi-del{opacity:1}
 .fac-bi-del:hover{color:var(--st-rej);background:color-mix(in srgb,var(--st-rej) 12%,transparent)}
@@ -1738,6 +1743,11 @@ html[data-theme=light] .pf [style^="color:#FF6B8A"],html[data-theme=light] .pf [
 /* Panel de facturación (dentro de la pestaña) */
 .fac-bdash{display:flex;flex-direction:column;gap:var(--pf-gap);min-width:0;flex:1 1 auto}
 .fac-bd-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:var(--pf-gap);align-items:stretch}
+/* Cuatro cifras: 4 en fila o 2 × 2 (nunca 3 + 1 con un hueco al lado) */
+.fac-bdash{container:facbd/inline-size}
+@container facbd (min-width:0px){ .fac-bd-stats{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@container facbd (max-width:819px){ .fac-bd-stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@container facbd (max-width:300px){ .fac-bd-stats{grid-template-columns:minmax(0,1fr)} }
 .fac-bd-stat{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0;padding:16px 18px;border-radius:var(--r-xl);
   background:var(--pf-card);border:1px solid var(--pf-bd);box-shadow:inset 0 1px 0 var(--pf-hi),var(--pf-shadow)}
 .fac-bd-stat span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2133,6 +2143,7 @@ body.pf *,body.pf *::before,body.pf *::after{transition-property:transform,opaci
 .pf .pf-grid>.pf-span-all{flex-basis:100%}
 .pf-local-note{display:block;margin:0 0 var(--pf-gap)!important;padding:10px var(--pf-p1)!important;border-radius:var(--r-lg)!important;
   background:color-mix(in srgb,var(--st-pend) 9%,transparent);font-size:13px!important}
+html[data-theme=light] .pf .pf-local-note,html[data-theme=light] .pf .pf-local-note :is(b,strong){color:#764600}
 .pf-local-note::before{content:'';display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:var(--st-pend);vertical-align:1px}
 .pf-dash-new{--pf-min:320px}
 .pf-dash-new>.pf-card{gap:14px}
@@ -2406,33 +2417,8 @@ ol.pf-trk-preview::before{content:'';position:absolute;left:calc(var(--pf-p3x) +
 /* 10.2 Dashboard: filas sin hueco */
 .pf-dash-new{container:pfdash/inline-size}
 .pf-dash-new>.pf-card{min-height:0}
-/* Las listas no dictan el alto de la fila: lo reparten y se desplazan por dentro. */
-/* Mínimo = su contenido mientras quepa en 3 filas; con más filas, 3 filas y el resto con desplazamiento. */
-.pf-dash-new>.pf-card>:is(.pf-today,.pf-dash-list){flex:1 1 0;min-height:min-content;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
-.pf-dash-new>.pf-card>:is(.pf-today,.pf-dash-list):has(>:nth-child(4)){min-height:clamp(150px,24vh,216px)}
-/* Panel web con pocas solicitudes: el alto sobrante lo toman las cifras (recuadros más altos), no un hueco bajo la lista. */
-.pf-dash-web:not(:has(>.pf-dash-list>:nth-child(4)))>.pf-dash-kpis{flex:1 1 auto}
-.pf-dash-web:not(:has(>.pf-dash-list>:nth-child(4)))>.pf-dash-list{flex:0 0 auto}
 .pf-dash-web>.pf-dash-kpis>.dstat{justify-content:space-between}
-.pf-dash-new>.pf-card>.pf-today+.pf-today-nexth{margin-top:2px}
-.pf-dash-new>.pf-card>.pf-today--next{flex:1 1 0;min-height:66px}
-.pf-dash-new>.pf-card>.pf-today:has(+.pf-today-nexth){flex:0 1 auto;min-height:0}
 .pf-dash-new>.pf-card>.pf-dash-foot{margin-top:0!important}
-/* Estado vacío: ocupa el hueco de la lista como un recuadro, no como texto flotando. */
-.pf-dash-new>.pf-card>.pf-today-empty,.pf-dash-new>.pf-card>.empty,.pf-dash-new .pf-dash-list>.empty{flex:1 1 0;min-height:min-content;display:block;align-content:center;
-  margin:0;padding:var(--pf-p2);text-align:center;font-size:13px;line-height:1.5;color:var(--t2);border:1px dashed var(--border);border-radius:var(--r-md);background:var(--glass)}
-.pf-dash-new>.pf-card>.pf-today-empty:has(+.pf-today){flex:0 0 auto;min-height:0}
-.pf-dash-new>.pf-card>.pf-today-empty::before,.pf-dash-new .pf-dash-list>.empty::before{content:'';display:block;width:28px;height:28px;margin:0 auto 10px;background:var(--t2);opacity:.65;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='2.5'/%3E%3Cpath d='M3 9.5h18M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E") center/contain no-repeat;
-          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='2.5'/%3E%3Cpath d='M3 9.5h18M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E") center/contain no-repeat}
-.pf-dash-new>.pf-card>.pf-today-empty:has(+.pf-today)::before{display:none}
-.pf-dash-new>.pf-card>.pf-today-empty:has(+.pf-today){min-height:0;padding:10px var(--pf-p3x);border-style:solid;text-align:left}
-/* Cifras del panel web: altura fija (no crecen); lo que sobra va a la lista */
-/* Una sola columna (móvil, ventana estrecha): cada panel con su alto natural, sin desplazamiento anidado */
-@container pfdash (max-width:679px){
-  .pf-dash-new>.pf-card>:is(.pf-today,.pf-dash-list,.pf-today--next){flex:0 1 auto;min-height:0;max-height:min(420px,70vh)}
-  .pf-dash-new>.pf-card>:is(.pf-today-empty,.empty),.pf-dash-new .pf-dash-list>.empty{flex:0 0 auto;min-height:0}
-}
 /* Timeline a todo el ancho: su lista también con alto acotado y desplazamiento interno */
 .pf-dash-tl>.pf-tl{flex:1 1 auto}
 /* Legibilidad (contraste ≥ 4,5:1 en los dos temas) */
@@ -2480,22 +2466,28 @@ html[data-theme=light] .pf [style*="color:#B87CFF"]{color:#6D35BE!important}
 .pf .cd-tag{color:#10121A}
 
 /* 10.6 Dashboard: agenda (.pf-today-body), resultado web (.pf-web-res) y pasos (.pf-how)
-   Dos columnas: la fila no pasa de clamp(440px,64vh,660px); la agenda y la lista web se desplazan por dentro
-   y lo que sobra en el panel web lo ocupa el bloque de resultado (barras repartidas), nunca un hueco. */
-.pf-dash-new>.pf-card{max-height:clamp(440px,64vh,660px)}
-.pf-today-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px;margin-right:-2px}
+   Dos columnas: la fila mide AL MENOS --pf-dash-h (nunca un tope: el contenido no puede salirse del panel).
+   La agenda y la lista web (con 4 o más solicitudes) tienen base 0: no dictan el alto de la fila, se llevan
+   el alto que sobra y se desplazan por dentro. Con pocas solicitudes la lista va a su alto natural y el hueco
+   lo reparten las cifras y el bloque de resultado. */
+.pf-dash-new{--pf-dash-h:clamp(440px,64vh,660px)}
+.pf-dash-new>.pf-card{min-height:var(--pf-dash-h);max-height:none}
+.pf-today-body{flex:1 1 0;min-height:clamp(132px,22vh,200px);display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px;margin-right:-2px}
 .pf-today-body>.pf-today{flex:0 0 auto;max-height:none;min-height:0;overflow:visible;padding-right:0}
-.pf-today-body>.pf-today-nexth{margin:6px 0 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);display:flex;align-items:center;gap:8px}
-.pf-today-body>.pf-today-nexth:first-child{margin-top:0}
+.pf-today-body>.pf-today-nexth,.pf-week>.pf-today-nexth{margin:6px 0 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);display:flex;align-items:center;gap:8px}
+.pf-today-body>.pf-today-nexth:first-child,.pf-week>.pf-today-nexth{margin-top:0}
 .pf-today-body>.pf-today-nexth .pf-badge{background:var(--pf-card2);color:var(--t1);border:1px solid var(--pf-bd)}
 .pf-today--unplanned .pf-today-it{--c:var(--t3)}
 .pf-today-none{flex:0 0 auto;margin:0;padding:var(--pf-p3y) var(--pf-p3x);font-size:13px;line-height:1.45;color:var(--t2);border:1px dashed var(--border);border-radius:var(--r-md);background:var(--glass);overflow-wrap:break-word}
-.pf-dash-web>.pf-dash-list{flex:0 1 auto;min-height:min(72px,min-content);max-height:none;overflow-y:auto}
+.pf-dash-web>.pf-dash-list{flex:0 0 auto;min-height:0;max-height:none;overflow-y:auto}
+.pf-dash-web>.pf-dash-list:has(>:nth-child(4)){flex:1 1 0;min-height:clamp(112px,16vh,172px)}
+.pf-dash-web:has(>.pf-dash-list>:nth-child(4))>:is(.pf-dash-kpis,.pf-web-res){flex:0 0 auto}
+.pf-dash-web:not(:has(>.pf-dash-list>:nth-child(4)))>.pf-dash-kpis{flex:1 1 auto}
 .pf-dash-web>.pf-dash-list:has(>.empty){overflow:visible}
 .pf-dash-web>.pf-dash-list>.empty{flex:0 0 auto;min-height:0;display:block;padding:var(--pf-p3y) var(--pf-p3x);text-align:left;border-style:dashed}
 .pf-dash-web>.pf-dash-list>.empty::before{display:none}
 .pf-web-res{flex:1 0 auto;display:flex;flex-direction:column;gap:10px;min-width:0;padding:var(--pf-p2);border:1px solid var(--border);border-radius:var(--r-md);background:var(--glass)}
-.pf-web-res>.pf-today-nexth{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.pf-web-res>.pf-today-nexth{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);overflow-wrap:break-word}
 .pf-web-res>.pf-dash-bars{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-around;gap:10px;margin:0}
 /* Pasos numerados «Cómo llegan» / «Cómo se planifica»: reparten el alto disponible */
 ol.pf-how{list-style:none;margin:0;padding:0;counter-reset:pfhow;flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:0}
@@ -2504,12 +2496,146 @@ ol.pf-how>li::before{content:counter(pfhow);position:absolute;left:0;top:0;displ
   background:color-mix(in srgb,var(--ac) 14%,transparent);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent)}
 ol.pf-how b{color:var(--t1);font-weight:600}
 .pf-today-body>ol.pf-how{flex:1 0 auto}
-/* Una columna: alto natural, con tope para que la agenda y la lista no se hagan interminables */
+/* Una columna: cada panel a su alto natural; la agenda y la lista con tope y desplazamiento interno */
 @container pfdash (max-width:679px){
-  .pf-dash-new>.pf-card{max-height:none}
-  .pf-today-body{flex:0 1 auto;max-height:min(440px,64vh)}
-  .pf-dash-web>.pf-dash-list{max-height:min(300px,48vh)}
-  .pf-web-res,ol.pf-how,.pf-web-res>.pf-dash-bars{flex:0 0 auto}
+  .pf-dash-new>.pf-card{min-height:0}
+  .pf-today-body{flex:0 1 auto;min-height:0;max-height:min(440px,64vh)}
+  .pf-dash-web>.pf-dash-list,.pf-dash-web>.pf-dash-list:has(>:nth-child(4)){flex:0 1 auto;min-height:0;max-height:min(300px,48vh)}
+  .pf-dash-web>:is(.pf-dash-kpis,.pf-web-res),.pf-dash-web:not(:has(>.pf-dash-list>:nth-child(4)))>.pf-dash-kpis,ol.pf-how,.pf-web-res>.pf-dash-bars{flex:0 0 auto}
 }
 /* Estados vacíos de una línea dentro de paneles anchos (timeline, actividad reciente): recuadro discreto, sin aire de más */
 .pf .pf-dash-tl>.empty,.pf .card.dash-recent>.empty{flex:0 0 auto;padding:var(--pf-p2);text-align:center;font-size:13px;color:var(--t2);border:1px dashed var(--border);border-radius:var(--r-md);background:var(--glass)}
+
+/* ==========================================================================
+   11. Ronda 4: las vistas con poco contenido llenan el alto de la ventana
+   ========================================================================== */
+/* 11.1 La zona de contenido llega hasta abajo; cada vista decide qué panel se estira. */
+.pf-main{display:flex;flex-direction:column}
+.pf-view{flex:1 0 auto}
+
+/* 11.2 Facturación: la rejilla ocupa el alto libre. La hoja manda en la altura de la fila; la barra lateral y
+   los ajustes no la estiran (alto 0 + mínimo 100 % del área): se ajustan a ella y se desplazan por dentro. */
+.pf .pf-view>.pf-fac-host:last-child{flex:1 0 auto;display:flex;flex-direction:column}
+.pf-fac-host>.fac{flex:1 0 auto}
+.fac-grid{flex:1 0 auto}
+.fac-main>.fac-bdash{flex:1 0 auto}
+.fac-grid>:is(.fac-side,.fac-dock){overscroll-behavior:contain;scrollbar-width:thin}
+@media (min-width:900px){
+  .fac-grid>.fac-side{height:0;min-height:100%;overflow-y:auto}
+}
+@media (min-width:1280px){
+  .fac-grid>.fac-dock{height:0;min-height:100%;overflow-y:auto}
+}
+@media (min-width:900px) and (max-width:1279px){
+  .fac-grid{grid-template-rows:minmax(0,1fr) auto}
+}
+@media (max-width:899px){
+  .fac-grid,.fac[data-mode=dash] .fac-grid{grid-template-rows:auto 1fr auto}
+}
+/* Panel de Facturación con pocos documentos: los pasos ocupan el alto que sobra */
+.fac-bd-recent{display:flex;flex-direction:column}
+.fac-bd-recent>.fac-bd-list{flex:0 0 auto}
+.fac-bd-empty{flex:0 0 auto;padding:var(--pf-p3y) var(--pf-p3x);border:1px dashed var(--border);border-radius:var(--r-md);background:var(--glass)}
+.fac-bd-how{flex:1 0 auto;display:flex;flex-direction:column;gap:12px;min-width:0;padding:var(--pf-p2);border:1px solid var(--border);border-radius:var(--r-md);background:var(--glass)}
+.fac-bd-how-h{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+/* Hoja en pantalla: llega al pie de su columna como una página (el PDF se hace de una copia en #__pdfwrap, sin esta regla). */
+.fac-stage{align-items:stretch}
+
+/* 11.3 Catálogo (y cualquier lista) vacío: el recuadro llega hasta abajo con el aviso centrado */
+.pf .pf-view>.card:last-child:has(>.empty:only-child){flex:1 0 auto;display:flex;flex-direction:column}
+.pf .pf-view>.card:last-child>.empty:only-child{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  margin:0;padding:var(--pf-p2);line-height:1.5;text-align:center}
+.pf .pf-view>.card:last-child>.empty:only-child::before{content:'';flex:0 0 auto;width:40px;height:40px;background:var(--ac-t);opacity:.85;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8 12 3 3 8v8l9 5 9-5z'/%3E%3Cpath d='m3 8 9 5 9-5M12 13v8'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8 12 3 3 8v8l9 5 9-5z'/%3E%3Cpath d='m3 8 9 5 9-5M12 13v8'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* 11.4 Configuración › Cómo funciona: la tarjeta del diagrama llega hasta abajo; en horizontal los pasos
+   crecen y su contenido se centra (icono mayor), sin franjas vacías. */
+.pf .pf-view>.pf-cfg-group:last-child:has(>.pf-flow-card){flex:1 0 auto}
+.pf-cfg-group>.pf-flow-card:last-child,.pf-cfg-group>.pf-flow-now{flex:1 0 auto}
+.pf-flow-card>.pf-flow-legend{flex:0 0 auto}
+@container pfflow (min-width:1500px){
+  ol.pf-flow{flex:2 0 auto}
+  .pf-flow-card>.pf-flow-legend{flex:1 0 auto}
+  .pf-flow-card>.pf-flow-legend>.pf-flow-lrow{flex:1 0 auto}
+  ol.pf-flow>.pf-flow-node>.pf-flow-t{font-size:15px}
+  ol.pf-flow>.pf-flow-node>.pf-flow-d{font-size:13px}
+  ol.pf-flow>.pf-flow-node{justify-content:center;gap:8px}
+  ol.pf-flow>.pf-flow-node>.pf-flow-d{flex:0 0 auto}
+  ol.pf-flow>.pf-flow-node>.pf-chip{margin-top:4px}
+  ol.pf-flow>.pf-flow-node>.pf-flow-ic{width:clamp(22px,2.4vh + 4px,34px);height:clamp(22px,2.4vh + 4px,34px);margin-bottom:4px}
+}
+
+/* 11.5 Tareas de hoy: semana del calendario (ol.pf-week) al final de la agenda. Es lo que se estira:
+   con pocos pedidos sus columnas crecen (la barra de carga se alarga); con muchos queda al final del desplazamiento. */
+.pf-today-body{container:pftoday/inline-size}
+ol.pf-week{flex:1 0 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-height:104px;margin:0;padding:0;list-style:none;min-width:0}
+.pf-week-day{display:flex;min-width:0}
+.pf-week-btn{position:relative;flex:1 1 auto;min-width:0;min-height:96px;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;padding:8px 4px;
+  border:1px solid var(--border);border-radius:var(--r-md);background:var(--glass);color:var(--t1);font:inherit;text-align:center;cursor:pointer;
+  transition:transform var(--d-fast) var(--ease-out)}
+.pf-week-btn:hover{transform:translateY(-1px)}
+.pf-week-btn:active{transform:scale(.97)}
+.pf-week-w{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pf-week-n{font-size:16px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.pf-week-bar{flex:1 1 auto;display:flex;align-items:flex-end;width:6px;min-height:14px;margin:3px 0;border-radius:3px;overflow:hidden;
+  background:color-mix(in srgb,var(--t3) 28%,transparent)}
+.pf-week-bar>i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--ac);transform-origin:bottom center;transform:scaleY(var(--load,0));
+  transition:transform var(--d-slow) var(--ease-out)}
+.pf-view--enter .pf-week-bar>i{animation:pfGrowY 420ms var(--ease-out) both;animation-delay:120ms}
+@keyframes pfGrowY{from{transform:scaleY(0)}}
+.pf-week-k{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.pf-week-c{font-size:11px;color:var(--t2);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container pftoday (max-width:460px){ .pf-week-c{display:none} }
+@container pftoday (min-width:460.02px){ .pf-week-k{display:none} }
+.pf-week-day.is-today>.pf-week-btn{border-color:color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 11%,var(--glass))}
+.pf-week-day.is-today .pf-week-w{color:var(--ac-t)}
+.pf-week-day.is-off>.pf-week-btn{border-style:dashed;background:transparent}
+.pf-week-day.is-off .pf-week-n{color:var(--t2)}
+.pf-week-day.has-deliv>.pf-week-btn::after{content:'';position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--st-fin)}
+.pf-week-day.has-deliv .pf-week-k,.pf-week-day.has-deliv .pf-week-c{color:color-mix(in srgb,var(--st-fin) 70%,#fff)}
+html[data-theme=light] .pf-week-day.has-deliv .pf-week-k,html[data-theme=light] .pf-week-day.has-deliv .pf-week-c{color:#0B6B4B}
+
+/* 11.6 Catálogo vacío: aviso, para qué sirve (pasos en losetas) y botón; la tarjeta llega hasta abajo */
+.pf .pf-view>.pf-cat-card.is-empty:last-child{flex:1 0 auto;display:flex;flex-direction:column}
+.pf-cat-empty{flex:1 0 auto;display:flex;flex-direction:column;gap:12px;min-width:0}
+.pf-cat-empty>.pf-today-nexth,.pf-flow-now>.pf-today-nexth{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.pf-cat-empty>.pf-dash-foot{margin-top:0!important}
+.pf-cat-empty>.pf-dash-foot>.pf-btn{flex:0 1 auto;min-width:min(100%,260px)}
+/* Pasos en losetas (Catálogo vacío y panel de Facturación): en fila si caben; cada loseta centra su contenido */
+.pf-cat-empty,.fac-bd-how{container:pfsteps/inline-size}
+.pf-cat-empty>ol.pf-how,.fac-bd-how>ol.pf-how{flex:1 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:10px}
+.pf-cat-empty>ol.pf-how>li,.fac-bd-how>ol.pf-how>li{display:block;align-content:center;min-height:0;padding:var(--pf-p2) clamp(var(--pf-p2),1.4cqi,40px);
+  border:1px solid var(--border);border-radius:var(--r-md);background:var(--pf-card2);text-align:center;font-size:clamp(13px,.45vw + 8px,15.5px);line-height:1.55;text-wrap:balance}
+.pf-cat-empty>ol.pf-how>li::before,.fac-bd-how>ol.pf-how>li::before{position:static;width:clamp(34px,1.4vw + 16px,46px);height:clamp(34px,1.4vw + 16px,46px);margin:0 auto 14px;font-size:clamp(14px,.4vw + 9px,17px)}
+/* Tres losetas en fila o una debajo de otra (nunca 2 + 1 con un hueco al lado) */
+@container pfsteps (max-width:620px){
+  .pf-cat-empty>ol.pf-how,.fac-bd-how>ol.pf-how{grid-template-columns:minmax(0,1fr)}
+}
+/* Una columna estrecha (móvil): losetas compactas, número a la izquierda */
+@container pfsteps (max-width:460px){
+  .pf-cat-empty>ol.pf-how>li,.fac-bd-how>ol.pf-how>li{text-align:left;text-wrap:wrap;display:flow-root}
+  .pf-cat-empty>ol.pf-how>li::before,.fac-bd-how>ol.pf-how>li::before{float:left;margin:0 12px 2px 0}
+}
+
+/* 11.7 Configuración › Cómo funciona: «Tus pedidos ahora» bajo el diagrama ocupa el alto que sobra */
+.pf-flow-kpis>.dstat{flex:1 1 150px}
+.pf-flow-now>.pf-flow-bars{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-around;gap:10px;margin:0}
+.pf-flow-now>.pf-flow-bars .hb .name{flex:0 1 190px;width:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-flow-now>.pf-flow-bars .hb .val{width:28px;font-variant-numeric:tabular-nums}
+.pf-flow-now>.pf-flow-none{flex:1 0 auto;display:block;align-content:center;margin:0;padding:var(--pf-p2);font-size:13px;line-height:1.5;color:var(--t2);text-align:center;
+  border:1px dashed var(--border);border-radius:var(--r-md);background:var(--glass)}
+
+/* 11.8 Ajustes del documento bajo la hoja (ventanas medianas): dos columnas sin huecos; la cabecera (la sección
+   más alta) ocupa la columna derecha y las otras tres se apilan a la izquierda. */
+@media (min-width:600px) and (max-width:1279px){
+  .fac-dock{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"top top" "mod cab" "nom cab" "fra cab";grid-template-rows:auto auto auto 1fr}
+  .fac-dock>.fac-dock-top{grid-area:top}
+  .fac-dock>.fac-dock-sec[data-sec=modalidad]{grid-area:mod}
+  .fac-dock>.fac-dock-sec[data-sec=nombre]{grid-area:nom}
+  .fac-dock>.fac-dock-sec[data-sec=cabecera]{grid-area:cab}
+  .fac-dock>.fac-dock-sec[data-sec=frases]{grid-area:fra}
+}
+@media (max-width:599px){
+  .fac-dock{grid-template-columns:minmax(0,1fr)}
+}
