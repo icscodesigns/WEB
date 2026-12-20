@@ -5089,6 +5089,9 @@ function renderPurge(){
      cliente, el nivel de post-procesado o el filamento no se reconocen, o el precio de 3DCalc difiere en
      más de WEB_AVISO_EUR del que vio el cliente. Los motivos quedan en web_avisos. */
 var WEB_AVISO_EUR=0.05, WEB_RETRY_MS=30000;
+/* INTERRUPTOR: las solicitudes web las recibe ahora PrintFlow (3dproject/apps/printflow). Con false, 3DCalc no escucha
+   «pedidos_web» (así no compite con PrintFlow por importarlas). Poner true para volver a recibirlas aquí. */
+var WEB_IMPORT_ON=false;
 var _webUnsub=null, _webUid=null, _webLoadedUid=null, _webInflight={}, _webDocs=[], _webRetryT=null;
 function _webUser(){ var u=_cfgUser(); return (u&&u.email&&!u.isAnonymous)?u:null; }
 function _webStr(v){ return String(v==null?'':v).trim().slice(0,1000); }   /* tope: el estado de 3DCalc es UN documento de Firestore (máx. 1 MiB) */
@@ -5099,7 +5102,7 @@ function webWatchStop(){ if(_webUnsub){ try{ _webUnsub(); }catch(e){} } _webUnsu
    la sesión, pasa a invitado o es otra cuenta distinta de la que cargó los datos (hasta recargar). */
 function webWatchSync(){
   var u=_webUser();
-  if(!loaded||!u||u.uid!==_webLoadedUid||!(window.DPCloud&&window.DPCloud.watchWebOrders&&window.DPCloud.markWebOrderImported)){ webWatchStop(); return; }
+  if(!WEB_IMPORT_ON||!loaded||!u||u.uid!==_webLoadedUid||!(window.DPCloud&&window.DPCloud.watchWebOrders&&window.DPCloud.markWebOrderImported)){ webWatchStop(); return; }
   if(_webUnsub&&_webUid===u.uid)return;
   webWatchStop(); _webUid=u.uid;
   try{ _webUnsub=window.DPCloud.watchWebOrders(webOnDocs,function(){ /* p. ej. permission-denied: Firestore corta la escucha; se reintenta más tarde */
