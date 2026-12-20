@@ -2840,3 +2840,27 @@ html[data-theme=light] .pf-info-pop{background:#FFFFFF;box-shadow:0 18px 48px rg
 }
 @container (min-width:0){ .dpans .dstat-v{white-space:nowrap} }
 @container (min-width:500px){ .dpans .dstat-v{font-size:clamp(17px,4.2cqw,24px)} }
+
+/* 13.7 (C8) Configuración: todas las subpestañas con la misma rejilla y el mismo estilo de panel.
+   · .pf-cfg-group es una rejilla de columnas iguales (1 en estrecho, 2 desde ~1000 px de ancho útil, huecos = --pf-gap);
+   · todo panel (tarjeta, sección plegable, grupo de ajustes) usa la misma cabecera, el mismo padding (--pf-p1) y el mismo radio;
+   · lo que necesita ancho (diagramas, tablas, listas) ocupa la fila entera; las tarjetas de una misma fila miden lo mismo. */
+.pf-cfg-group{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:var(--pf-gap)}
+.pf-cfg-group>*{min-width:0;margin:0!important}
+.pf-cfg-group>.pf-grid,.pf-cfg-group>.pf-flow-card,.pf-cfg-group>.pf-flow-now,.pf-cfg-group>.pf-data-card,.pf-cfg-group>.pf-fac-cfg,.pf-cfg-group>.fold.open,.pf-cfg-group>:not(.card):not(.pf-card){grid-column:1/-1}
+.pf-cfg-group>.pf-fac-cfg{align-self:stretch}
+@media (min-width:1000px){
+  .pf-cfg-group{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Cabecera de todos los paneles de Configuración: mismo tipo, tamaño y altura */
+.pf-cfg-group :is(.pf-card-h,.fold-h,.fac-set-card>.pf-card-h){font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t2)}
+.pf-cfg-group .fold-h{min-height:56px;padding:0 var(--pf-p1);gap:10px}
+.pf-cfg-group .fold.open>.fold-h{color:var(--t1)}
+.pf-cfg-group .fold>.fold-b{padding:0 var(--pf-p1) var(--pf-p1)}
+.pf-cfg-group>.card,.pf-cfg-group>.pf-card{border-radius:var(--r-xl)}
+/* Facturación: cuatro tarjetas en 2 × 2 (sin fila coja) */
+.pf-fac-cfg .fac-set{grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){ .pf-fac-cfg .fac-set{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.pf-cfg-group>.fold:nth-last-child(2):nth-child(odd){grid-column:1/-1}
+.pf-cfg-group :is(.pf-card-h,.fold-h){min-height:26px}
+.pf-cfg-group .fold-h{min-height:56px}
