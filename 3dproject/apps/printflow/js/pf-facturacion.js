@@ -173,7 +173,7 @@
     var narrow=isNarrow();
     var side=narrow
       ? '<details class="fac-side pf-card" open><summary class="fac-side-sum">'+IC_CAR+'<span>Documentos</span><b class="fac-side-n"></b></summary><div class="fac-btree"></div></details>'
-      : '<aside class="fac-side pf-card" aria-label="Documentos"><div class="fac-btree"></div></aside>';
+      : '<aside class="fac-side pf-card" aria-label="Documentos"><div class="fac-btree"></div><div class="fac-side-chart"></div></aside>';
     return '<div class="fac">'
       +'<div class="fac-bar">'
         +'<div class="fac-bar-t"><h1 class="pf-h1">Facturación</h1><p class="pf-sub">Recibos y presupuestos con su PDF.</p></div>'
@@ -219,30 +219,75 @@
     function grp(title,key,arr){ var op=billExp[key]; var x='<button type="button" class="fac-bgrp'+(op?' op':'')+'" data-act="grp" data-k="'+key+'" aria-expanded="'+(op?'true':'false')+'">'+IC_CAR+'<span>'+title+'</span><span class="fac-bg-n">'+arr.length+'</span></button>'; if(op){ x+='<div class="fac-bgrp-list">'+(arr.length?arr.map(leaf).join(''):'<div class="fac-bgrp-empty">Ninguno</div>')+'</div>'; } return x; }
     var html='<div class="fac-bitem fac-bitem--dash'+(billView==='dash'?' on':'')+'" role="button" tabindex="0" data-act="dash"><span class="fac-bic">'+IC_DASH+'</span><span class="fac-bi-main"><span class="fac-bi-num">Panel</span></span></div>';
     html+=grp('Recibos','r',recs)+grp('Presupuestos','p',pres);
-    el.innerHTML=html;
+    var st=el.scrollTop; el.innerHTML=html; if(st) el.scrollTop=st;
     var n=q('.fac-side-n'); if(n) n.textContent=String(S.receipts.length);
+    var fac=q('.fac'); if(fac) fac.toggleAttribute('data-nodocs',!S.receipts.length);
+    var sc=q('.fac-side-chart'); if(sc) setChart(sc,6,'<p class="fac-side-chart-h">Últimos 6 meses</p>');
+  }
+  /* Al editar se repinta la barra lateral en cada tecla: si el gráfico ya está, solo se actualizan valores
+     (las barras pasan de un alto a otro con transform; no vuelven a crecer desde cero). */
+  function setChart(box,n,head){
+    var lis=box.querySelectorAll('.fac-ch-m');
+    if(lis.length!==n){ box.innerHTML=head+chartHTML(n); return; }
+    var tmp=document.createElement('div'); tmp.innerHTML=chartHTML(n);
+    var nl=tmp.querySelectorAll('.fac-ch-m');
+    for(var i=0;i<n;i++){ var a=lis[i], b=nl[i]; if(a.className!==b.className)a.className=b.className; ['title','aria-label'].forEach(function(k){ if(a.getAttribute(k)!==b.getAttribute(k))a.setAttribute(k,b.getAttribute(k)); });
+      var av=a.querySelector('.fac-ch-v'), bv=b.querySelector('.fac-ch-v'); if(av.textContent!==bv.textContent)av.textContent=bv.textContent;
+      var al=a.querySelector('.fac-ch-l'), bl=b.querySelector('.fac-ch-l'); if(al.textContent!==bl.textContent)al.textContent=bl.textContent;
+      var ai=a.querySelectorAll('i>b'), bi=b.querySelectorAll('i>b'); for(var j=0;j<ai.length;j++){ var v=bi[j].style.getPropertyValue('--v'); if(ai[j].style.getPropertyValue('--v')!==v)ai[j].style.setProperty('--v',v); } }
+  }
+  /* Facturado por mes (recibos y presupuestos por la fecha del documento): columnas con barra de carga, como la
+     semana de «Tareas de hoy». Es el bloque elástico del panel y de la barra lateral: crece con el alto libre. */
+  var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  function kEur(n){ if(!n) return '–'; if(n>=10000) return Math.round(n/1000).toLocaleString('es-ES')+' k€'; if(n>=1000) return (n/1000).toLocaleString('es-ES',{maximumFractionDigits:1})+' k€'; return Math.round(n).toLocaleString('es-ES')+' €'; }
+  function monthData(n){
+    var d=new Date(), y=d.getFullYear(), m=d.getMonth(), out=[];
+    for(var i=n-1;i>=0;i--){ var mm=m-i, yy=y; while(mm<0){ mm+=12; yy--; } out.push({k:yy+'-'+String(mm+1).padStart(2,'0'),y:yy,m:mm,r:0,p:0,nr:0,np:0}); }
+    var ix={}; out.forEach(function(o){ ix[o.k]=o; });
+    S.receipts.forEach(function(r){ var o=ix[String(r.date||'').slice(0,7)]; if(!o)return; var t=total(r); if((r.docType||'Recibo')==='Presupuesto'){ o.p+=t; o.np++; } else { o.r+=t; o.nr++; } });
+    return out;
+  }
+  function chartHTML(n){
+    var md=monthData(n), mx=0; md.forEach(function(o){ mx=Math.max(mx,o.r,o.p); });
+    var now=md[md.length-1].k;
+    var lis=md.map(function(o,i){
+      var tt=MES[o.m]+' '+o.y+' · Recibos: '+eur(o.r)+' ('+o.nr+') · Presupuestos: '+eur(o.p)+' ('+o.np+')';
+      return '<li class="fac-ch-m'+(o.k===now?' is-now':'')+(i<n-6?' is-old':'')+'" title="'+esc(tt)+'" aria-label="'+esc(tt)+'">'
+        +'<span class="fac-ch-v">'+kEur(o.r)+'</span>'
+        +'<span class="fac-ch-bars" aria-hidden="true"><i class="fac-ch-r"><b style="--v:'+(mx?(o.r/mx).toFixed(3):0)+'"></b></i><i class="fac-ch-p"><b style="--v:'+(mx?(o.p/mx).toFixed(3):0)+'"></b></i></span>'
+        +'<span class="fac-ch-l">'+MES[o.m]+'</span></li>';
+    }).join('');
+    return '<div class="fac-chart"><ol class="fac-ch" style="--n:'+n+'">'+lis+'</ol>'
+      +'<p class="fac-ch-leg"><span class="fac-ch-k fac-ch-k--r">Recibos</span><span class="fac-ch-k fac-ch-k--p">Presupuestos</span></p></div>';
   }
   function renderBillDash(main){
     var recs=S.receipts.filter(function(r){return (r.docType||'Recibo')!=='Presupuesto';});
     var pres=S.receipts.filter(function(r){return (r.docType||'Recibo')==='Presupuesto';});
     var tR=recs.reduce(function(a,r){return a+total(r);},0), tP=pres.reduce(function(a,r){return a+total(r);},0);
-    var recent=S.receipts.slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''));}).slice(0,8);
+    var docs=S.receipts.slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))||String(b.number||'').localeCompare(String(a.number||''));});
     var h='<div class="fac-bdash">';
     h+='<div class="fac-bd-stats">'
       +'<div class="fac-bd-stat"><span>Recibos</span><b>'+recs.length+'</b></div>'
       +'<div class="fac-bd-stat"><span>Presupuestos</span><b>'+pres.length+'</b></div>'
       +'<div class="fac-bd-stat"><span>Total recibos</span><b>'+eur(tR)+'</b></div>'
       +'<div class="fac-bd-stat"><span>Total presupuestos</span><b>'+eur(tP)+'</b></div></div>';
-    h+='<section class="pf-card fac-bd-recent"><div class="pf-card-h"><span>Documentos recientes</span><button type="button" class="pf-btn pf-btn--ghost fac-sm" data-act="new">'+IC_PLUS+'<span>Nuevo documento</span></button></div><div class="fac-bd-list">';
-    if(recent.length){ recent.forEach(function(r){ h+='<div class="fac-bd-row" role="button" tabindex="0" data-act="sel" data-id="'+esc(r.id)+'"><span class="fac-bd-rtype">'+esc(r.docType||'Recibo')+'</span><span class="fac-bd-rn">'+esc(r.number)+'</span><span class="fac-bd-rc">'+esc(r.client&&r.client.name?r.client.name:'Sin cliente')+'</span><span class="fac-bd-rt">'+eur(total(r))+'</span></div>'; }); }
-    else { h+='<div class="fac-bd-empty">Aún no hay documentos. Crea el primero con «Nuevo documento».</div>'; }
+    if(!docs.length){
+      /* Sin documentos: un solo bloque centrado (icono, rótulo, pasos y botón) que ocupa el alto libre. */
+      h+='<section class="pf-card fac-bd-recent fac-bd-hero"><div class="fac-bd-how">'
+        +'<p class="fac-bd-how-t">Aún no hay documentos</p><p class="fac-bd-how-h">Cómo se hace un documento</p><ol class="pf-how">'
+        +'<li><b>Nuevo recibo</b> o presupuesto: se numera solo, con el formato <span class="fac-nw">SL-año-número</span>.</li>'
+        +'<li>Rellena el <b>cliente</b> y las <b>líneas</b>, o envíalas desde Pedidos con <b>Facturar</b>.</li>'
+        +'<li>Elige la <b>cabecera</b> y las <b>frases</b> en los ajustes y descarga el <b>PDF</b>.</li></ol>'
+        +'<div class="fac-bd-how-a"><button type="button" class="pf-btn pf-btn--primary" data-act="new">'+IC_PLUS+'<span>Crear el primer documento</span></button></div>'
+        +'</div></section></div>';
+      main.innerHTML=h; return;
+    }
+    /* Con documentos: la lista completa (se desplaza por dentro si no cabe) y, debajo, lo facturado por mes. */
+    h+='<section class="pf-card fac-bd-recent"><div class="pf-card-h"><span>Documentos <span class="pf-badge fac-bd-n">'+docs.length+'</span></span><button type="button" class="pf-btn pf-btn--ghost fac-sm" data-act="new">'+IC_PLUS+'<span>Nuevo documento</span></button></div><div class="fac-bd-list">';
+    docs.forEach(function(r){ h+='<div class="fac-bd-row" role="button" tabindex="0" data-act="sel" data-id="'+esc(r.id)+'"><span class="fac-bd-rtype">'+esc(r.docType||'Recibo')+'</span><span class="fac-bd-rn">'+esc(r.number)+'</span><span class="fac-bd-rc">'+esc(r.client&&r.client.name?r.client.name:'Sin cliente')+'</span><span class="fac-bd-rt">'+eur(total(r))+'</span></div>'; });
+    h+='</div></section>';
+    h+='<section class="pf-card fac-bd-chart"><div class="pf-card-h"><span>Facturado por mes</span><span class="fac-bd-chart-s"><span class="fac-ch-12">Últimos 12 meses</span><span class="fac-ch-6">Últimos 6 meses</span></span></div>'+chartHTML(12)+'</section>';
     h+='</div>';
-    /* Con pocos documentos el panel no se queda medio vacío: debajo van los pasos para hacer uno. */
-    if(recent.length<5){ h+='<div class="fac-bd-how"><p class="fac-bd-how-h">Cómo se hace un documento</p><ol class="pf-how">'
-      +'<li><b>Nuevo recibo</b> o presupuesto: se numera solo, con el formato SL-año-número.</li>'
-      +'<li>Rellena el <b>cliente</b> y las <b>líneas</b>, o envíalas desde Pedidos con <b>Facturar</b>.</li>'
-      +'<li>Elige la <b>cabecera</b> y las <b>frases</b> en los ajustes y descarga el <b>PDF</b>.</li></ol></div>'; }
-    h+='</section></div>';
     main.innerHTML=h;
   }
   function logoHTML(p){

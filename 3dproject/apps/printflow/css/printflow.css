@@ -2532,12 +2532,6 @@ ol.pf-how b{color:var(--t1);font-weight:600}
 @media (max-width:899px){
   .fac-grid,.fac[data-mode=dash] .fac-grid{grid-template-rows:auto 1fr auto}
 }
-/* Panel de Facturación con pocos documentos: los pasos ocupan el alto que sobra */
-.fac-bd-recent{display:flex;flex-direction:column}
-.fac-bd-recent>.fac-bd-list{flex:0 0 auto}
-.fac-bd-empty{flex:0 0 auto;padding:var(--pf-p3y) var(--pf-p3x);border:1px dashed var(--border);border-radius:var(--r-md);background:var(--glass)}
-.fac-bd-how{flex:1 0 auto;display:flex;flex-direction:column;gap:12px;min-width:0;padding:var(--pf-p2);border:1px solid var(--border);border-radius:var(--r-md);background:var(--glass)}
-.fac-bd-how-h{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
 /* Hoja en pantalla: llega al pie de su columna como una página (el PDF se hace de una copia en #__pdfwrap, sin esta regla). */
 .fac-stage{align-items:stretch}
 
@@ -2596,27 +2590,9 @@ ol.pf-week{flex:1 0 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1f
 .pf-week-day.has-deliv .pf-week-k,.pf-week-day.has-deliv .pf-week-c{color:color-mix(in srgb,var(--st-fin) 70%,#fff)}
 html[data-theme=light] .pf-week-day.has-deliv .pf-week-k,html[data-theme=light] .pf-week-day.has-deliv .pf-week-c{color:#0B6B4B}
 
-/* 11.6 Catálogo vacío: aviso, para qué sirve (pasos en losetas) y botón; la tarjeta llega hasta abajo */
+/* 11.6 Catálogo vacío: la tarjeta llega hasta abajo; su contenido (ver 12.2) es un bloque centrado */
 .pf .pf-view>.pf-cat-card.is-empty:last-child{flex:1 0 auto;display:flex;flex-direction:column}
-.pf-cat-empty{flex:1 0 auto;display:flex;flex-direction:column;gap:12px;min-width:0}
-.pf-cat-empty>.pf-today-nexth,.pf-flow-now>.pf-today-nexth{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
-.pf-cat-empty>.pf-dash-foot{margin-top:0!important}
-.pf-cat-empty>.pf-dash-foot>.pf-btn{flex:0 1 auto;min-width:min(100%,260px)}
-/* Pasos en losetas (Catálogo vacío y panel de Facturación): en fila si caben; cada loseta centra su contenido */
-.pf-cat-empty,.fac-bd-how{container:pfsteps/inline-size}
-.pf-cat-empty>ol.pf-how,.fac-bd-how>ol.pf-how{flex:1 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:10px}
-.pf-cat-empty>ol.pf-how>li,.fac-bd-how>ol.pf-how>li{display:block;align-content:center;min-height:0;padding:var(--pf-p2) clamp(var(--pf-p2),1.4cqi,40px);
-  border:1px solid var(--border);border-radius:var(--r-md);background:var(--pf-card2);text-align:center;font-size:clamp(13px,.45vw + 8px,15.5px);line-height:1.55;text-wrap:balance}
-.pf-cat-empty>ol.pf-how>li::before,.fac-bd-how>ol.pf-how>li::before{position:static;width:clamp(34px,1.4vw + 16px,46px);height:clamp(34px,1.4vw + 16px,46px);margin:0 auto 14px;font-size:clamp(14px,.4vw + 9px,17px)}
-/* Tres losetas en fila o una debajo de otra (nunca 2 + 1 con un hueco al lado) */
-@container pfsteps (max-width:620px){
-  .pf-cat-empty>ol.pf-how,.fac-bd-how>ol.pf-how{grid-template-columns:minmax(0,1fr)}
-}
-/* Una columna estrecha (móvil): losetas compactas, número a la izquierda */
-@container pfsteps (max-width:460px){
-  .pf-cat-empty>ol.pf-how>li,.fac-bd-how>ol.pf-how>li{text-align:left;text-wrap:wrap;display:flow-root}
-  .pf-cat-empty>ol.pf-how>li::before,.fac-bd-how>ol.pf-how>li::before{float:left;margin:0 12px 2px 0}
-}
+.pf-flow-now>.pf-today-nexth{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
 
 /* 11.7 Configuración › Cómo funciona: «Tus pedidos ahora» bajo el diagrama ocupa el alto que sobra */
 .pf-flow-kpis>.dstat{flex:1 1 150px}
@@ -2638,4 +2614,127 @@ html[data-theme=light] .pf-week-day.has-deliv .pf-week-k,html[data-theme=light] 
 }
 @media (max-width:599px){
   .fac-dock{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ==========================================================================
+   12. Ronda 5: sin espacio muerto en Facturación y estados vacíos compuestos
+   ========================================================================== */
+/* 12.1 Facturación · Panel. Sin barra lateral: la lista completa de documentos está en el propio panel (la barra
+   vuelve al abrir un documento). Columna única: cifras · lista (a su alto, o con desplazamiento interno si no cabe)
+   · «Facturado por mes», que se lleva el alto que sobra. Sin documentos: un bloque centrado con los pasos. */
+.fac[data-mode=dash] .fac-side{display:none}
+.fac[data-mode=dash]>.fac-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"main";grid-template-rows:1fr}
+.fac-bd-recent{flex:0 0 auto;min-height:0}
+.fac-bd-recent>.pf-card-h>span:first-child{display:inline-flex;align-items:center;gap:8px}
+.fac-bd-n{background:var(--pf-card2);color:var(--t1);border:1px solid var(--pf-bd)}
+.fac-bd-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.fac-bd-chart{flex:1 0 auto;min-height:clamp(190px,24vh,260px);container:facchc/inline-size}
+.fac-bd-chart>.pf-card-h{flex-wrap:nowrap}
+.fac-bd-chart-s{font-size:12px;font-weight:600;color:var(--t2);text-transform:none;letter-spacing:0;white-space:nowrap}
+.fac-ch-6{display:none}
+@container facchc (max-width:760px){
+  .fac-ch-12{display:none}
+  .fac-ch-6{display:inline}
+  .fac-bd-chart .fac-ch-m.is-old{display:none}
+}
+/* Escritorio: la lista no dicta el alto (base 0, tope en su alto natural); con 3 o más documentos puede encogerse
+   hasta ~2 filas y desplazarse por dentro. Con 1 o 2 va a su alto. */
+@media (min-width:900px){
+  .fac-bd-recent:has(.fac-bd-row:nth-child(3)){flex:100 1 0;min-height:clamp(176px,22vh,240px);max-height:max-content}
+}
+@media (max-width:899px){
+  .fac-bd-list{max-height:min(420px,56vh)}
+}
+
+/* 12.2 Estados vacíos compuestos (Catálogo y Facturación sin documentos): icono, rótulo, pasos en losetas de alto
+   contenido y botón, todo centrado en el recuadro que llena el alto. Las losetas no se estiran. */
+.pf-cat-empty,.fac-bd-hero>.fac-bd-how{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(10px,1.6vh,18px);min-width:0;padding:clamp(8px,2.4vh,32px) 0;text-align:center;container:pfsteps/inline-size}
+.fac-bd-hero{flex:1 0 auto}
+.pf-cat-empty::before,.fac-bd-hero>.fac-bd-how::before{content:'';flex:0 0 auto;width:clamp(44px,6vh,72px);height:clamp(44px,6vh,72px);margin-bottom:2px;border-radius:30%;
+  background:color-mix(in srgb,var(--ac) 14%,transparent);border:1px solid color-mix(in srgb,var(--ac) 32%,transparent);
+  -webkit-mask:none;mask:none;
+  background-image:var(--pf-hero-ic);background-repeat:no-repeat;background-position:center;background-size:52%}
+.pf-cat-empty{--pf-hero-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234D9FFF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8 12 3 3 8v8l9 5 9-5z'/%3E%3Cpath d='m3 8 9 5 9-5M12 13v8'/%3E%3C/svg%3E")}
+.fac-bd-hero>.fac-bd-how{--pf-hero-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234D9FFF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E")}
+html[data-theme=light] .pf-cat-empty{--pf-hero-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B65C6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8 12 3 3 8v8l9 5 9-5z'/%3E%3Cpath d='m3 8 9 5 9-5M12 13v8'/%3E%3C/svg%3E")}
+html[data-theme=light] .fac-bd-hero>.fac-bd-how{--pf-hero-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B65C6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E")}
+.pf-cat-empty>.pf-today-none,.fac-bd-how-t{margin:0;padding:0;border:0;background:none;font-size:clamp(17px,.5vw + 12px,22px);font-weight:700;line-height:1.3;color:var(--t1);overflow-wrap:break-word}
+.pf-cat-empty>.pf-today-nexth,.fac-bd-how-h{margin:clamp(0px,1vh,10px) 0 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.pf-cat-empty>ol.pf-how,.fac-bd-hero ol.pf-how{flex:0 0 auto;align-self:stretch;width:min(100%,1180px);margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-auto-rows:auto;align-items:stretch;gap:10px;justify-content:center}
+.pf-cat-empty>ol.pf-how>li,.fac-bd-hero ol.pf-how>li{display:flow-root;min-height:0;padding:var(--pf-p2) var(--pf-p2) var(--pf-p2) calc(var(--pf-p2) + 40px);
+  border:1px solid var(--border);border-radius:var(--r-md);background:var(--pf-card2);text-align:left;font-size:clamp(13px,.3vw + 9px,15px);line-height:1.5;text-wrap:pretty}
+.pf-cat-empty>ol.pf-how>li::before,.fac-bd-hero ol.pf-how>li::before{left:var(--pf-p2);top:var(--pf-p2);width:28px;height:28px}
+.pf-cat-empty>.pf-dash-foot,.fac-bd-how-a{margin:clamp(0px,1vh,10px) 0 0!important;padding:0;border:0;display:flex;justify-content:center;width:100%}
+.pf-cat-empty>.pf-dash-foot>.pf-btn,.fac-bd-how-a>.pf-btn{flex:0 1 auto;min-width:min(100%,260px)}
+/* Tres losetas en fila o una debajo de otra (nunca 2 + 1) */
+@container pfsteps (max-width:640px){
+  .pf-cat-empty>ol.pf-how,.fac-bd-hero ol.pf-how{grid-template-columns:minmax(0,1fr)}
+}
+
+/* 12.3 «Facturado por mes»: una columna por mes (recibos y presupuestos por la fecha del documento) con dos barras
+   de carga, como la semana de «Tareas de hoy». Las columnas crecen con el alto libre; solo se anima transform. */
+.fac-chart{flex:1 0 auto;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;container:facch/inline-size}
+ol.fac-ch{flex:1 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;min-height:120px;margin:0;padding:0;list-style:none;min-width:0}
+.fac-ch-m{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:8px 2px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--glass)}
+.fac-ch-m.is-now{border-color:color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 11%,var(--glass))}
+.fac-ch-v{display:none;font-size:11px;font-weight:700;line-height:1.2;color:var(--t1);white-space:nowrap;font-variant-numeric:tabular-nums}
+@container facch (min-width:330px){ .fac-ch-v{display:block} }
+.fac-ch-bars{flex:1 1 auto;display:flex;align-items:stretch;justify-content:center;gap:3px;min-height:36px}
+.fac-ch-bars>i{position:relative;width:6px;border-radius:3px;overflow:hidden;background:color-mix(in srgb,var(--t3) 24%,transparent)}
+@container facch (min-width:640px){ .fac-ch-bars{gap:4px} .fac-ch-bars>i{width:9px;border-radius:5px} }
+.fac-ch-bars>i>b{position:absolute;inset:0;border-radius:inherit;transform-origin:bottom center;transform:scaleY(var(--v,0));transition:transform var(--d-slow) var(--ease-out);
+  animation:pfGrowY 420ms var(--ease-out) both}
+.fac-ch-r>b,.fac-ch-k--r::before{background:var(--ac)}
+.fac-ch-p>b,.fac-ch-k--p::before{background:var(--st-pend)}
+html[data-theme=light] .fac-ch-p>b,html[data-theme=light] .fac-ch-k--p::before{background:#B7791F}
+.fac-ch-l{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.2;color:var(--t2);white-space:nowrap}
+.fac-ch-m.is-now .fac-ch-l{color:var(--ac-t)}
+.fac-ch-leg{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin:0;font-size:12px;color:var(--t2)}
+.fac-ch-k{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.fac-ch-k::before{content:'';width:10px;height:10px;border-radius:3px}
+/* Barra lateral (documento abierto): árbol a su alto (se desplaza si no cabe) y debajo los últimos 6 meses */
+@media (min-width:900px){
+  .fac-grid>.fac-side{display:flex;flex-direction:column;overflow:hidden}
+  .fac-side>.fac-btree{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .fac-side-chart{flex:1 0 auto;display:flex;flex-direction:column;gap:10px;min-height:210px;margin-top:8px;padding:12px 6px 4px;border-top:1px solid var(--border)}
+  .fac-side-chart-h{margin:0;padding:0 2px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t2)}
+}
+@media (max-width:899px){ .fac-side-chart{display:none} }
+
+.fac-nw{white-space:nowrap}
+.fac-side-chart .fac-ch-l{font-size:10.5px;letter-spacing:.02em}
+
+/* 12.4 Cifras de Facturación: el rótulo se lee entero (salta a dos líneas si hace falta, sin puntos suspensivos) */
+.fac-bd-stat span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;line-height:1.3}
+@container facbd (max-width:400px){ .fac-bd-stat span{letter-spacing:.05em} }
+
+/* 12.5 Configuración › Cómo funciona, en estrecho: las etapas ya van numeradas; sin «›» que pueda quedar al final de línea */
+@container pfflow (max-width:640px){ .pf-flow-chips>.pf-flow-sep{display:none} }
+
+/* 12.6 Estados vacíos en pantallas grandes (≥1200×700): a la izquierda, una ilustración de lo que aparecerá (la hoja
+   de un documento / la lista de productos) que mide el alto entero del recuadro; a la derecha, el bloque de texto,
+   pasos y botón centrado en vertical. Así el alto libre lo ocupa la ilustración, no un hueco. */
+.pf-cat-empty::after,.fac-bd-hero>.fac-bd-how::after{content:none}
+@media (min-width:1200px) and (min-height:700px){
+  /* Facturación: la tarjeta es el contenedor de tamaño y la hoja mide su alto (cqh) con la proporción A4. */
+  .fac-bd-hero{container-type:size;min-height:420px}
+  .pf-cat-empty,.fac-bd-hero>.fac-bd-how{--hp:clamp(12px,2.4vh,32px);display:grid;
+    grid-template-columns:auto minmax(0,1080px);grid-template-rows:1fr repeat(5,auto) 1fr;justify-content:center;align-items:center;justify-items:start;
+    column-gap:clamp(36px,3.4vw,80px);row-gap:clamp(10px,1.5vh,16px);padding:var(--hp) var(--pf-p2);text-align:left}
+  .pf-cat-empty::before,.fac-bd-hero>.fac-bd-how::before{grid-column:2;grid-row:2}
+  .pf-cat-empty>:nth-child(1),.fac-bd-hero>.fac-bd-how>:nth-child(1){grid-column:2;grid-row:3}
+  .pf-cat-empty>:nth-child(2),.fac-bd-hero>.fac-bd-how>:nth-child(2){grid-column:2;grid-row:4}
+  .pf-cat-empty>:nth-child(3),.fac-bd-hero>.fac-bd-how>:nth-child(3){grid-column:2;grid-row:5;justify-self:stretch;width:100%;margin:0}
+  .pf-cat-empty>:nth-child(4),.fac-bd-hero>.fac-bd-how>:nth-child(4){grid-column:2;grid-row:6;justify-content:flex-start}
+  .pf-cat-empty::after,.fac-bd-hero>.fac-bd-how::after{content:'';grid-column:1;grid-row:1/-1;align-self:center;height:calc(100cqh - 2*var(--hp));max-height:760px;width:auto}
+  .fac-bd-hero>.fac-bd-how::after{aspect-ratio:210/297;border-radius:8px;background-color:#fff;box-shadow:0 18px 40px -18px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.06);
+    --pf-ill-d:#2B303B;--pf-ill-g:#C6CBD5;--pf-ill-l:#E7EAF0;--pf-ill-a:#4D9FFF}
+  html[data-theme=light] .fac-bd-hero>.fac-bd-how::after{--pf-ill-a:#1B65C6;box-shadow:0 18px 40px -22px rgba(20,30,60,.35),0 0 0 1px rgba(20,30,60,.10)}
+  /* Catálogo (el recuadro no es contenedor de tamaño): la lista ocupa el alto de la rejilla y su ancho sigue a la ventana */
+  .pf-cat-empty::after{align-self:stretch;height:auto;max-height:none;width:clamp(240px,(100vh - 470px)*.8,540px);border-radius:var(--r-lg);background-color:var(--pf-card2);box-shadow:inset 0 0 0 1px var(--border);
+    --pf-ill-d:color-mix(in srgb,var(--t1) 42%,transparent);--pf-ill-g:color-mix(in srgb,var(--t3) 45%,transparent);--pf-ill-l:color-mix(in srgb,var(--t3) 22%,transparent);--pf-ill-a:color-mix(in srgb,var(--ac) 75%,transparent)}
+  .fac-bd-hero>.fac-bd-how::after{background-image:linear-gradient(var(--pf-ill-d),var(--pf-ill-d)),linear-gradient(var(--pf-ill-d),var(--pf-ill-d)),linear-gradient(var(--pf-ill-d),var(--pf-ill-d)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-d),var(--pf-ill-d)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-d),var(--pf-ill-d)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-d),var(--pf-ill-d)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-d),var(--pf-ill-d)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-a),var(--pf-ill-a)),linear-gradient(var(--pf-ill-a),var(--pf-ill-a)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-a),var(--pf-ill-a)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-a),var(--pf-ill-a)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l));background-position:9.09% 7.65%,31.08% 9.75%,88.57% 7.73%,89.74% 12.70%,90.24% 15.24%,50.00% 20.56%,9.52% 24.34%,65.00% 24.34%,11.76% 27.55%,72.22% 27.55%,12.90% 31.09%,86.67% 31.09%,50.00% 36.37%,15.62% 41.24%,59.57% 41.24%,90.91% 41.24%,14.29% 46.33%,59.57% 46.33%,90.91% 46.33%,16.67% 51.43%,59.57% 51.43%,90.91% 51.43%,13.51% 56.52%,59.57% 56.52%,90.91% 56.52%,50.00% 60.18%,62.22% 65.82%,89.74% 66.15%,8.21% 73.32%,60.00% 73.02%,8.21% 76.88%,37.50% 76.57%,8.21% 80.45%,27.27% 80.12%;background-size:12.00% 8.50%,26.00% 2.60%,30.00% 3.00%,22.00% 1.60%,18.00% 1.60%,84.00% 0.30%,16.00% 1.40%,20.00% 1.40%,32.00% 2.00%,28.00% 2.00%,38.00% 0.30%,40.00% 0.30%,84.00% 2.40%,36.00% 1.80%,6.00% 1.80%,12.00% 1.80%,30.00% 1.80%,6.00% 1.80%,12.00% 1.80%,40.00% 1.80%,6.00% 1.80%,12.00% 1.80%,26.00% 1.80%,6.00% 1.80%,12.00% 1.80%,84.00% 0.30%,10.00% 2.00%,22.00% 4.00%,2.50% 1.80%,80.00% 1.40%,2.50% 1.80%,68.00% 1.40%,2.50% 1.80%,56.00% 1.40%;background-repeat:no-repeat}
+  .pf-cat-empty::after{background-image:linear-gradient(var(--pf-ill-d),var(--pf-ill-d)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-d),var(--pf-ill-d)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-a),var(--pf-ill-a)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-d),var(--pf-ill-d)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-a),var(--pf-ill-a)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-d),var(--pf-ill-d)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-a),var(--pf-ill-a)),linear-gradient(var(--pf-ill-l),var(--pf-ill-l)),linear-gradient(var(--pf-ill-d),var(--pf-ill-d)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-g),var(--pf-ill-g)),linear-gradient(var(--pf-ill-a),var(--pf-ill-a));background-position:11.67% 6.22%,50.00% 11.55%,8.75% 19.05%,48.48% 19.07%,45.71% 24.03%,37.21% 28.12%,91.36% 19.17%,8.75% 43.45%,44.44% 40.21%,53.33% 44.99%,37.21% 49.08%,91.36% 40.41%,8.75% 67.86%,50.79% 61.34%,43.24% 65.95%,37.21% 70.04%,91.36% 61.66%,8.75% 92.26%,42.11% 82.47%,48.48% 86.91%,37.21% 91.00%,91.36% 82.90%;background-size:40.00% 3.50%,86.00% 0.40%,20.00% 16.00%,34.00% 3.00%,30.00% 2.20%,14.00% 2.20%,19.00% 3.50%,20.00% 16.00%,28.00% 3.00%,40.00% 2.20%,14.00% 2.20%,19.00% 3.50%,20.00% 16.00%,37.00% 3.00%,26.00% 2.20%,14.00% 2.20%,19.00% 3.50%,20.00% 16.00%,24.00% 3.00%,34.00% 2.20%,14.00% 2.20%,19.00% 3.50%;background-repeat:no-repeat}
 }
