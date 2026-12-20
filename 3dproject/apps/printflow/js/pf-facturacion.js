@@ -215,7 +215,7 @@
     var el=q('.fac-btree'); if(!el)return;
     var recs=S.receipts.filter(function(r){return (r.docType||'Recibo')!=='Presupuesto';});
     var pres=S.receipts.filter(function(r){return (r.docType||'Recibo')==='Presupuesto';});
-    function leaf(r){ var on=(billView!=='dash'&&r.id===S.cur); return '<div class="fac-bitem fac-bitem--doc'+(on?' on':'')+'" role="button" tabindex="0" data-act="sel" data-id="'+esc(r.id)+'"'+(on?' aria-current="true"':'')+'><span class="fac-bic">'+IC_DOC+'</span><span class="fac-bi-main"><span class="fac-bi-num">'+esc(r.number)+(String(r.title||'').trim()?(' · '+esc(r.title)):'')+'</span><span class="fac-bi-sub">'+esc(r.client&&r.client.name?r.client.name:'Sin cliente')+'</span></span><span class="fac-bi-tot">'+eur(total(r))+'</span><button type="button" class="fac-bi-del" data-act="del" data-id="'+esc(r.id)+'" title="Eliminar" aria-label="Eliminar '+esc(r.number)+'">✕</button></div>'; }
+    function leaf(r){ var on=(billView!=='dash'&&r.id===S.cur); return '<div class="fac-bitem fac-bitem--doc'+(on?' on':'')+'" role="button" tabindex="0" data-act="sel" data-id="'+esc(r.id)+'"'+(on?' aria-current="true"':'')+'><span class="fac-bic">'+IC_DOC+'</span><span class="fac-bi-main"><span class="fac-bi-l1"><span class="fac-bi-num">'+esc(r.number)+'</span>'+(String(r.title||'').trim()?('<span class="fac-bi-tt"> · '+esc(r.title)+'</span>'):'')+'</span><span class="fac-bi-l2"><span class="fac-bi-sub">'+esc(r.client&&r.client.name?r.client.name:'Sin cliente')+'</span><span class="fac-bi-tot">'+eur(total(r))+'</span></span></span><button type="button" class="fac-bi-del" data-act="del" data-id="'+esc(r.id)+'" title="Eliminar" aria-label="Eliminar '+esc(r.number)+'">✕</button></div>'; }
     function grp(title,key,arr){ var op=billExp[key]; var x='<button type="button" class="fac-bgrp'+(op?' op':'')+'" data-act="grp" data-k="'+key+'" aria-expanded="'+(op?'true':'false')+'">'+IC_CAR+'<span>'+title+'</span><span class="fac-bg-n">'+arr.length+'</span></button>'; if(op){ x+='<div class="fac-bgrp-list">'+(arr.length?arr.map(leaf).join(''):'<div class="fac-bgrp-empty">Ninguno</div>')+'</div>'; } return x; }
     var html='<div class="fac-bitem fac-bitem--dash'+(billView==='dash'?' on':'')+'" role="button" tabindex="0" data-act="dash"><span class="fac-bic">'+IC_DASH+'</span><span class="fac-bi-main"><span class="fac-bi-num">Panel</span></span></div>';
     html+=grp('Recibos','r',recs)+grp('Presupuestos','p',pres);
@@ -236,7 +236,13 @@
     h+='<section class="pf-card fac-bd-recent"><div class="pf-card-h"><span>Documentos recientes</span><button type="button" class="pf-btn pf-btn--ghost fac-sm" data-act="new">'+IC_PLUS+'<span>Nuevo documento</span></button></div><div class="fac-bd-list">';
     if(recent.length){ recent.forEach(function(r){ h+='<div class="fac-bd-row" role="button" tabindex="0" data-act="sel" data-id="'+esc(r.id)+'"><span class="fac-bd-rtype">'+esc(r.docType||'Recibo')+'</span><span class="fac-bd-rn">'+esc(r.number)+'</span><span class="fac-bd-rc">'+esc(r.client&&r.client.name?r.client.name:'Sin cliente')+'</span><span class="fac-bd-rt">'+eur(total(r))+'</span></div>'; }); }
     else { h+='<div class="fac-bd-empty">Aún no hay documentos. Crea el primero con «Nuevo documento».</div>'; }
-    h+='</div></section></div>';
+    h+='</div>';
+    /* Con pocos documentos el panel no se queda medio vacío: debajo van los pasos para hacer uno. */
+    if(recent.length<5){ h+='<div class="fac-bd-how"><p class="fac-bd-how-h">Cómo se hace un documento</p><ol class="pf-how">'
+      +'<li><b>Nuevo recibo</b> o presupuesto: se numera solo, con el formato SL-año-número.</li>'
+      +'<li>Rellena el <b>cliente</b> y las <b>líneas</b>, o envíalas desde Pedidos con <b>Facturar</b>.</li>'
+      +'<li>Elige la <b>cabecera</b> y las <b>frases</b> en los ajustes y descarga el <b>PDF</b>.</li></ol></div>'; }
+    h+='</section></div>';
     main.innerHTML=h;
   }
   function logoHTML(p){
