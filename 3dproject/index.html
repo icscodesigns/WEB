@@ -197,6 +197,7 @@ body::after {
 .card.i::before { background: #22D3EE; }
 .card.j::before { background: #A3E635; }
 .card.k::before { background: #F87171; }
+.card.l::before { background: #5B8CFF; }
 
 .card:hover {
   transform: translateY(-6px);
@@ -325,6 +326,9 @@ body::after {
 .card.k .card-line { background: #F87171; }
 .card.k:hover { border-color: rgba(248,113,113,.35); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 20px 50px rgba(248,113,113,.1); }
 .icon.ik { background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.22); }
+.card.l .card-line { background: #5B8CFF; }
+.card.l:hover { border-color: rgba(91,140,255,.35); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 20px 50px rgba(91,140,255,.1); }
+.icon.il { background: rgba(91,140,255,.12); border: 1px solid rgba(91,140,255,.22); }
 .card:hover .card-line { width: 100%; }
 
 /* ── Footer ── */
@@ -841,7 +845,7 @@ html.dp-noboot .card{opacity:1!important;animation:none!important}
 <style>
 /* ── Rediseño visual del hub (coherente con el icono de capas) ───────────────── */
 .card.a{--c:0,221,184}.card.b{--c:255,122,69}.card.c{--c:77,159,255}.card.d{--c:184,124,255}.card.e{--c:52,211,153}
-.card.f{--c:244,183,64}.card.g{--c:139,124,255}.card.h{--c:244,114,182}.card.i{--c:34,211,238}.card.j{--c:163,230,53}.card.k{--c:248,113,113}
+.card.f{--c:244,183,64}.card.g{--c:139,124,255}.card.h{--c:244,114,182}.card.i{--c:34,211,238}.card.j{--c:163,230,53}.card.k{--c:248,113,113}.card.l{--c:91,140,255}
 .shell{padding:clamp(28px,6vh,64px) clamp(16px,4vw,40px) 48px;gap:clamp(28px,5vh,52px)}
 .header{display:flex;flex-direction:column;align-items:center;max-width:100%}
 .hub-mark{width:58px;height:58px;margin-bottom:14px;filter:drop-shadow(0 8px 22px rgba(0,221,184,.28));animation:hubFloat 6s ease-in-out infinite}
@@ -1022,6 +1026,7 @@ body:not(.dp-authed) .dp-push{display:none}
             <select class="fb-select" id="fbApp">
               <option value="Interfaz principal">Interfaz principal</option>
               <option value="PrintFlow">PrintFlow</option>
+              <option value="Facturación">Facturación</option>
               <option value="3MF Viewer">3MF Viewer</option>
               <option value="3DPlanner">3DPlanner</option>
               <option value="3DTracker">3DTracker</option>
@@ -1074,7 +1079,21 @@ body:not(.dp-authed) .dp-push{display:none}
 
   <div class="grid">
 
-    <!-- PrintFlow -->
+    <!-- PrintFlow (nueva: pedidos, calculadora, calendario, facturación y catálogo) -->
+    <div class="card l" onclick="launchApp('pflow')">
+      <div class="card-top">
+        <div class="icon il">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B8CFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
+        </div>
+        </div>
+      <div class="card-body">
+        <div class="app-name">PrintFlow</div>
+        <p class="app-desc">Pedidos, presupuestos, seguimiento y facturación.</p>
+      </div>
+      <div class="card-line"></div>
+    </div>
+
+    <!-- Facturación (antes PrintFlow: proyectos y tareas) -->
     <div class="card b" onclick="launchApp('flow')">
       <div class="card-top">
         <div class="icon ib">
@@ -1088,7 +1107,7 @@ body:not(.dp-authed) .dp-push{display:none}
         </div>
         </div>
       <div class="card-body">
-        <div class="app-name">PrintFlow</div>
+        <div class="app-name">Facturación</div>
         <p class="app-desc">Tareas, compras y registros paso a paso.</p>
       </div>
       <div class="card-line"></div>
@@ -1277,7 +1296,7 @@ body:not(.dp-authed) .dp-push{display:none}
 
 </div>
 
-<!-- Notificaciones unificadas (PrintFlow + 3DTracker) -->
+<!-- Notificaciones unificadas (Facturación + 3DTracker) -->
 <div id="dpnFab" class="dpn-fab" onclick="dpnToggle(event)" title="Notificaciones" aria-label="Notificaciones">
   <span class="dpn-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
   <span class="dpn-badge" id="dpnBadge">0</span>
@@ -1290,7 +1309,7 @@ body:not(.dp-authed) .dp-push{display:none}
 /* Centro de notificaciones unificado: agrupa por app y enlaza al elemento exacto */
 (function(){
   var META={
-    printflow:{ label:'PrintFlow', color:'#FF7A45',
+    printflow:{ label:'Facturación', color:'#FF7A45',
       onItem:function(it){ if(typeof openPrintflowSample==='function') openPrintflowSample(it.code,it.pid,it.sid); else if(typeof launchApp==='function') launchApp('flow'); dpnClose(); },
       /* Verificar el paso en curso sin abrir la app: el panel se queda abierto. */
       onAction:function(it,btn){
@@ -1333,7 +1352,7 @@ body:not(.dp-authed) .dp-push{display:none}
   function total(){ var n=0; ORDER.forEach(function(k){ n+=visible(k).length; }); return n; }
   function itemHTML(k,it,idx){
     if(k==='printflow'){
-      return '<div class="dpn-item" data-k="printflow" data-i="'+idx+'" title="Abrir la tarea en PrintFlow">'
+      return '<div class="dpn-item" data-k="printflow" data-i="'+idx+'" title="Abrir la tarea en Facturación">'
         +'<div class="dpn-t">'+esc(it.step||'Paso')+'</div>'
         +'<div class="dpn-row"><div class="dpn-m">'+esc(it.proj||'Proyecto')+' · '+esc(it.code||'—')+'</div>'
         +(it.stepId?'<button class="dpn-act" data-act="1" title="Dar por hecho «'+esc(it.step||'')+'»">\u2713 Verificar</button>':'')
@@ -1427,10 +1446,18 @@ const APPS = {
     cls: 'mk',
     svg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F87171" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/><path d="M7 15h4"/></svg>`
   },
-  flow: {
+  pflow: {
     name: 'PrintFlow',
-    desc: 'Tus tareas, compras y registros agrupados por proyectos, cada uno con sus pasos. Verifica el paso en curso desde la propia tarjeta, busca en todos los proyectos y exporta o importa tus datos.',
+    desc: 'Centro de pedidos de SILAB 3D: calculadora de presupuestos, pedidos con seguimiento para el cliente, calendario de producción, facturación (recibos y presupuestos), catálogo y solicitudes de la web.',
     url: 'apps/printflow/printflow.html',
+    color: '#5B8CFF', bg: 'rgba(91,140,255,.1)', border: 'rgba(91,140,255,.2)',
+    cls: 'ml',
+    svg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5B8CFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>`
+  },
+  flow: {
+    name: 'Facturación',
+    desc: 'Tus tareas, compras y registros agrupados por proyectos, cada uno con sus pasos. Verifica el paso en curso desde la propia tarjeta, busca en todos los proyectos y exporta o importa tus datos.',
+    url: 'apps/facturacion/facturacion.html',
     color: '#FF7A45', bg: 'rgba(255,122,69,.1)', border: 'rgba(255,122,69,.2)',
     cls: 'mb',
     svg: `<svg width="28" height="28" viewBox="0 0 22 22" fill="none">
@@ -1598,7 +1625,7 @@ document.addEventListener('keydown', e => {
 window.dpOnTheme=function(t){var f=document.getElementById('v-frame');if(f&&f.contentWindow){try{f.contentWindow.postMessage({__dp3:true,type:'theme',theme:t},'*');}catch(e){}}};
 window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type==='home'){closeViewer();}});
 function openTrackerOrder(code){ try{ sessionStorage.setItem('dp3-admin-shared', JSON.stringify({orderId:code,orderCode:code})); }catch(e){} var _t=(document.documentElement.getAttribute('data-theme')||'dark'); var frame=document.getElementById('v-frame'); frame.src='apps/3dtracker/admin/order-detail.html?dptheme='+_t+'&v='+APP_VER; document.getElementById('viewer').classList.add('open'); }
-function openPrintflowSample(code,pid,sid){ var a=(typeof APPS!=='undefined')?APPS['flow']:null; var url=a&&a.url?a.url:'apps/printflow/printflow.html'; var _t=(document.documentElement.getAttribute('data-theme')||'dark'); document.getElementById('v-title').textContent='PrintFlow'; document.getElementById('v-dot').style.background=(a&&a.color)||'#FF7A45'; var ext=document.getElementById('v-ext'); if(ext) ext.href=url+'?v='+APP_VER; var frame=document.getElementById('v-frame'); frame.src=url+'?dptheme='+_t+'&v='+APP_VER+'&pffocus='+encodeURIComponent(code||'')
+function openPrintflowSample(code,pid,sid){ var a=(typeof APPS!=='undefined')?APPS['flow']:null; var url=a&&a.url?a.url:'apps/facturacion/facturacion.html'; var _t=(document.documentElement.getAttribute('data-theme')||'dark'); document.getElementById('v-title').textContent=(a&&a.name)||'Facturación'; document.getElementById('v-dot').style.background=(a&&a.color)||'#FF7A45'; var ext=document.getElementById('v-ext'); if(ext) ext.href=url+'?v='+APP_VER; var frame=document.getElementById('v-frame'); frame.src=url+'?dptheme='+_t+'&v='+APP_VER+'&pffocus='+encodeURIComponent(code||'')
     +(pid?'&pfpid='+encodeURIComponent(pid):'')+(sid?'&pfsid='+encodeURIComponent(sid):''); document.getElementById('viewer').classList.add('open'); }
 window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type==='openTrackerOrder'&&d.code){openTrackerOrder(d.code);}});
 window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type==='openBilling'){launchApp('billing');}});
@@ -1838,7 +1865,7 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
 </script>
 
 <script>
-/* Widget de etapas pendientes de PrintFlow (lee appState 'printflow' en vivo desde Firebase) */
+/* Widget de etapas pendientes de Facturación (antes PrintFlow; lee appState 'printflow' en vivo desde Firebase) */
 (function(){
   var pending=[], DATA=null;
   function compute(S){
