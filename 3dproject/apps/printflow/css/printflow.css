@@ -96,7 +96,7 @@ html[data-theme=light]{
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
   --bg:#07080F; --glass:rgba(255,255,255,.04); --panel:#0E1118; --border:rgba(255,255,255,.08);
-  --t1:#E8EBF4; --t2:#7A8099; --t3:#3A3D52; --ac:var(--ac); --ac2:var(--ac2); --sel:#14161F;
+  --t1:#E8EBF4; --t2:#7A8099; --t3:#3A3D52; --sel:#14161F;
 }
 [data-theme=light]{ --bg:#F5F6FA; --glass:rgba(0,0,0,.03); --panel:#FFFFFF; --border:rgba(0,0,0,.10); --t1:#1A1C24; --t2:#5A6172; --t3:#AEB4C2; --sel:#FFFFFF; }
 html,body{font-family:'Outfit',system-ui,sans-serif;background:var(--bg);color:var(--t1)}
