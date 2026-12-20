@@ -2533,11 +2533,6 @@ ol.pf-how b{color:var(--t1);font-weight:600}
 .fac-bd-empty{flex:0 0 auto;padding:var(--pf-p3y) var(--pf-p3x);border:1px dashed var(--border);border-radius:var(--r-md);background:var(--glass)}
 .fac-bd-how{flex:1 0 auto;display:flex;flex-direction:column;gap:12px;min-width:0;padding:var(--pf-p2);border:1px solid var(--border);border-radius:var(--r-md);background:var(--glass)}
 .fac-bd-how-h{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
-/* Los tres pasos van en losetas (en fila si caben); cada loseta se estira y centra su contenido. */
-.fac-bd-how>ol.pf-how{flex:1 0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));grid-auto-rows:1fr;gap:10px}
-.fac-bd-how>ol.pf-how>li{display:block;align-content:center;min-height:0;padding:var(--pf-p2);
-  border:1px solid var(--border);border-radius:var(--r-md);background:var(--pf-card2)}
-.fac-bd-how>ol.pf-how>li::before{position:static;width:34px;height:34px;margin-bottom:12px;font-size:14px}
 /* Hoja en pantalla: llega al pie de su columna como una página (el PDF se hace de una copia en #__pdfwrap, sin esta regla). */
 .fac-stage{align-items:stretch}
 
@@ -2552,7 +2547,7 @@ ol.pf-how b{color:var(--t1);font-weight:600}
 /* 11.4 Configuración › Cómo funciona: la tarjeta del diagrama llega hasta abajo; en horizontal los pasos
    crecen y su contenido se centra (icono mayor), sin franjas vacías. */
 .pf .pf-view>.pf-cfg-group:last-child:has(>.pf-flow-card){flex:1 0 auto}
-.pf-cfg-group>.pf-flow-card{flex:1 0 auto}
+.pf-cfg-group>.pf-flow-card:last-child,.pf-cfg-group>.pf-flow-now{flex:1 0 auto}
 .pf-flow-card>.pf-flow-legend{flex:0 0 auto}
 @container pfflow (min-width:1500px){
   ol.pf-flow{flex:2 0 auto}
@@ -2565,3 +2560,59 @@ ol.pf-how b{color:var(--t1);font-weight:600}
   ol.pf-flow>.pf-flow-node>.pf-chip{margin-top:4px}
   ol.pf-flow>.pf-flow-node>.pf-flow-ic{width:clamp(22px,2.4vh + 4px,34px);height:clamp(22px,2.4vh + 4px,34px);margin-bottom:4px}
 }
+
+/* 11.5 Tareas de hoy: semana del calendario (ol.pf-week) al final de la agenda. Es lo que se estira:
+   con pocos pedidos sus columnas crecen (la barra de carga se alarga); con muchos queda al final del desplazamiento. */
+.pf-today-body{container:pftoday/inline-size}
+ol.pf-week{flex:1 0 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-height:104px;margin:0;padding:0;list-style:none;min-width:0}
+.pf-week-day{display:flex;min-width:0}
+.pf-week-btn{position:relative;flex:1 1 auto;min-width:0;min-height:96px;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;padding:8px 4px;
+  border:1px solid var(--border);border-radius:var(--r-md);background:var(--glass);color:var(--t1);font:inherit;text-align:center;cursor:pointer;
+  transition:transform var(--d-fast) var(--ease-out)}
+.pf-week-btn:hover{transform:translateY(-1px)}
+.pf-week-btn:active{transform:scale(.97)}
+.pf-week-w{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pf-week-n{font-size:16px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.pf-week-bar{flex:1 1 auto;display:flex;align-items:flex-end;width:6px;min-height:14px;margin:3px 0;border-radius:3px;overflow:hidden;
+  background:color-mix(in srgb,var(--t3) 28%,transparent)}
+.pf-week-bar>i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--ac);transform-origin:bottom center;transform:scaleY(var(--load,0));
+  transition:transform var(--d-slow) var(--ease-out)}
+.pf-view--enter .pf-week-bar>i{animation:pfGrowY 420ms var(--ease-out) both;animation-delay:120ms}
+@keyframes pfGrowY{from{transform:scaleY(0)}}
+.pf-week-k{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.pf-week-c{font-size:11px;color:var(--t2);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container pftoday (max-width:460px){ .pf-week-c{display:none} }
+@container pftoday (min-width:460.02px){ .pf-week-k{display:none} }
+.pf-week-day.is-today>.pf-week-btn{border-color:color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 11%,var(--glass))}
+.pf-week-day.is-today .pf-week-w{color:var(--ac-t)}
+.pf-week-day.is-off>.pf-week-btn{border-style:dashed;background:transparent}
+.pf-week-day.is-off .pf-week-n{color:var(--t2)}
+.pf-week-day.has-deliv>.pf-week-btn::after{content:'';position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--st-fin)}
+.pf-week-day.has-deliv .pf-week-k,.pf-week-day.has-deliv .pf-week-c{color:color-mix(in srgb,var(--st-fin) 70%,#fff)}
+html[data-theme=light] .pf-week-day.has-deliv .pf-week-k,html[data-theme=light] .pf-week-day.has-deliv .pf-week-c{color:#0B6B4B}
+
+/* 11.6 Catálogo vacío: aviso, para qué sirve (pasos en losetas) y botón; la tarjeta llega hasta abajo */
+.pf .pf-view>.pf-cat-card.is-empty:last-child{flex:1 0 auto;display:flex;flex-direction:column}
+.pf-cat-empty{flex:1 0 auto;display:flex;flex-direction:column;gap:12px;min-width:0}
+.pf-cat-empty>.pf-today-nexth,.pf-flow-now>.pf-today-nexth{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.pf-cat-empty>.pf-dash-foot{margin-top:0!important}
+.pf-cat-empty>.pf-dash-foot>.pf-btn{flex:0 1 auto;min-width:min(100%,260px)}
+/* Pasos en losetas (Catálogo vacío y panel de Facturación): en fila si caben; cada loseta centra su contenido */
+.pf-cat-empty>ol.pf-how,.fac-bd-how>ol.pf-how{flex:1 0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));grid-auto-rows:1fr;gap:10px}
+.pf-cat-empty>ol.pf-how,.fac-bd-how>ol.pf-how{container-type:inline-size}
+.pf-cat-empty>ol.pf-how>li,.fac-bd-how>ol.pf-how>li{display:block;align-content:center;min-height:0;padding:var(--pf-p2) clamp(var(--pf-p2),2.2cqi,40px);
+  border:1px solid var(--border);border-radius:var(--r-md);background:var(--pf-card2);text-align:center;font-size:clamp(13px,.45vw + 8px,15.5px);line-height:1.55;text-wrap:balance}
+.pf-cat-empty>ol.pf-how>li::before,.fac-bd-how>ol.pf-how>li::before{position:static;width:clamp(34px,1.4vw + 16px,46px);height:clamp(34px,1.4vw + 16px,46px);margin:0 auto 14px;font-size:clamp(14px,.4vw + 9px,17px)}
+/* Una columna (móvil): losetas compactas, número a la izquierda */
+@container (max-width:420px){
+  .pf-cat-empty>ol.pf-how>li,.fac-bd-how>ol.pf-how>li{text-align:left;text-wrap:wrap;display:flow-root}
+  .pf-cat-empty>ol.pf-how>li::before,.fac-bd-how>ol.pf-how>li::before{float:left;margin:0 12px 2px 0}
+}
+
+/* 11.7 Configuración › Cómo funciona: «Tus pedidos ahora» bajo el diagrama ocupa el alto que sobra */
+.pf-flow-kpis>.dstat{flex:1 1 150px}
+.pf-flow-now>.pf-flow-bars{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-around;gap:10px;margin:0}
+.pf-flow-now>.pf-flow-bars .hb .name{flex:0 1 190px;width:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-flow-now>.pf-flow-bars .hb .val{width:28px;font-variant-numeric:tabular-nums}
+.pf-flow-now>.pf-flow-none{flex:1 0 auto;display:block;align-content:center;margin:0;padding:var(--pf-p2);font-size:13px;line-height:1.5;color:var(--t2);text-align:center;
+  border:1px dashed var(--border);border-radius:var(--r-md);background:var(--glass)}
