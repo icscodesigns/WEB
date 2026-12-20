@@ -42,7 +42,7 @@ function _pfTrackSelect(o,ctx){
   if(!cur)h+='<option value="" selected disabled>Elegir etapa…</option>';
   h+=ops.map(function(x,j){ return '<option value="'+escA(x)+'"'+(x===cur?' selected':'')+'>'+(j+1)+'. '+esc(x)+'</option>'; }).join('');
   var pct=(i>=0&&n)?Math.round((i+1)/n*100):0;
-  return '<select class="pf-select pf-track'+(pfTrackDelivered(o)?' pf-track--done':'')+'" data-step="'+(i+1)+'" data-steps="'+n+'" style="--p:'+pct+'%" aria-label="Seguimiento del pedido #'+escA(o.number||'')+' (visible para el cliente)" title="Seguimiento visible para el cliente en silab3d.com/pedidos" onclick="event.stopPropagation()" onchange="pfSetTrack(\''+o.id+'\',this.value,\''+ctx+'\')">'+h+'</select>';
+  return '<select class="selx pf-select pf-track'+(pfTrackDelivered(o)?' pf-track--done':'')+'" data-step="'+(i+1)+'" data-steps="'+n+'" style="--p:'+pct+'%" aria-label="Seguimiento del pedido #'+escA(o.number||'')+' (visible para el cliente)" title="Seguimiento visible para el cliente en silab3d.com/pedidos" onclick="event.stopPropagation()" onchange="pfSetTrack(\''+o.id+'\',this.value,\''+ctx+'\')">'+h+'</select>';
 }
 /* Celda de la fila de Pedidos: el desplegable solo en los Activos (en los demás, un hueco para alinear). */
 function pfTrackCellHTML(o){

@@ -106,18 +106,18 @@ function _pfTrackUse(){ var u={}; (S.orders||[]).forEach(function(o){ if(o&&ordS
 function pfTrackCfgHTML(){
   var ops=pfTrackOpts(), use=_pfTrackUse(), n=ops.length;
   var rows=ops.map(function(x,i){ var u=use[x]||0;
-    return '<div class="pf-trk-row'+(i===n-1?' is-last':'')+'"><span class="pf-trk-n">'+(i+1)+'</span>'
-      +'<input class="pf-input inp" value="'+escA(x)+'" maxlength="60" aria-label="Nombre de la etapa '+(i+1)+'" onchange="pfTrackRename('+i+',this.value)">'
-      +'<span class="pf-trk-use" title="Pedidos activos en esta etapa">'+(u?(u+' activo'+(u===1?'':'s')):'')+'</span>'
-      +'<span class="pf-trk-acts"><button type="button" class="pf-btn pf-btn--ghost pf-icon-btn" title="Subir" aria-label="Subir la etapa '+(i+1)+'" onclick="pfTrackMove('+i+',-1)"'+(i===0?' disabled':'')+'>↑</button>'
-      +'<button type="button" class="pf-btn pf-btn--ghost pf-icon-btn" title="Bajar" aria-label="Bajar la etapa '+(i+1)+'" onclick="pfTrackMove('+i+',1)"'+(i===n-1?' disabled':'')+'>↓</button>'
-      +'<button type="button" class="del pf-btn pf-btn--ghost pf-icon-btn" title="Quitar" aria-label="Quitar la etapa '+(i+1)+'" onclick="pfTrackDel('+i+')"'+(n<=1?' disabled':'')+'>✕</button></span></div>'; }).join('');
+    return '<div class="emp-row pf-trk-row'+(i===n-1?' is-last':'')+'"><span class="def-pick pf-trk-n" title="'+(i===n-1?'Última etapa: equivale a «entregado»':'Etapa '+(i+1))+'">'+(i+1)+(i===n-1?' · entregado':'')+'</span>'
+      +'<input class="inp pf-input" value="'+escA(x)+'" maxlength="60" aria-label="Nombre de la etapa '+(i+1)+'" onchange="pfTrackRename('+i+',this.value)">'
+      +(u?'<span class="pf-trk-use" title="Pedidos activos en esta etapa">'+u+' activo'+(u===1?'':'s')+'</span>':'')
+      +'<button type="button" class="btn ghost pf-btn pf-btn--ghost pf-icon-btn" title="Subir" aria-label="Subir la etapa '+(i+1)+'" onclick="pfTrackMove('+i+',-1)"'+(i===0?' disabled':'')+'>↑</button>'
+      +'<button type="button" class="btn ghost pf-btn pf-btn--ghost pf-icon-btn" title="Bajar" aria-label="Bajar la etapa '+(i+1)+'" onclick="pfTrackMove('+i+',1)"'+(i===n-1?' disabled':'')+'>↓</button>'
+      +'<button type="button" class="del" title="Quitar" aria-label="Quitar la etapa '+(i+1)+'" onclick="pfTrackDel('+i+')"'+(n<=1?' disabled':'')+'>✕</button></div>'; }).join('');
   var prev=ops.map(function(x,i){ return '<li class="pf-trk-pv'+(i===0?' is-done':'')+'"><span class="pf-trk-pd" aria-hidden="true"></span>'+esc(x)+'</li>'; }).join('');
   return '<div class="pf-grid pf-trk-grid">'
     +'<div class="pf-card"><div class="pf-card-h">Etapas del desplegable de seguimiento</div>'
       +'<p class="pf-sub">Solo los pedidos <b>activos</b> muestran el desplegable. Cada cambio se publica para el cliente. La <b>última etapa</b> equivale a «entregado»: con el pedido pagado, pasa a Finalizado.</p>'
-      +'<div class="pf-trk-list">'+rows+'</div>'
-      +'<div class="pf-trk-add"><input class="pf-input inp" id="pfTrkNew" maxlength="60" placeholder="Nueva etapa…" aria-label="Nueva etapa" onkeydown="if(event.key===\'Enter\'){event.preventDefault();pfTrackAdd();}"><button type="button" class="pf-btn pf-btn--primary btn" onclick="pfTrackAdd()">＋ Añadir</button></div>'
+      +'<div class="emp-list pf-trk-list">'+rows+'</div>'
+      +'<div class="emp-row pf-trk-add" style="margin-top:12px"><input class="inp pf-input" id="pfTrkNew" maxlength="60" placeholder="Nueva etapa…" aria-label="Nueva etapa" onkeydown="if(event.key===\'Enter\'){event.preventDefault();pfTrackAdd();}"><button type="button" class="pf-btn pf-btn--primary btn" onclick="pfTrackAdd()">＋ Añadir</button></div>'
       +'<div style="margin-top:12px"><button type="button" class="pf-btn pf-btn--ghost btn ghost" onclick="pfTrackReset()">Restaurar etapas por defecto</button></div></div>'
     +'<div class="pf-card"><div class="pf-card-h">Así lo ve el cliente</div><p class="pf-sub">Ejemplo de un pedido en la primera etapa en silab3d.com/pedidos.</p><ol class="pf-trk-preview">'+prev+'</ol></div>'
     +'</div>';
