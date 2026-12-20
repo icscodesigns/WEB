@@ -101,7 +101,12 @@ function pfCanPublish(){
   return !!(u&&!u.isAnonymous);   /* las fichas llevan owner = cuenta real (las reglas de Firestore lo exigen) */
 }
 function _pfCode(o){ return o&&(o.order_code||o.number)||''; }
-function _pfEnqueue(code,fn){ var p=(_pfPubQ[code]||Promise.resolve()).then(fn,fn); _pfPubQ[code]=p.catch(function(){}); return p; }
+/* Como mucho PF_PUB_MAX publicaciones a la vez (la primera sesión puede tener que limpiar muchas fichas antiguas). */
+var PF_PUB_MAX=4, _pfPubN=0, _pfPubW=[];
+function _pfSlot(fn){ return new Promise(function(res,rej){
+  function run(){ _pfPubN++; Promise.resolve().then(fn).then(res,rej).then(function(){ _pfPubN--; var nx=_pfPubW.shift(); if(nx)nx(); }); }
+  if(_pfPubN<PF_PUB_MAX)run(); else _pfPubW.push(run); }); }
+function _pfEnqueue(code,fn){ var g=function(){ return _pfSlot(fn); }; var p=(_pfPubQ[code]||Promise.resolve()).then(g,g); _pfPubQ[code]=p.catch(function(){}); return p; }
 /* Campos del documento público (sin email). */
 function _pfDocFields(o){
   var st=trackerStateOf(o);
