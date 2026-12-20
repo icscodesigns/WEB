@@ -850,14 +850,14 @@ function setMix(i,f,v){ var a=CS().material_breakdown; if(a&&a[i]){a[i][f]=v; _c
 function delMix(i){ var a=CS().material_breakdown; if(a){a.splice(i,1); _chg(true);} }
 /* Formulario de la Calculadora (información, parámetros, utilitarios y producción).
    Lo usan tanto la vista Calculadora como la ventana de un pedido. */
-function calcFormHTML(c,sinUtil){ return withTar(c&&c._tar,function(){ return _calcFormHTML(c,sinUtil); }); }
+function calcFormHTML(c,sinUtil,sinProd){ return withTar(c&&c._tar,function(){ return _calcFormHTML(c,sinUtil,sinProd); }); }
 /* Tarjeta «Utilitarios» suelta: en el diseño F va en la columna del resultado, bajo el total. */
 function calcUtilCardHTML(c){ return withTar(c&&c._tar,function(){ return '<div class="card util-card"><div class="util-in"><div class="card-h">Utilitarios</div>'+utilHTML(c)+'</div></div>'; }); }
 /* Diseño F (Calculadora y ventana del pedido): formulario a la izquierda; a la derecha el resultado y, debajo,
    Utilitarios, que se estira hasta el final del formulario y centra su contenido. En una columna (≤820 px)
    Utilitarios vuelve detrás del formulario y el resultado queda al final. */
-function calcLayoutHTML(c,resId){ return '<div class="grid2 calcF'+(c&&c.prod_on?' prod-on':'')+'"><div class="calc-form">'+calcFormHTML(c,true)+'</div><div class="calc-side"><div class="card res" id="'+resId+'">'+resultHTML()+'</div>'+calcUtilCardHTML(c)+'</div></div>'; }
-function _calcFormHTML(c,sinUtil){
+function calcLayoutHTML(c,resId){ return '<div class="grid2 calcF'+(c&&c.prod_on?' prod-on':'')+'"><div class="calc-form">'+calcFormHTML(c,true,true)+'</div><div class="calc-side"><div class="card res" id="'+resId+'">'+resultHTML()+'</div>'+calcUtilCardHTML(c)+'</div><div class="calc-prod">'+withTar(c&&c._tar,function(){ return prodFormHTML(c); })+'</div></div>'; }
+function _calcFormHTML(c,sinUtil,sinProd){
   var g=S.global_config, u=g.money_unit||'€';
   var evTxt='oninput';
   var colorNames=Object.keys(COLOR_MAP).concat(['Pendiente de configurar']); if(c.filamento_color&&colorNames.indexOf(c.filamento_color)<0)colorNames=[c.filamento_color].concat(colorNames);
@@ -916,7 +916,7 @@ function _calcFormHTML(c,sinUtil){
        +'<div><label class="lbl">Gastos extra / misc.</label><div class="suffix"><input class="inp" type="number" step="0.01" value="'+esc(c.gasto_misc)+'" oninput="setCalc(\'gasto_misc\',this.value)"><span class="u">'+esc(u)+'</span></div></div></div>'
    +'</div>'
    +(sinUtil?'':('<div class="card"><div class="card-h">Utilitarios</div>'+utilHTML(c)+'</div>'))
-   +prodFormHTML(c);
+   +(sinProd?'':prodFormHTML(c));
 }
 function renderCalc(){
   document.getElementById('view').innerHTML=
@@ -1218,7 +1218,7 @@ function _prodRowsHTML(p,dm,hrs,urg){
 function _prodTotalTxt(p,dm,hrs,urg){ var t=prodDays(p,hrs,dm,urg).total; return fmtDays(t)+' día'+(t===1?'':'s'); }
 /* sim: Calculadora y ventana de pedido (con calendario). Sin sim (editar producción desde el Calendario) solo las fechas. */
 function _prodInner(p,on,dm,hrs,sim,urg,finDate,finUrg){
-  if(!on)return '';
+  if(!on&&!sim)return '';
   var autoSt=_simStartDay(p,dm,hrs,urg?'Urgente':'Normal'), stVal=(p.startDay||autoSt||'');
   var stHint=p.startDay?(p.startDay===_tomK()?'Mañana (por defecto); puedes cambiarlo':(p.startDay<_dk(_md(Date.now()))?'Fijado manualmente, anterior a hoy':'Fijado manualmente')):'Primer día disponible (automático); puedes adelantarlo';
   var fechas='';
@@ -1226,10 +1226,10 @@ function _prodInner(p,on,dm,hrs,sim,urg,finDate,finUrg){
     fechas='<div class="pb-dates"><span>Fin de producción <b>'+(finUrg?'Estándar · ':'')+F(finDate)+'</b></span><span class="pb-ent">Entrega estimada <b>'+(finUrg?'Estándar · ':'')+E(finDate)+'</b></span>'
       +(finUrg?'<span>Fin de producción <b>Urgente · '+F(finUrg)+'</b></span><span class="pb-ent">Entrega estimada <b>Urgente · '+E(finUrg)+'</b></span>':'')+'</div>'; }
   else _simCtx={p:p,dm:dm,hrs:hrs,urg:!!urg};
-  return '<div class="pb-rows" id="prodRows">'+_prodRowsHTML(p,dm,hrs,urg)+'</div>'
+  return (sim?'<div class="pb-cols"><div class="pb-col">':'')+'<div class="pb-rows" id="prodRows">'+_prodRowsHTML(p,dm,hrs,urg)+'</div>'
     +'<div class="pb-start"><span class="pb-slbl">Empieza</span><input class="inp" type="date" aria-label="Primer día de inicio" title="'+stHint+'" value="'+esc(stVal)+'" onchange="EPSET(\'startDay\',this.value)"><button type="button" class="btn ghost date-hoy'+((p.startDay===_tomK())?' date-hoy-on':'')+'" title="Empezar la producción mañana (hoy + 1)" onclick="EPSET(\'startDay\',_tomK())">Mañana</button>'
     +(sim?'<span class="pb-tabs" id="prodSimTabs">'+_simTabsHTML()+'</span></div>'
-    +'<div id="prodSimCal">'+prodSimCalHTML()+'</div>':'</div>'+fechas);
+    +'</div><div class="pb-col"><div id="prodSimCal">'+prodSimCalHTML()+'</div></div></div>':'</div>'+fechas);
 }
 /* Recordatorio del formulario de tiempo de producción: pedidos cuya producción programada ya debería haber
    terminado (último día de impresión anterior a hoy) sin estar finalizados, y pedidos que reservan tiempo en
@@ -1255,14 +1255,20 @@ function prodFormHTML(c){
   if(c.tipo_proyecto)p.tipo=c.tipo_proyecto;   /* el tipo vive en «Información del proyecto» */
   var _hrs=(typeof compute==='function'?(compute(c).horas||0):0), _urgn=(c.urgencia_nivel==='Urgente');
   var sw='<div class="pb-sw" role="group" aria-label="Tiempo de producción"><button type="button" class="'+(on?'':'on')+'" aria-pressed="'+(!on)+'" onclick="setCalcRe(\'prod_on\',false)">Desactivado</button><button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="setCalcRe(\'prod_on\',true)">Activar</button></div>';
-  return ('<div class="card prod-card'+(on?' on':'')+'" id="prodCard"><div class="pb-head"><div class="pb-tit"><div class="card-h">Tiempo de producción'+(on?' <span class="pb-total" id="prodTotal">'+_prodTotalTxt(p,c.diseno_modelado,_hrs,_urgn)+'</span>':'')+'</div>'
-    +(on?'':'<span class="pb-desc">Calcula el tiempo de producción y lo programa en el Calendario.</span>')+'</div>'+sw+'</div>'
-    +prodReminderHTML()
-    +_prodInner(p,on,c.diseno_modelado,_hrs,true,_urgn)+'</div>').replace(/EPSET\('/g,"setProd('").replace(/EPSETN\(/g,'setProdN(').replace(/EPSETT\(/g,'setProdTest(');
+  /* El panel mide SIEMPRE lo mismo: desactivado muestra el mismo contenido atenuado e inerte (vista previa) con un aviso encima,
+     en vez de compactarse. */
+  var inner=_prodInner(p,true,c.diseno_modelado,_hrs,true,_urgn);
+  var head='<div class="pb-head"><div class="pb-tit"><div class="card-h">Tiempo de producción '+(on?'<span class="pb-total" id="prodTotal">'+_prodTotalTxt(p,c.diseno_modelado,_hrs,_urgn)+'</span>':'<span class="pb-state">Desactivado</span>')+'</div></div>'+sw+'</div>';
+  var body=on?('<div class="pb-body">'+inner+'</div>')
+    :('<div class="pb-wrap"><div class="pb-body pb-ghost" inert aria-hidden="true">'+inner+'</div>'
+      +'<div class="pb-off-msg" role="group" aria-label="Tiempo de producción desactivado"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6M12 5V2.5M4 4l2 2"/></svg>'
+      +'<b>Tiempo de producción desactivado</b><span>Actívalo para calcular cuánto tarda el pedido y reservarlo en el Calendario.</span>'
+      +'<button type="button" class="btn pb-off-b" onclick="setCalcRe(\'prod_on\',true)">Activar</button></div></div>');
+  return ('<div class="card prod-card'+(on?' on':' is-off')+'" id="prodCard">'+head+prodReminderHTML()+body+'</div>').replace(/EPSET\('/g,"setProd('").replace(/EPSETN\(/g,'setProdN(').replace(/EPSETT\(/g,'setProdTest(');
 }
 function refreshProdCard(){ var _c=CS(); return withTar(_c&&_c._tar,_refreshProdCard); }
 function _refreshProdCard(){
-  var c=CS(); if(!c||!c.prod_on)return;
+  var c=CS(); if(!c)return;
   var card=document.getElementById('prodCard'); if(!card)return;
   var p=c.prod||{}, dm=c.diseno_modelado, hrs=(typeof compute==='function'?(compute(c).horas||0):0), urg=(c.urgencia_nivel==='Urgente');
   var tot=card.querySelector('#prodTotal'); if(tot)tot.textContent=_prodTotalTxt(p,dm,hrs,urg);

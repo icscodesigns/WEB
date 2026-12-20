@@ -1106,14 +1106,14 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
    Solo en la ventana de un pedido: en la Calculadora los paneles tienen alto fijo (calcfijo-css). */
 .calc-side{align-self:start}
 @media(min-width:961px){
-  .modal .calcF:not(.prod-on) .calc-side{align-self:stretch}
-  .modal .calcF:not(.prod-on) .res{flex:3 1 auto;display:flex;flex-direction:column}
-  .modal .calcF:not(.prod-on) .util-card{flex:1 1 auto}
-  .modal .calcF:not(.prod-on) .util-in{flex:1 0 auto;justify-content:space-between}
-  .modal .calcF:not(.prod-on) .brk2{flex:1 0 auto;display:flex;flex-direction:column}
-  .modal .calcF:not(.prod-on) .brk2>.bsec{flex:1 0 auto;display:flex;flex-direction:column}
-  .modal .calcF:not(.prod-on) .bsec-b{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly}
-  .modal .calcF:not(.prod-on) .bsec-b>.r{flex:1 1 auto;max-height:34px;min-height:min-content;display:flex;align-items:center}
+  .modal .calcF .calc-side{align-self:stretch}
+  .modal .calcF .res{flex:3 1 auto;display:flex;flex-direction:column}
+  .modal .calcF .util-card{flex:1 1 auto}
+  .modal .calcF .util-in{flex:1 0 auto;justify-content:space-between}
+  .modal .calcF .brk2{flex:1 0 auto;display:flex;flex-direction:column}
+  .modal .calcF .brk2>.bsec{flex:1 0 auto;display:flex;flex-direction:column}
+  .modal .calcF .bsec-b{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly}
+  .modal .calcF .bsec-b>.r{flex:1 1 auto;max-height:34px;min-height:min-content;display:flex;align-items:center}
 }
 .util-in{display:flex;flex-direction:column;gap:var(--ut-space);min-width:0}
 /* Hueco óptico (CLAUDE.md): se descuenta el medio interlineado del título y del total (line-height 1.3 → -0.15em). */
@@ -1144,7 +1144,7 @@ table.t td.pr-def input{width:16px;height:16px;accent-color:var(--ac);cursor:poi
 @media(max-width:960px){
   .grid2.calcF{grid-template-columns:minmax(0,1fr)}
   .calc-side{display:contents}
-  .calcF>.calc-form{order:0}.calcF .util-card{order:1}.calcF .res{order:2}
+  .calcF>.calc-form{order:0}.calcF>.calc-prod{order:1}.calcF .util-card{order:2}.calcF .res{order:3}
 }
 @media(max-width:480px){ .calcF{--ut-margin:16px;--ut-space:12px} }
 /* ===== Fluidez y movimiento =================================================
@@ -1884,16 +1884,14 @@ table.fac-lines td.fac-imp{font-weight:700;color:#111;text-align:right;font-size
 .pf-grid .card+.card,.pf-grid>.card{margin-top:0}
 /* Calculadora: el lateral acompaña al formulario hasta abajo y reparte su alto (sin hueco al pie). */
 @media (min-width:961px){
-  .pf #view .calcF:not(.prod-on) .calc-side,.pf .pf-view .calcF:not(.prod-on) .calc-side{align-self:stretch}
-  .pf #view .calcF:not(.prod-on) .res{flex:3 1 auto;display:flex;flex-direction:column}
-  .pf #view .calcF:not(.prod-on) .util-card{flex:1 1 auto}
-  .pf #view .calcF:not(.prod-on) .util-in{flex:1 0 auto;justify-content:space-between}
-  .pf #view .calcF:not(.prod-on) .brk2{flex:1 0 auto;display:flex;flex-direction:column}
-  .pf #view .calcF:not(.prod-on) .brk2>.bsec{flex:1 0 auto;display:flex;flex-direction:column}
-  .pf #view .calcF:not(.prod-on) .bsec-b{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly}
-  .pf #view .calcF:not(.prod-on) .bsec-b>.r{flex:1 1 auto;max-height:34px;min-height:min-content;display:flex;align-items:center}
-  .pf #view .calcF.prod-on .calc-side{align-self:stretch}
-  .pf #view .calcF.prod-on .res{position:sticky;top:calc(var(--pf-tabs-h) + 18px)}
+  .pf #view .calcF .calc-side,.pf .pf-view .calcF .calc-side{align-self:stretch}
+  .pf #view .calcF .res{flex:3 1 auto;display:flex;flex-direction:column}
+  .pf #view .calcF .util-card{flex:1 1 auto}
+  .pf #view .calcF .util-in{flex:1 0 auto;justify-content:space-between}
+  .pf #view .calcF .brk2{flex:1 0 auto;display:flex;flex-direction:column}
+  .pf #view .calcF .brk2>.bsec{flex:1 0 auto;display:flex;flex-direction:column}
+  .pf #view .calcF .bsec-b{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly}
+  .pf #view .calcF .bsec-b>.r{flex:1 1 auto;max-height:34px;min-height:min-content;display:flex;align-items:center}
 }
 @media (max-width:960px){ .pf .calcF .brk2{align-items:stretch} }
 /* La Calculadora y el resto de vistas usan todo el ancho disponible. */
@@ -2754,3 +2752,39 @@ html[data-theme=light] .fac-ch-p>b,html[data-theme=light] .fac-ch-k--p::before{b
 .pf-tab>.pf-badge[hidden]{display:none}
 /* La columna de la barra de desplazamiento se reserva siempre: la barra de pestañas (centrada) no se corre al aparecer/desaparecer el scroll */
 html{scrollbar-gutter:stable}
+
+/* 13.4 (C3, C4) Calculadora · «Tiempo de producción»: panel a todo el ancho bajo el formulario y el resultado. Así el resultado y Utilitarios
+   (ya no hay barra fija que se superponga) se estiran junto al formulario igual que con el panel desactivado, y el panel mide
+   SIEMPRE lo mismo: desactivado muestra el mismo contenido atenuado con un aviso encima. */
+.grid2.calcF>.calc-prod{grid-column:1/-1;min-width:0;display:flex;flex-direction:column}
+.calcF>.calc-prod>.prod-card{flex:1 1 auto}
+.prod-card{position:relative}
+.pb-head{min-height:40px}
+.pb-state{margin-left:8px;color:var(--t2);text-transform:none;letter-spacing:0;font-weight:600;font-size:12.5px;white-space:nowrap}
+.pb-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.pb-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+@container (min-width:820px){ .pb-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px} }
+.pb-wrap{display:grid}
+.pb-wrap>*{grid-area:1/1;min-width:0}
+.pb-ghost{opacity:.3;pointer-events:none;user-select:none}
+.pb-off-msg{position:relative;z-index:1;align-self:center;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;max-width:min(100%,380px);
+  padding:18px 22px;border-radius:var(--r-lg);border:1px dashed color-mix(in srgb,var(--t2) 55%,transparent);
+  background:#1A1D28;color:var(--t2);font-size:13px;line-height:1.45;
+  box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.pb-off-msg>svg{color:var(--t2)}
+.pb-off-msg>b{color:var(--t1);font-size:14.5px}
+.pb-off-b{margin-top:4px;min-height:40px;padding:0 22px}
+.prod-card.is-off{border-style:dashed}
+/* Dos columnas (>960 px): fila 1 = formulario | resultado; fila 2 = tiempo de producción | Utilitarios. Cada fila mide lo de su panel más alto
+   y el otro se estira (el desglose y Utilitarios reparten su alto sobrante como ya hacían; las tarjetas del formulario lo reciben a partes iguales). */
+.calcF{gap:var(--pf-gap)}
+@media(min-width:961px){
+  .grid2.calcF{grid-template-areas:"form res" "prod util";grid-template-rows:auto auto}
+  .calcF>.calc-side{display:contents}
+  .calcF>.calc-form{grid-area:form;display:flex;flex-direction:column}
+  .calcF>.calc-form>.card{flex:1 1 auto}
+  .grid2.calcF>.calc-prod{grid-area:prod;grid-column:auto}
+  .calcF .res{grid-area:res;margin:0}
+  .calcF .util-card{grid-area:util;margin:0}
+}
+html[data-theme=light] .pb-off-msg{background:#F3F5FA;box-shadow:0 8px 28px rgba(16,24,40,.14)}
