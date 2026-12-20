@@ -1355,7 +1355,6 @@ body.pf button,body.pf select,body.pf input,body.pf textarea{font-family:inherit
 .pf-back:hover,.pf-top a:hover{color:var(--t1)}
 .pf-back:active,.pf-top a:active{transform:scale(.96)}
 .pf-top-r{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto}
-.pf-vtitle,#vtitle{color:var(--t2);font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .pf-top button,.pf-iconbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 12px;
   border-radius:var(--r-pill);border:1px solid var(--pf-bd);background:var(--pf-card);color:var(--t1);
   box-shadow:inset 0 1px 0 var(--pf-hi);cursor:pointer;transition:transform var(--d-fast) var(--ease-out)}
@@ -1994,7 +1993,6 @@ body.pf *,body.pf *::before,body.pf *::after{transition-property:transform,opaci
 }
 @media (max-width:560px){
   .pf-back span,.pf-back .pf-back-t{display:none}
-  .pf-vtitle,#vtitle{display:none}
   .pf .h-sub{margin-bottom:14px}
   .fac-bd-rtype{display:none}
   .fac-bar-a .pf-btn>span{display:none}
@@ -2071,7 +2069,6 @@ body.pf *,body.pf *::before,body.pf *::after{transition-property:transform,opaci
 .pf-brand-n{font-size:17px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .pf-top .pf-back{flex:0 0 auto;min-height:40px;padding:0 14px;font-size:13px;color:var(--t2);background:var(--pf-card);box-shadow:inset 0 1px 0 var(--pf-hi)}
 .pf-top .pf-back:hover{color:var(--t1)}
-h1.pf-vtitle{margin:0;flex:0 1 auto;font-family:'Outfit',system-ui,sans-serif;font-size:13px;font-weight:600;color:var(--t2);letter-spacing:0}
 .pf-top .pf-icon-btn{flex:0 0 auto;width:44px;min-width:44px;padding:0;background:var(--pf-card);box-shadow:inset 0 1px 0 var(--pf-hi)}
 .pf-top .pf-icon-btn svg{width:18px;height:18px}
 .pf-tab-l{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -2388,7 +2385,8 @@ ol.pf-trk-preview::before{content:'';position:absolute;left:calc(var(--pf-p3x) +
         desplazan por dentro; el pie queda pegado a la lista, sin hueco.
    10.3 Pedidos: el código del pedido se ve entero.
    10.4 Diagrama: los textos no parten palabras ni URL a mitad.
-   10.5 Cabecera: sin hueco tanto si existe el título de vista (.pf-vtitle) como si no.
+   10.5 Cabecera: un solo título por vista (el .h1 de la vista); la marca ocupa el hueco de la barra.
+   10.6 Dashboard (marcado de la ronda 3): agenda de Tareas de hoy, resultado de las solicitudes web, pasos «Cómo…».
    ========================================================================== */
 
 /* 10.1 Ritmo vertical */
@@ -2452,10 +2450,9 @@ ol.pf-trk-preview::before{content:'';position:absolute;left:calc(var(--pf-p3x) +
 .pf-flow-d b,.pf-flow-d strong{font-size:inherit}
 .pf-flow-d :is(code,kbd,a,.pf-url){font:inherit;font-weight:600;color:var(--t1);white-space:nowrap}
 
-/* 10.5 Cabecera: la marca ocupa el hueco; el título de vista (si existe) va pegado a los botones */
+/* 10.5 Cabecera: la marca ocupa el hueco y los botones quedan a la derecha */
 .pf-top{column-gap:10px}
 .pf-top>.pf-brand{flex:1 1 auto;min-width:0}
-.pf-top>.pf-vtitle:empty{display:none}
 /* Código del pedido en la timeline: botón legible, nunca recortado */
 .pf .pf-tl-head>.pf-tl-code{flex:0 0 auto;appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;min-height:26px;min-width:0;margin:0;padding:0 9px;
   border:1px solid var(--border);border-radius:var(--r-sm);background:var(--pf-card2);color:var(--t1);font:800 12.5px/1 'Outfit',system-ui,sans-serif;
@@ -2481,3 +2478,38 @@ html[data-theme=light] .pf [style*="color:#B87CFF"]{color:#6D35BE!important}
 .fac-prev{color:#5F6470}
 .pf .fxd-box.final{color:var(--ac-ink)}
 .pf .cd-tag{color:#10121A}
+
+/* 10.6 Dashboard: agenda (.pf-today-body), resultado web (.pf-web-res) y pasos (.pf-how)
+   Dos columnas: la fila no pasa de clamp(440px,64vh,660px); la agenda y la lista web se desplazan por dentro
+   y lo que sobra en el panel web lo ocupa el bloque de resultado (barras repartidas), nunca un hueco. */
+.pf-dash-new>.pf-card{max-height:clamp(440px,64vh,660px)}
+.pf-today-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px;margin-right:-2px}
+.pf-today-body>.pf-today{flex:0 0 auto;max-height:none;min-height:0;overflow:visible;padding-right:0}
+.pf-today-body>.pf-today-nexth{margin:6px 0 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);display:flex;align-items:center;gap:8px}
+.pf-today-body>.pf-today-nexth:first-child{margin-top:0}
+.pf-today-body>.pf-today-nexth .pf-badge{background:var(--pf-card2);color:var(--t1);border:1px solid var(--pf-bd)}
+.pf-today--unplanned .pf-today-it{--c:var(--t3)}
+.pf-today-none{flex:0 0 auto;margin:0;padding:var(--pf-p3y) var(--pf-p3x);font-size:13px;line-height:1.45;color:var(--t2);border:1px dashed var(--border);border-radius:var(--r-md);background:var(--glass);overflow-wrap:break-word}
+.pf-dash-web>.pf-dash-list{flex:0 1 auto;min-height:min(72px,min-content);max-height:none;overflow-y:auto}
+.pf-dash-web>.pf-dash-list:has(>.empty){overflow:visible}
+.pf-dash-web>.pf-dash-list>.empty{flex:0 0 auto;min-height:0;display:block;padding:var(--pf-p3y) var(--pf-p3x);text-align:left;border-style:dashed}
+.pf-dash-web>.pf-dash-list>.empty::before{display:none}
+.pf-web-res{flex:1 0 auto;display:flex;flex-direction:column;gap:10px;min-width:0;padding:var(--pf-p2);border:1px solid var(--border);border-radius:var(--r-md);background:var(--glass)}
+.pf-web-res>.pf-today-nexth{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.pf-web-res>.pf-dash-bars{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-around;gap:10px;margin:0}
+/* Pasos numerados «Cómo llegan» / «Cómo se planifica»: reparten el alto disponible */
+ol.pf-how{list-style:none;margin:0;padding:0;counter-reset:pfhow;flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:0}
+ol.pf-how>li{counter-increment:pfhow;position:relative;display:block;min-width:0;min-height:26px;padding:3px 0 0 38px;font-size:13px;line-height:1.45;color:var(--t2);overflow-wrap:break-word}
+ol.pf-how>li::before{content:counter(pfhow);position:absolute;left:0;top:0;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:12px;font-weight:800;color:var(--ac-t);
+  background:color-mix(in srgb,var(--ac) 14%,transparent);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent)}
+ol.pf-how b{color:var(--t1);font-weight:600}
+.pf-today-body>ol.pf-how{flex:1 0 auto}
+/* Una columna: alto natural, con tope para que la agenda y la lista no se hagan interminables */
+@container pfdash (max-width:679px){
+  .pf-dash-new>.pf-card{max-height:none}
+  .pf-today-body{flex:0 1 auto;max-height:min(440px,64vh)}
+  .pf-dash-web>.pf-dash-list{max-height:min(300px,48vh)}
+  .pf-web-res,ol.pf-how,.pf-web-res>.pf-dash-bars{flex:0 0 auto}
+}
+/* Estados vacíos de una línea dentro de paneles anchos (timeline, actividad reciente): recuadro discreto, sin aire de más */
+.pf .pf-dash-tl>.empty,.pf .card.dash-recent>.empty{flex:0 0 auto;padding:var(--pf-p2);text-align:center;font-size:13px;color:var(--t2);border:1px dashed var(--border);border-radius:var(--r-md);background:var(--glass)}
