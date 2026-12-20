@@ -16,7 +16,7 @@ var cfgGrp='flow';
 var PF_CFG_GROUPS=[
   ['flow','Cómo funciona','Diagrama del funcionamiento de PrintFlow de un vistazo.'],
   ['calc','Calculadora','Parámetros de cálculo, empresas, impresoras, materiales, utilitarios y tarifas. Los cambios quedan pendientes hasta que los confirmes con la contraseña de tu cuenta.'],
-  ['ord','Pedidos y seguimiento','Etapas del desplegable de seguimiento de los pedidos activos (las ve el cliente en silab3d.com/pedidos).'],
+  ['ord','Pedidos y seguimiento','Etapas del desplegable de seguimiento de los pedidos activos (el cliente las ve en la página de seguimiento de la web).'],
   ['fac','Facturación','Cabecera, logo, datos del emisor y textos de los recibos y presupuestos.'],
   ['pdf','PDF y marca','Frases, textos y presets de los PDF de cliente e interno, y la marca que los encabeza.'],
   ['gen','General y datos','Color de marca, origen de los datos y reimportación desde 3DCalc y 3DBilling.']
@@ -24,7 +24,7 @@ var PF_CFG_GROUPS=[
 function _pfGrp(k){ for(var i=0;i<PF_CFG_GROUPS.length;i++)if(PF_CFG_GROUPS[i][0]===k)return PF_CFG_GROUPS[i]; return PF_CFG_GROUPS[0]; }
 function pfCfgHeadHTML(g){
   var G=_pfGrp(g);
-  return '<div class="h1">Configuración</div><div class="h-sub">'+esc(G[2])+'</div>'
+  return '<div class="h1" role="heading" aria-level="1">Configuración</div><div class="h-sub">'+esc(G[2])+'</div>'
     +'<div class="pf-cfg-nav" role="tablist" aria-label="Grupos de configuración">'+PF_CFG_GROUPS.map(function(x){ var on=(x[0]===g);
       return '<button type="button" role="tab" aria-selected="'+on+'" class="pf-btn pf-btn--ghost pf-cfg-tab'+(on?' is-active':'')+'" data-g="'+x[0]+'" onclick="pfCfgGo(\''+x[0]+'\')">'+esc(x[1])+'</button>'; }).join('')+'</div>';
 }
@@ -47,7 +47,7 @@ function pfCfgRender(P){
      +sec('c_ut','Utilitarios',P.utT)
      +sec('c_par','Parámetros complementarios · tarifas',tarifasPanelHTML())
      +foldHTML('c_fx','Fórmula de cálculo','',formulaCard())
-     +'<div style="margin:16px 0"><button class="btn ghost" onclick="resetCfg()"'+(ro?' disabled':'')+'>Restablecer valores de referencia</button></div>';
+     +'<div style="margin:16px 0"><button class="btn ghost" onclick="resetCfg()"'+(ro?' disabled':'')+'>Restablecer valores por defecto</button></div>';
   else if(g==='ord')body=pfTrackCfgHTML();
   else if(g==='fac')body='<div class="pf-fac-cfg" id="pfFacCfg"></div>';
   else if(g==='gen')body=roNote+sec('c_brand','Color de marca',P.brandT)+pfDataCardHTML();
@@ -81,19 +81,19 @@ function pfFlowHTML(){
   var etapas=ops.map(function(x,i){ return '<span class="pf-chip'+(i===ops.length-1?' pf-chip--finalizado':' pf-chip--activo')+'">'+(i+1)+'. '+esc(x)+'</span>'; }).join('<span class="pf-flow-sep" aria-hidden="true">›</span>');
   return '<div class="pf-card pf-flow-card"><div class="pf-card-h">Cómo funciona PrintFlow</div>'
     +'<ol class="pf-flow" aria-label="Flujo de un pedido en PrintFlow">'
-      +_pfNode('web','Entrada','Las <b>solicitudes de la web</b> (silab3d.com) llegan solas a Pedidos. Los pedidos propios se guardan desde la <b>Calculadora</b>.','','pf-flow-node--in')
+      +_pfNode('web','Entrada','Las <b>solicitudes web</b> llegan solas a Pedidos. Los tuyos se crean en la <b>Calculadora</b>.','','pf-flow-node--in')
       +_pfArrow('')
-      +_pfNode('ord','Pedido pendiente','Se guarda con su precio, su número 3DP-… y, si tiene tiempo de producción, entra en el <b>Calendario</b>.',_pfChip('Pendiente'))
+      +_pfNode('ord','Pedido pendiente','Se guarda con su precio y su código. Con tiempo de producción, entra en el <b>Calendario</b>.',_pfChip('Pendiente'))
       +_pfArrow('')
-      +_pfNode('pdf','Presupuesto','Envía al cliente el <b>PDF de cliente</b> (o un presupuesto desde Facturación).','')
+      +_pfNode('pdf','Presupuesto','Envía al cliente el <b>PDF de cliente</b> o un presupuesto de Facturación.','')
       +_pfArrow('acepta')
-      +_pfNode('trk','Activo con seguimiento','Al activarlo aparece el <b>desplegable de seguimiento</b> en el pedido.',_pfChip('Activo'))
+      +_pfNode('trk','Activo con seguimiento','Al activarlo, el pedido muestra el <b>desplegable de seguimiento</b>.',_pfChip('Activo'))
       +_pfArrow('')
-      +_pfNode('eye','El cliente lo ve','Cada cambio del desplegable se publica en <b>silab3d.com/pedidos</b> con su código (sin su email).','')
+      +_pfNode('eye','El cliente lo ve','Cada etapa se publica en la web, en la página de <b>seguimiento</b>, con su código y sin su email.','')
       +_pfArrow('')
-      +_pfNode('ok','Entregado y pagado','Con la última etapa y el pedido cobrado, pasa solo a <b>Finalizado</b>.',_pfChip('Finalizado'))
+      +_pfNode('ok','Entregado y pagado','En la última etapa y ya cobrado, pasa solo a <b>Finalizado</b>.',_pfChip('Finalizado'))
       +_pfArrow('')
-      +_pfNode('fac','Facturación','Marca pedidos y pulsa <b>Facturar</b>: se crean el recibo o el presupuesto con sus PDF.','','pf-flow-node--out')
+      +_pfNode('fac','Facturación','Marca pedidos y pulsa <b>Facturar</b> para crear el recibo o el presupuesto.','','pf-flow-node--out')
     +'</ol>'
     +'<div class="pf-flow-legend"><div class="pf-flow-lrow"><span class="pf-flow-lt">Etapas del seguimiento</span><span class="pf-flow-chips">'+etapas+'</span><button type="button" class="pf-btn pf-btn--ghost" onclick="pfCfgGo(\'ord\')">Editar etapas</button></div>'
     +'<div class="pf-flow-lrow"><span class="pf-flow-lt">En cualquier momento</span><span class="pf-flow-chips">'+_pfChip('Rechazado')+'<span class="pf-sub">el pedido sale del calendario y el cliente lo ve como no activo.</span></span></div>'
@@ -119,7 +119,7 @@ function pfTrackCfgHTML(){
       +'<div class="emp-list pf-trk-list">'+rows+'</div>'
       +'<div class="emp-row pf-trk-add" style="margin-top:12px"><input class="inp pf-input" id="pfTrkNew" maxlength="60" placeholder="Nueva etapa…" aria-label="Nueva etapa" onkeydown="if(event.key===\'Enter\'){event.preventDefault();pfTrackAdd();}"><button type="button" class="pf-btn pf-btn--primary btn" onclick="pfTrackAdd()">＋ Añadir</button></div>'
       +'<div style="margin-top:12px"><button type="button" class="pf-btn pf-btn--ghost btn ghost" onclick="pfTrackReset()">Restaurar etapas por defecto</button></div></div>'
-    +'<div class="pf-card"><div class="pf-card-h">Así lo ve el cliente</div><p class="pf-sub">Ejemplo de un pedido en la primera etapa en silab3d.com/pedidos.</p><ol class="pf-trk-preview">'+prev+'</ol></div>'
+    +'<div class="pf-card"><div class="pf-card-h">Así lo ve el cliente</div><p class="pf-sub">Así aparece un pedido en su primera etapa en la página de seguimiento de la web.</p><ol class="pf-trk-preview">'+prev+'</ol></div>'
     +'</div>';
 }
 function _pfTrackSave(msg){ S.seguimiento.opciones=S.seguimiento.opciones.filter(function(x){ return String(x||'').trim(); }); save(); renderCfg(); if(msg)toast3(msg,'#34D399'); }

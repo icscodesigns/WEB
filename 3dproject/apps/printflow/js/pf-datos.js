@@ -80,7 +80,7 @@ function pfFirstCloudState(){
 }
 function pfCloneToast(info){ if(!info)return;
   var t=[]; if(info.calc)t.push('3DCalc ('+info.pedidos+' pedido'+(info.pedidos===1?'':'s')+')'); if(info.billing)t.push('3DBilling');
-  toast3(t.length?('Datos importados de '+t.join(' y ')):'PrintFlow empieza vacío: no había datos de 3DCalc ni de 3DBilling','#4D9FFF'); }
+  toast3(t.length?('Datos importados de '+t.join(' y ')):'Sin datos previos de 3DCalc ni 3DBilling','#4D9FFF'); }
 
 /* ── «Volver a importar desde 3DCalc y 3DBilling» ─────────────────────────── */
 function pfReimportAsk(){

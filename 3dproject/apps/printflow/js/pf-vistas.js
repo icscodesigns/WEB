@@ -1,7 +1,7 @@
 /* =============================================================================
    PrintFlow · Armazón y vistas nuevas
    -----------------------------------------------------------------------------
-   · Pestañas (nav.pf-tabs > button.pf-tab[data-v]) y título de la vista.
+   · Pestañas (nav.pf-tabs > button.pf-tab[data-v]) y título del documento (el de la vista es su .h1).
    · Pestaña Facturación: contenedor que monta window.PFFacturacion (js/pf-facturacion.js).
    · Pedidos → «Facturar»: el mismo paquete que 3DCalc dejaba para 3DBilling
      ({docType, client, lines}) va a PFFacturacion.importLines y se abre la pestaña.
@@ -15,7 +15,6 @@ function pfNavSync(){
   [].forEach.call(document.querySelectorAll('#nav .pf-tab'),function(b){
     var on=(b.getAttribute('data-v')===tab); b.classList.toggle('is-active',on);
     if(on)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
-  var t=document.getElementById('vtitle'); if(t)t.textContent=PF_VIEWS[tab]||'';
   try{ document.title=(PF_VIEWS[tab]?PF_VIEWS[tab]+' · ':'')+'PrintFlow — SILAB3D'; }catch(e){}
   try{ var a=document.querySelector('#nav .pf-tab.is-active'); if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){}
   try{ window.scrollTo(0,0); var m=document.querySelector('.pf-main'); if(m)m.scrollTop=0; }catch(e){}
@@ -67,16 +66,33 @@ function _pfRi(o,sub,right,badge){
     +'<div style="flex:1;min-width:0"><div class="who">'+esc(o.cliente||'—')+' <span style="color:var(--t3);font-weight:400;font-size:11.5px">#'+esc(o.number||'')+'</span></div><div class="desc">'+sub+'</div></div>'
     +'<div style="text-align:right">'+right+(badge||'')+'</div></div>'; }
 function _pfStat(l,v,s){ return '<div class="dstat"><span class="dstat-l">'+l+'</span><span class="dstat-v">'+v+'</span><span class="dstat-s">'+s+'</span></div>'; }
+/* Solicitudes web: KPI, la lista completa (con desplazamiento interno, más recientes arriba) y el
+   resultado de todas las recibidas (pendientes, aceptadas, finalizadas, rechazadas) para que el panel
+   siempre tenga contenido útil. Sin ninguna, explica cómo llegan y enlaza el diagrama. */
+var PF_WEB_MAX=20;
 function _pfDashWeb(){
   var all=pfWebOrders().slice().sort(function(a,b){ return (toTs(b.web_creado||b.created_at)||0)-(toTs(a.web_creado||a.created_at)||0); });
   var nuevas=all.filter(function(o){ return o.web_nuevo; }).length, rev=all.filter(function(o){ return o.web_revisar&&ordLive(o); }).length;
-  var ws=_pfWebStatus();
-  var list=all.slice(0,4).map(function(o){
-    var tag=o.web_nuevo?'<span class="stbadge" style="color:#4D9FFF">Nueva</span>':(o.web_revisar&&ordLive(o)?'<span class="stbadge" style="color:#F4B740">Revisar</span>':'<span class="stbadge" style="color:'+estColor(o.estado)+'">'+esc(ordState(o))+'</span>');
-    return _pfRi(o,'Web #'+esc(o.web_localizador)+' · '+esc(o.descripcion||'sin descripción'),'<div style="font-weight:700;font-size:13px">'+eur(o.precio_final)+'</div>',tag); }).join('');
-  return '<section class="pf-card pf-dash-web" aria-label="Solicitudes web"><div class="pf-card-h">Solicitudes web</div>'
-    +'<div class="dpan-g pf-dash-kpis">'+_pfStat('Nuevas',nuevas,'sin abrir')+_pfStat('Por revisar',rev,'precio o datos a revisar')+_pfStat('Recibidas',all.length,'en total')+'</div>'
-    +'<div class="pf-dash-list dash-recent">'+(list||'<div class="empty">Aún no ha llegado ninguna solicitud de la web.</div>')+'</div>'
+  var ws=_pfWebStatus(), body;
+  if(all.length){
+    var list=all.slice(0,PF_WEB_MAX).map(function(o){
+      var tag=o.web_nuevo?'<span class="stbadge" style="color:#4D9FFF">Nueva</span>':(o.web_revisar&&ordLive(o)?'<span class="stbadge" style="color:#F4B740">Revisar</span>':'<span class="stbadge" style="color:'+estColor(o.estado)+'">'+esc(ordState(o))+'</span>');
+      var ts=toTs(o.web_creado||o.created_at), f=ts?_fmtDMY(new Date(ts)):'';
+      return _pfRi(o,'Web #'+esc(o.web_localizador)+(f?(' · '+esc(f)):'')+' · '+esc(o.descripcion||'sin descripción'),'<div style="font-weight:700;font-size:13px">'+eur(o.precio_final)+'</div>',tag); }).join('');
+    var c={Pendiente:0,Activo:0,Finalizado:0,Rechazado:0}; all.forEach(function(o){ c[ordState(o)]=(c[ordState(o)]||0)+1; });
+    var acc=c.Activo+c.Finalizado, dec=acc+c.Rechazado, pct=dec?Math.round(acc*100/dec):0;
+    var bar=function(l,n,col){ return '<div class="hb"><span class="name">'+l+'</span><span class="track"><i style="width:'+(n?Math.max(4,Math.round(n*100/all.length)):0)+'%;background:'+col+'"></i></span><span class="val">'+n+'</span></div>'; };
+    body='<div class="pf-dash-list dash-recent" aria-label="Solicitudes recibidas">'+list+'</div>'
+      +'<div class="pf-web-res"><p class="pf-sub pf-today-nexth">Resultado de las '+all.length+(all.length===1?' solicitud':' solicitudes')+(dec?(' · '+pct+' % aceptadas'):'')+'</p>'
+      +'<div class="hbars pf-dash-bars">'+bar('Pendientes',c.Pendiente,estColor('Pendiente'))+bar('Aceptadas',c.Activo,estColor('Activo'))+bar('Finalizadas',c.Finalizado,estColor('Finalizado'))+bar('Rechazadas',c.Rechazado,estColor('Rechazado'))+'</div></div>';
+  } else {
+    body='<div class="pf-dash-list dash-recent"><div class="empty">Aún no ha llegado ninguna solicitud de la web.</div></div>'
+      +'<div class="pf-web-res"><p class="pf-sub pf-today-nexth">Cómo llegan</p>'
+      +'<ol class="pf-how"><li>El cliente envía su solicitud desde <b>silab3d.com</b>.</li><li>Aparece aquí y en Pedidos como <b>Pendiente</b>, marcada como nueva.</li><li>La revisas, envías el presupuesto y, si acepta, la activas.</li></ol></div>';
+  }
+  return '<section class="pf-card pf-dash-web" aria-label="Solicitudes web"><div class="pf-card-h">Solicitudes web'+(nuevas?(' <span class="pf-badge">'+nuevas+'</span>'):'')+'</div>'
+    +'<div class="dpan-g pf-dash-kpis">'+_pfStat('Nuevas',nuevas,'sin abrir')+_pfStat('Por revisar',rev,'precio o datos')+_pfStat('Recibidas',all.length,'en total')+'</div>'
+    +body
     +'<div class="note pf-dash-foot pf-dash-foot--'+ws[0]+'"><span class="pf-dash-dot" aria-hidden="true"></span>'+esc(ws[1])+'</div></section>';
 }
 /* Fecha de entrega según el calendario (la misma que muestra Pedidos): «23/12/2026» o, con tarifa por elegir, «23/12 · ⚡21/12». */
@@ -89,8 +105,10 @@ function _pfKeyOpen(id){ return ' tabindex="0" onclick="openOrder(\''+id+'\')" o
 /* ── Tareas de hoy (desde el Calendario) ──────────────────────────────────────
    Lo mismo que la celda de HOY del Calendario: fases de diseño, testado e impresión
    programadas hoy y las entregas al cliente de hoy, con la fecha de entrega de cada
-   pedido. Si hoy no hay nada, se muestra el próximo día con tareas. */
-var PF_TODAY_MAX=6;
+   pedido. Debajo, como agenda (con desplazamiento interno): los próximos días con tareas
+   y los pedidos pendientes o activos que aún no tienen fechas en el calendario. Así el
+   panel nunca queda medio vacío. */
+var PF_TODAY_MAX=8, PF_AGENDA_MAX=12, PF_AGENDA_DAYS=14, PF_UNPLAN_MAX=8;
 function pfCalTaskMap(){
   var map={}, sched={}; try{ sched=scheduleOrders(); _ordSc=sched; }catch(e){ _ordSc=null; return map; }   /* _ordSc: la misma programación sirve a ordDelivDks */
   function add(k,o){ var a=(map[k]=map[k]||{}); return a[o.id]=a[o.id]||{o:o,ph:[],deliv:false,last:false}; }
@@ -100,6 +118,7 @@ function pfCalTaskMap(){
     (sc.print||[]).forEach(function(k){ var it=add(k,o); if(it.ph.indexOf('i')<0)it.ph.push('i'); });
     var u=_ultimoDiaImpresion(sc); if(u){ var uk=_dk(u); if(map[uk]&&map[uk][o.id])map[uk][o.id].last=true; var e=_entregaDesdeFin(u); if(e)add(_dk(e),o).deliv=true; }
   });
+  map.__sched=sched;
   return map;
 }
 function _pfDayItems(map,dk){ var m=map[dk]||{}, out=Object.keys(m).map(function(k){ return m[k]; });
@@ -107,35 +126,43 @@ function _pfDayItems(map,dk){ var m=map[dk]||{}, out=Object.keys(m).map(function
 function _pfTodayIt(it,dk){ var o=it.o, hoy=todayISO(), due=_pfDueInfo(o), st=ordState(o);
   var fases=it.ph.map(function(p){ return PH_LBL[p]+(p==='i'&&it.last?' (última)':''); });
   if(it.deliv)fases.unshift(dk===hoy?'Entrega al cliente hoy':'Entrega al cliente');
+  if(it.why)fases=[it.why];
   var dueH=due?('<span class="pf-today-due'+(due.late?' is-late':'')+(due.today?' is-today':'')+'" title="Fecha de entrega según el calendario">Entrega '+esc(due.txt)+'</span>'):'';
   return '<li class="pf-today-it" role="button" style="--oc:'+orderColor(o)+'"'+_pfKeyOpen(o.id)+' aria-label="'+escA((o.cliente||'Pedido')+' · '+fases.join(', ')+(due?' · entrega '+due.txt:''))+'">'
     +'<span class="pf-today-t">'+esc(o.cliente||o.number||'Pedido')+(o.urgencia_nivel==='Urgente'?' <span title="Urgente">⚡</span>':'')+'</span>'
     +'<span class="pf-today-d">'+esc(fases.join(' · '))+' · <span title="'+escA(o.descripcion||'')+'">#'+esc(o.number||'')+(o.descripcion?(' '+esc(o.descripcion)):'')+'</span></span>'
     +dueH+_pfChip(st)+'</li>'; }
-function _pfNextDay(map,dk){ return Object.keys(map).filter(function(k){ return k>dk&&Object.keys(map[k]).length; }).sort()[0]||''; }
+function _pfDays(map){ return Object.keys(map).filter(function(k){ return k!=='__sched'&&Object.keys(map[k]).length; }).sort(); }
+function _pfNextDay(map,dk){ return _pfDays(map).filter(function(k){ return k>dk; })[0]||''; }
 function _pfDayLbl(dk){ var t=_fmtFin(_fromDk(dk)); return t.charAt(0).toUpperCase()+t.slice(1); }
 function pfDashOpenDay(dk){ go('cal'); try{ var d=_fromDk(dk); calMonth={y:d.getFullYear(),m:d.getMonth()}; renderCalendar(); calDayInfo(dk); }catch(e){} }
+/* Pedidos vivos (pendientes o activos) sin fechas en el calendario: sin tiempo de producción o fuera del calendario. */
+function _pfUnplanned(map){ var sc=map.__sched||{};
+  return (S.orders||[]).filter(function(o){ var st=ordState(o); return o&&!o.archived&&(st==='Activo'||st==='Pendiente')&&!sc[o.id]; })
+    .sort(function(a,b){ return ((ordState(a)==='Activo')?0:1)-((ordState(b)==='Activo')?0:1)||((toTs(b.created_at)||0)-(toTs(a.created_at)||0)); })
+    .map(function(o){ return {o:o,ph:[],why:(o.prod&&o.cal_off)?'Fuera del calendario':'Sin tiempo de producción'}; }); }
+function _pfGroup(h,cls,lbl,items,dk){ return '<p class="pf-sub pf-today-nexth">'+h+'</p><ul class="pf-today'+(cls?' '+cls:'')+'" aria-label="'+escA(lbl)+'">'+items.map(function(it){ return _pfTodayIt(it,dk); }).join('')+'</ul>'; }
 function _pfDashToday(){
   var hoy=todayISO(), map=pfCalTaskMap(), items=_pfDayItems(map,hoy), d=_fromDk(hoy);
   var cond=(_isSun(d)?['<span class="cd-tag cd-dom">Domingo · solo urgentes</span>']:[]).concat(_daySpecial(hoy).map(function(t){ return '<span class="cd-tag cd-'+t+'">'+esc(CDLBL[t]||t)+'</span>'; }));
-  var body, dkFoot=hoy, more=0;
-  if(items.length){
-    more=Math.max(0,items.length-PF_TODAY_MAX);
-    body='<ul class="pf-today" aria-label="Tareas de hoy">'+items.slice(0,PF_TODAY_MAX).map(function(it){ return _pfTodayIt(it,hoy); }).join('')+'</ul>';
-    /* Con pocas tareas hoy, el hueco se aprovecha con el siguiente día con tareas (sin espacio muerto). */
-    var room=Math.floor(PF_TODAY_MAX/2)-items.length+1, nx=_pfNextDay(map,hoy);
-    if(room>0&&nx){ var nl=_pfDayItems(map,nx).slice(0,room);
-      body+='<p class="pf-sub pf-today-nexth">Siguiente: '+esc(_pfDayLbl(nx))+'</p><ul class="pf-today pf-today--next" aria-label="Tareas del '+escA(_pfDayLbl(nx))+'">'+nl.map(function(it){ return _pfTodayIt(it,nx); }).join('')+'</ul>'; }
-  } else {
-    var next=_pfNextDay(map,hoy);
-    if(next){ var ni=_pfDayItems(map,next); dkFoot=next; more=Math.max(0,ni.length-PF_TODAY_MAX);
-      body='<div class="empty pf-today-empty">Hoy no hay nada programado en el calendario. Próximo día con tareas: <b>'+esc(_pfDayLbl(next))+'</b>.</div>'
-        +'<ul class="pf-today pf-today--next" aria-label="Tareas del '+escA(_pfDayLbl(next))+'">'+ni.slice(0,PF_TODAY_MAX).map(function(it){ return _pfTodayIt(it,next); }).join('')+'</ul>';
-    } else body='<div class="empty pf-today-empty">No hay nada programado en el calendario. Activa un pedido con «Tiempo de producción» para planificar su diseño, testado e impresión.</div>';
-  }
+  var body='', more=Math.max(0,items.length-PF_TODAY_MAX);
+  if(items.length)body+='<ul class="pf-today" aria-label="Tareas de hoy">'+items.slice(0,PF_TODAY_MAX).map(function(it){ return _pfTodayIt(it,hoy); }).join('')+'</ul>';
+  else body+='<p class="pf-today-none">Hoy no hay nada programado en el calendario.</p>';
+  /* Agenda de los próximos días con tareas (hasta 2 semanas vista). */
+  var lim=_dk(_addD(_fromDk(hoy),PF_AGENDA_DAYS)), left=PF_AGENDA_MAX, nDays=0;
+  _pfDays(map).filter(function(k){ return k>hoy&&k<=lim; }).forEach(function(k){ if(left<=0)return;
+    var li=_pfDayItems(map,k).slice(0,left); left-=li.length; nDays++;
+    body+=_pfGroup(esc(_pfDayLbl(k)),'pf-today--next','Tareas del '+_pfDayLbl(k),li,k); });
+  var un=_pfUnplanned(map);
+  if(un.length)body+=_pfGroup('Sin fechas en el calendario <span class="pf-badge">'+un.length+'</span>','pf-today--unplanned','Pedidos sin fechas en el calendario',un.slice(0,PF_UNPLAN_MAX),hoy);
+  if(!items.length&&!nDays&&!un.length)body='<p class="pf-today-none">No hay pedidos pendientes ni activos.</p>'
+    +'<p class="pf-sub pf-today-nexth">Cómo se planifica</p>'
+    +'<ol class="pf-how"><li>Guarda el pedido desde la <b>Calculadora</b> (o llega solo desde la web).</li><li>En el pedido, indica su <b>tiempo de producción</b>: diseño, testado e impresión.</li><li>El <b>Calendario</b> reparte las fases y calcula su fecha de entrega; las de cada día salen aquí.</li></ol>';
+  var nx=_pfNextDay(map,hoy), dkFoot=items.length?hoy:(nx||hoy);
   return '<section class="pf-card pf-dash-today" aria-label="Tareas de hoy"><div class="pf-card-h">Tareas de hoy'+(items.length?(' <span class="pf-badge">'+items.length+'</span>'):'')+'</div>'
-    +'<p class="pf-sub">'+esc(_pfDayLbl(hoy))+(cond.length?(' '+cond.join(' ')):'')+'</p>'+body
-    +'<div class="pf-dash-foot"><button type="button" class="btn ghost pf-btn pf-btn--ghost" onclick="pfDashOpenDay(\''+dkFoot+'\')">'+(more?('Ver '+more+' más en el calendario'):(dkFoot===hoy?'Ver el día en el calendario':'Ver ese día en el calendario'))+'</button></div></section>';
+    +'<p class="pf-sub">'+esc(_pfDayLbl(hoy))+(cond.length?(' '+cond.join(' ')):'')+'</p>'
+    +'<div class="pf-today-body">'+body+'</div>'
+    +'<div class="pf-dash-foot"><button type="button" class="btn ghost pf-btn pf-btn--ghost" onclick="pfDashOpenDay(\''+dkFoot+'\')">'+(more?('Ver '+more+' más en el calendario'):(dkFoot===hoy?'Ver hoy en el calendario':'Ver el próximo día en el calendario'))+'</button></div></section>';
 }
 
 /* ── Pedidos activos: timeline del paso actual ────────────────────────────────

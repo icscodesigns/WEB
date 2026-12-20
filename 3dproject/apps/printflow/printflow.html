@@ -20,7 +20,6 @@
 <header class="pf-top">
   <span class="pf-brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg><span class="pf-brand-n">PrintFlow</span></span>
   <button type="button" class="pf-btn pf-btn--ghost pf-back" onclick="dpHome()" title="Volver a 3DProject"><svg width="12" height="12" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M8 2.5L3.5 6.5L8 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>3DProject</span></button>
-  <h1 class="pf-vtitle" id="vtitle">Dashboard</h1>
   <button type="button" class="pf-btn pf-btn--ghost pf-icon-btn" onclick="window.DPHelp&&DPHelp.open()" title="Cómo usar esta app" aria-label="Ayuda"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.2-2.7 4"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg></button>
   <button type="button" class="pf-btn pf-btn--ghost pf-icon-btn" id="dpThemeBtn" onclick="dpToggleTheme()" title="Cambiar tema" aria-label="Cambiar tema"></button>
 </header>
@@ -921,7 +920,7 @@ function _calcFormHTML(c,sinUtil){
 }
 function renderCalc(){
   document.getElementById('view').innerHTML=
-   '<div class="calc-top"><div><div class="h1">Calculadora de presupuesto</div><div class="h-sub">Réplica fiel de la calculadora de referencia: mismos factores y misma fórmula de precio.</div></div>'
+   '<div class="calc-top"><div><div class="h1" role="heading" aria-level="1">Calculadora de presupuesto</div><div class="h-sub">Calcula el precio de un trabajo con tus impresoras, materiales y tarifas, y guárdalo como pedido o descarga su PDF.</div></div>'
    +'<button type="button" class="btn calc-new" title="Vaciar el formulario y empezar un presupuesto nuevo" onclick="calcNuevo()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Nuevo pedido</button></div>'
    +calcLayoutHTML(S.calc_state,'resultBox');
   calcMarkEmpty();
@@ -1558,7 +1557,7 @@ function renderCalendar(){
   var MON=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   var y=calMonth.y, m=calMonth.m, first=new Date(y,m,1), startW=(first.getDay()+6)%7, dim=new Date(y,m+1,0).getDate(), todayK=_dk(new Date());
   var nSched=Object.keys(sched).length;
-  var h='<div class="h1" style="display:flex;align-items:center;gap:10px">Calendario de producción<button class="cal-info-btn" title="Reglas de tiempos de producción" onclick="calInfo()">i</button></div><div class="h-sub">Programación automática de tus pedidos: días de diseño, testado e impresión. Se saltan domingos y días especiales, salvo en tarifa urgente, que sí trabaja en domingo. El fin de producción es el último día de impresión y la entrega, el día hábil siguiente (nunca domingo ni vacaciones).</div>';
+  var h='<div class="h1" role="heading" aria-level="1" style="display:flex;align-items:center;gap:10px">Calendario de producción<button class="cal-info-btn" title="Reglas de tiempos de producción" onclick="calInfo()">i</button></div><div class="h-sub">Programación automática de tus pedidos: días de diseño, testado e impresión. Se saltan domingos y días especiales, salvo en tarifa urgente, que sí trabaja en domingo. El fin de producción es el último día de impresión y la entrega, el día hábil siguiente (nunca domingo ni vacaciones).</div>';
   h+='<div class="cal-top"><div class="cal-nav"><button class="btn ghost" onclick="calShift(-1)">‹</button>'
     +'<div class="cal-title">'+MON[m].charAt(0).toUpperCase()+MON[m].slice(1)+' '+y+'</div>'
     +'<button class="btn ghost" onclick="calShift(1)">›</button><button class="btn ghost" onclick="calToday()">Hoy</button></div>'
@@ -1832,7 +1831,7 @@ function renderOrders(){
   var body=ordBodyHTML();
   var sortSel='<select class="selx ord-sortsel" onchange="setOrdSort(this.value)">'+[['fecha','Fecha de creación'],['cliente','Cliente'],['numero','Nº de pedido'],['precio','Precio']].map(function(p){return '<option value="'+p[0]+'"'+(ordSort===p[0]?' selected':'')+'>'+p[1]+'</option>';}).join('')+'</select>';
   document.getElementById('view').innerHTML=
-    '<div class="h1">Pedidos</div><div class="h-sub">Pulsa el icono de la izquierda de un pedido para cambiar su estado (los iconos de los recuentos son la leyenda). Pulsa el pedido para ver y editar todos sus parámetros.</div>'
+    '<div class="h1" role="heading" aria-level="1">Pedidos</div><div class="h-sub">Pulsa el icono de la izquierda de un pedido para cambiar su estado (los iconos de los recuentos son la leyenda). Pulsa el pedido para ver y editar todos sus parámetros.</div>'
     +stats
     +rems
     +'<div class="ord-toolbar" style="flex-wrap:wrap;gap:8px"><input class="inp ord-search" placeholder="Buscar nº, cliente o descripción…" value="'+esc(ordQ)+'" oninput="ordSearch(this.value)">'
@@ -1896,7 +1895,7 @@ function renderStats(){
     .map(function(r){return '<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--t2)">'+r[0]+'</span><b>'+r[1]+'</b></div>';}).join('');
   var pmRows=pmList.length?pmList.map(function(p){return '<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px"><span>'+esc(p[0])+'</span><b style="color:#34D399">'+f(p[1])+'</b></div>';}).join(''):'<div class="empty" style="padding:16px">Sin ingresos este mes.</div>';
   document.getElementById('view').innerHTML=
-    '<div class="h1">Estadísticas</div><div class="h-sub">Resumen financiero y de producción. Los importes financieros cuentan solo pedidos aceptados.</div>'
+    '<div class="h1" role="heading" aria-level="1">Estadísticas</div><div class="h-sub">Resumen financiero y de producción. Los importes financieros cuentan solo pedidos aceptados.</div>'
     +'<div class="ord-toolbar" style="flex-wrap:wrap;gap:8px"><span class="lbl" style="margin:0">Período</span>'
       +'<input class="inp" type="date" style="max-width:150px" value="'+esc(statF.from)+'" onchange="statSetFrom(this.value)">'
       +'<span style="color:var(--t3)">→</span>'
@@ -2685,12 +2684,12 @@ function renderDash(){
   }).join(''):'<div class="empty">No hay pedidos registrados.</div>';
   var _fd=function(t){ return new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'}); };
   document.getElementById('view').innerHTML=
-   '<div class="h1">Dashboard</div><div class="h-sub">'+esc(new Date().toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'}))+'</div>'
+   '<div class="h1" role="heading" aria-level="1">Dashboard</div><div class="h-sub">'+esc(new Date().toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'}))+'</div>'
    +'<div class="dpans">'+dashPanelHTML('Últimos 30 días',_fd(monthAgo)+' – '+_fd(now),m30)+dashPanelHTML('Año '+new Date().getFullYear(),'desde el 1 de enero',yr)+'</div>'
    +pfDashExtraHTML()
    +subsHTML()
-   +'<div class="card-h" style="margin:22px 0 10px">Cajón de ahorro<button type="button" class="cal-info-btn" title="Cómo funciona el cajón de ahorro" aria-label="Información del cajón de ahorro" onclick="cajonInfo()">i</button></div>'+cajonHTML()
-   +'<div class="card-h" style="margin:22px 0 10px">Actividad reciente</div><div class="card dash-recent">'+recentHTML+'</div>';
+   +'<div class="card-h pf-sec-h">Cajón de ahorro<button type="button" class="cal-info-btn" title="Cómo funciona el cajón de ahorro" aria-label="Información del cajón de ahorro" onclick="cajonInfo()">i</button></div>'+cajonHTML()
+   +'<div class="card-h pf-sec-h">Actividad reciente</div><div class="card dash-recent">'+recentHTML+'</div>';
 }
 
 /* (La pestaña «Clientes» se eliminó: S.clients se conserva en los datos guardados pero ya no se usa ni se rellena.) */
@@ -2739,7 +2738,7 @@ function renderCatalog(){
      +'<div class="cat-foot"><span><b>'+list.length+'</b> producto'+(list.length===1?'':'s')+(catQ?' de '+all.length:'')+'</span><span>Precio estimado acumulado: <b>'+eur(tot)+'</b></span></div>'
    : '<div class="empty">'+(catQ?'Ningún producto coincide con la búsqueda.':'Aún no hay productos en el catálogo. Añade el primero con «＋ Nuevo producto».')+'</div>';
   document.getElementById('view').innerHTML=
-   '<div class="h1">Catálogo</div><div class="h-sub">Tus productos con sus medidas y precio estimado de referencia.</div>'
+   '<div class="h1" role="heading" aria-level="1">Catálogo</div><div class="h-sub">Tus productos con sus medidas y precio estimado de referencia.</div>'
    +'<div class="ord-toolbar"><input class="inp ord-search" placeholder="Buscar producto…" value="'+esc(catQ)+'" oninput="catSearch(this.value)"><span class="sp"></span><button class="btn" onclick="newProduct()">＋ Nuevo producto</button></div>'
    +'<div class="card">'+body+'</div>';
 }
@@ -3466,7 +3465,7 @@ function renderPurge(){
     matrix='<div class="card" style="overflow:auto"><div class="card-h">Volúmenes de purga (mm³) · fila = origen, columna = destino</div><table class="pm-table"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
   } else { matrix='<div class="card"><div class="empty">Activa al menos 2 colores para ver la matriz.</div></div>'; }
   document.getElementById('view').innerHTML=
-    '<div class="h1">Matriz de purga</div><div class="h-sub">Volumen de purga entre colores para impresión multicolor (AMS/MMU), por impresora.</div>'
+    '<div class="h1" role="heading" aria-level="1">Matriz de purga</div><div class="h-sub">Volumen de purga entre colores para impresión multicolor (AMS/MMU), por impresora.</div>'
     +'<div class="ord-toolbar"><label class="lbl" style="margin:0 8px 0 0">Impresora</label><select class="selx" style="max-width:260px" onchange="purgeSetPrinter(this.value)">'+prOpts+'</select></div>'
     +'<div class="card"><div class="card-h">Colores en uso (toca para activar)</div><div class="pm-chips">'+chips+'<span class="pm-add"><input class="inp" id="pm-newc" placeholder="Nuevo color" style="width:130px;padding:6px 9px"><button class="btn ghost" onclick="purgeAddColor()">＋</button></span></div></div>'
     +matrix;
