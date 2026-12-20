@@ -176,7 +176,7 @@
       : '<aside class="fac-side pf-card" aria-label="Documentos"><div class="fac-btree"></div></aside>';
     return '<div class="fac">'
       +'<div class="fac-bar">'
-        +'<div class="fac-bar-t"><h1 class="pf-h1">Facturación</h1><p class="pf-sub">Recibos y presupuestos con su PDF, como en 3DBilling.</p></div>'
+        +'<div class="fac-bar-t"><h1 class="pf-h1">Facturación</h1><p class="pf-sub">Recibos y presupuestos con su PDF.</p></div>'
         +'<div class="fac-bar-a">'
           +'<button type="button" class="pf-btn pf-btn--ghost fac-doc-only" data-act="dup" title="Duplicar">'+IC_DUP+'<span>Duplicar</span></button>'
           +'<button type="button" class="pf-btn pf-btn--ghost fac-doc-only" data-act="pdf" title="Abrir el documento en PDF">'+IC_PDF+'<span>PDF</span></button>'
@@ -241,8 +241,9 @@
   }
   function logoHTML(p){
     if(p&&p.logo){ return '<img src="'+p.logo+'" alt="logo">'; }
-    return '<img src="logo.png" alt="logo" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'flex\'">'
-      +'<span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;color:#bbb">'
+    /* 3DBilling pide logo.png (no existe en el repositorio) y, al fallar, muestra este mismo SVG:
+       aquí se pinta directamente el SVG, sin petición, con el mismo resultado en pantalla y en el PDF. */
+    return '<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#bbb">'
       +'<svg width="58" height="58" viewBox="0 0 64 64" fill="none" stroke="#1a1a1a" stroke-width="2"><path d="M8 16H24M40 16h16M8 16v32M56 16v32M20 28h12M36 28h8M22 22h20v12l-6 6h-8l-6-6zM30 12h4v10h-4zM28 44h8M30 44l2 4 2-4M8 48h22l-6-6M56 48H40l-6 6"/></svg></span>';
   }
   function phrasesHTML(r){
