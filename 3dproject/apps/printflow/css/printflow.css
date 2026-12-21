@@ -2745,7 +2745,7 @@ html[data-theme=light] .fac-ch-p>b,html[data-theme=light] .fac-ch-k--p::before{b
 /* 13.2 (C6) Más aire sobre los primeros botones */
 .pf-top{padding-top:22px}
 @media (max-width:760px){ .pf-top{padding-top:18px} }
-@media (max-height:520px) and (min-width:560px){ .pf-top{padding-top:12px} }
+@media (max-height:520px) and (min-width:560px){ .pf-top{padding-top:18px} }
 /* 13.3 (C2) La barra de pestañas no cambia de anchura ni de posición entre vistas: la insignia de una pestaña se superpone
    en su esquina (no ocupa sitio en la fila) */
 .pf-tab>.pf-badge{position:absolute;top:1px;right:1px;min-width:18px;height:18px;padding:0 5px;font-size:10.5px;box-shadow:0 0 0 2px var(--pf-card-solid);z-index:1;pointer-events:none}
@@ -2786,6 +2786,8 @@ html{scrollbar-gutter:stable}
   .grid2.calcF>.calc-prod{grid-area:prod;grid-column:auto}
   .calcF .res{grid-area:res;margin:0}
   .calcF .util-card{grid-area:util;margin:0}
+  /* misma línea superior que «Tiempo de producción»: gana a cualquier margin-top suelto de .card / .util-card */
+  .pf #view .grid2.calcF .util-card,.pf #view .grid2.calcF .res,.pf #view .grid2.calcF>.calc-prod,.pf #view .grid2.calcF>.calc-form{margin-top:0}
 }
 html[data-theme=light] .pb-off-msg{background:#F3F5FA;box-shadow:0 8px 28px rgba(16,24,40,.14)}
 
@@ -2864,3 +2866,37 @@ html[data-theme=light] .pf-info-pop{background:#FFFFFF;box-shadow:0 18px 48px rg
 .pf-cfg-group>.fold:nth-last-child(2):nth-child(odd){grid-column:1/-1}
 .pf-cfg-group :is(.pf-card-h,.fold-h){min-height:26px}
 .pf-cfg-group .fold-h{min-height:56px}
+
+/* 13.6 (C8) Configuración › PDF y marca: misma rejilla que las demás subpestañas (2 columnas iguales desde 1000 px, huecos --pf-gap,
+   paneles con el mismo radio y padding). Las tarjetas del editor y la vista previa son celdas de la rejilla; la vista previa mide lo
+   que su contenido (no se estira) y acompaña al desplazarse (sticky), así no queda un panel con hueco debajo del PDF de ejemplo. */
+.pf-cfg-group>.tpl-root{grid-column:1/-1}
+.tpl-root .tpl-grid{gap:var(--pf-gap)}
+.tpl-root .tpl-main{display:flex;flex-direction:column;gap:var(--pf-gap)}
+.tpl-root .tpl-main>*{margin:0}
+.tpl-root :is(.tpl-main>.card,.tpl-aside){border-radius:var(--r-xl);padding:var(--pf-p1)}
+.tpl-root .tpl-main>.card .card-h{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t2)}
+.tpl-root .tpl-aside-tg{font-size:12px;letter-spacing:.08em}
+.tpl-root>.h-sub{margin:0 0 var(--pf-gap)}
+.tpl-root .tpl-tabs{margin:0 0 var(--pf-gap)}
+@media (min-width:1000px){
+  .tpl-root .tpl-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .tpl-root .tpl-main{display:contents}
+  .tpl-root .tpl-main>*{min-width:0;container-type:inline-size}
+  .tpl-root .tpl-main>.tpl-tokc{grid-column:1/-1}
+  .tpl-root .tpl-main>.card:not(.tpl-tokc){align-self:stretch;display:flex;flex-direction:column}
+  .tpl-root .tpl-main>.card:first-child:not(.tpl-tokc){grid-column:1;grid-row:1}
+  .tpl-root .tpl-aside{grid-column:2;grid-row:1;order:0;align-self:stretch;position:static;max-height:none;overflow:visible}
+  .tpl-root .tpl-aside-b{max-height:calc(100vh - var(--pf-tabs-h,0px) - 130px);overflow:auto}
+  /* PDF de cliente: Frases ocupa la columna izquierda (2 filas); a la derecha, vista previa y Presets; Textos fijos a todo el ancho */
+  .tpl-root .tpl-main:has(#tplPrl)>:nth-child(1){grid-column:1;grid-row:1/span 2}
+  .tpl-root .tpl-main:has(#tplPrl)>:nth-child(2){grid-column:2;grid-row:2}
+  .tpl-root .tpl-main:has(#tplPrl)>:nth-child(3){grid-column:1/-1;grid-row:3}
+  .tpl-root .tpl-main:not(:has(#tplPrl))>.card:first-child:not(.tpl-tokc){justify-content:space-between;gap:14px}
+  .tpl-root .tpl-list{flex:1 1 auto}
+  .tpl-root .tpl-list>.tpl-ph{flex:1 1 auto;display:flex;flex-direction:column}
+  .tpl-root .tpl-list>.tpl-ph>.tpl-ta{flex:1 1 auto}
+  /* Presets: el aviso «aún no hay presets» reparte el alto sobrante con el cuadro de nombre abajo */
+  .tpl-root #tplPrl{flex:1 1 auto;display:flex;flex-direction:column}
+  .tpl-root #tplPrl>.tpl-empty{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:16px 18px}
+}
