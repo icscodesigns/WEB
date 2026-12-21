@@ -2978,3 +2978,9 @@ html[data-theme=light] .ord-web{color:#164C93}
   .pf .ord-toolbar>.btn{flex:1 1 0}
   .pf .ord-toolbar>.sp{display:none}
 }
+
+/* Calculadora: las etiquetas con texto de ayuda (.prod-src) pasan la ayuda a una segunda línea
+   en vez de cortarla; los campos de la misma fila siguen alineados abajo. */
+.calcF .pj-g{align-items:end}
+.calcF .lbl:has(>.prod-src){white-space:normal;overflow:visible;text-overflow:clip}
+.calcF .lbl>.prod-src{display:inline;white-space:normal}

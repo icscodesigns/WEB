@@ -133,3 +133,23 @@ html.pf-skin .pf-skin-tgl{color:var(--ac,#4D9FFF)}
 @media (prefers-reduced-motion:reduce){
   html.pf-skin *{transition:none !important}
 }
+
+/* ── Espacio en la barra superior (con o sin diseño PrintFlow): el conmutador añade un botón ── */
+@media (max-width:1180px){ #topbar .btn-label{display:none} }
+@media (max-width:400px){
+  .appbar{gap:6px !important;padding:0 8px !important}
+  .appbar :is(.ib,.ab-theme,.pf-skin-tgl,.ab-ic-btn){width:32px !important;min-width:32px;height:32px !important}
+  .appbar .ab-back>span,.appbar .ab-back{font-size:0 !important}
+  .appbar .ab-back svg{width:12px;height:12px}
+  .appbar .save b{display:none}
+}
+@media (max-width:360px){
+  .appbar{gap:4px !important}
+  .appbar>.chip{display:none !important}
+}
+@media (max-width:430px){
+  #topbar .tb-btn{width:30px !important;min-width:30px !important;height:30px !important;padding:0 !important}
+  #topbar .tb-btn svg{width:14px;height:14px}
+}
+@media (max-width:400px){ #topbar{gap:3px !important;padding:0 6px !important} #topbar .tb-chip-pl{display:none !important} }
+@media (max-width:340px){ #topbar .tb-btn{width:26px !important;min-width:26px !important;height:28px !important} #topbar{gap:2px !important;padding:0 4px !important} }

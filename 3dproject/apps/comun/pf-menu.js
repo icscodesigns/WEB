@@ -19,7 +19,15 @@
     panel.appendChild(dentro);
     nav.insertBefore(btn, nav.firstChild); nav.appendChild(panel);
 
-    function movil() { return window.matchMedia('(max-width:760px)').matches; }
+    var html = document.documentElement, MQ = window.matchMedia('(max-width:760px)');
+    function movil() { return html.classList.contains('pfm-dd'); }
+    // desplegable en móvil o si las pestañas no caben en una fila (sin cortes a ningún ancho)
+    function decidir() {
+      var antes = movil(), dd = MQ.matches;
+      if (!dd) { html.classList.remove('pfm-dd'); dd = nav.scrollWidth > nav.clientWidth + 1; }
+      html.classList.toggle('pfm-dd', dd);
+      if (antes !== dd) abrir(false);
+    }
     function pintar() {
       var act = nav.querySelector('.pf-tab[aria-current=page]') || nav.querySelector('.pf-tab.is-active') || tabs[0];
       var svg = act.querySelector('svg'), l = act.querySelector('.pf-tab-l');
@@ -43,7 +51,8 @@
     tabs.forEach(function (t) { t.addEventListener('click', function () { if (movil()) abrir(false); }); });
     document.addEventListener('click', function (e) { if (nav.classList.contains('pfm-open') && !nav.contains(e.target)) abrir(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('pfm-open')) { abrir(false); btn.focus(); } });
-    window.matchMedia('(max-width:760px)').addEventListener('change', function () { abrir(false); });
+    var _dT = 0; window.addEventListener('resize', function () { cancelAnimationFrame(_dT); _dT = requestAnimationFrame(decidir); });
+    decidir(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(decidir);
     new MutationObserver(function (ms) { if (ms.some(function (m) { return !btn.contains(m.target); })) pintar(); }).observe(nav, { subtree: true, attributes: true, childList: true, characterData: true, attributeFilter: ['class', 'aria-current', 'hidden'] });
     abrir(false); pintar();
 
