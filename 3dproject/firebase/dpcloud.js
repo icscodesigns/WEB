@@ -32,6 +32,12 @@ const ready = new Promise((resolve) => {
     const unsub = onAuthStateChanged(auth, () => { unsub(); resolve(); });
   });
 });
+// Avisa a la portada de 3DProject (si la app va dentro de su visor) de que Firebase ya ha
+// cargado: la animación de carga dura como mínimo 1 s y termina con este aviso.
+ready.then(() => {
+  window.__dpFirebaseListo = true;
+  if (window.self !== window.top) { try { window.parent.postMessage({ __dp3: true, type: "appReady" }, "*"); } catch (e) {} }
+});
 
 // ── utilidades ──
 function genCode() {

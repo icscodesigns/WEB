@@ -546,9 +546,8 @@ body::after {
   background: var(--bg);
 }
 
-/* Cortina de apertura: el arranque de cada app enseña medio segundo el aviso
-   "Cargando tus datos…" de Firebase. Se tapa con una animación de la misma
-   duración, en el color de la app que se está abriendo. */
+/* Cortina de apertura («cristal líquido»): tapa el arranque de cada app, en su color,
+   durante 1 s como mínimo y hasta que la app avisa de que Firebase ha cargado. */
 .vload {
   --vload-t: 1s;
   position: absolute; inset: 0; z-index: 5;
@@ -556,33 +555,37 @@ body::after {
   background: var(--bg);
 }
 .vload.on { display: flex; }
-.vload.out { animation: vloadOut .2s ease forwards; }
+.vload.on > * { animation: vloadIn .35s cubic-bezier(.22,1,.36,1) both; }
+.vload.out { animation: vloadOut .26s ease-in forwards; }
+.vload.out .vload-mark { animation: vloadUp .26s ease-in forwards; }
+/* Cristal líquido: el icono es un vaso que se llena con el color de la app mientras carga;
+   al conectar con Firebase se llena del todo y la animación se disuelve. */
 .vload-mark {
-  position: relative; width: 68px; height: 68px; border-radius: 21px;
+  position: relative; width: 68px; height: 68px; border-radius: 21px; overflow: hidden; isolation: isolate;
   display: flex; align-items: center; justify-content: center;
   background: var(--vload-bg, rgba(255,255,255,.06));
   border: 1px solid var(--vload-bd, rgba(255,255,255,.14));
-  animation: vloadPop .5s cubic-bezier(.2,.9,.3,1) both;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
 }
-.vload-mark svg { width: 30px; height: 30px; }
-.vload-mark::after {
-  content: ''; position: absolute; inset: 0; border-radius: 21px;
-  animation: vloadHalo .5s ease-out 2 both;
-}
-.vload-name { font-size: 13px; font-weight: 600; letter-spacing: .2px; color: var(--t2);
-  animation: vloadName .5s ease both; }
-.vload-bar { width: 140px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.09); overflow: hidden; }
-[data-theme=light] .vload-bar { background: rgba(0,0,0,.08); }
-.vload-bar span { display: block; height: 100%; border-radius: 2px;
-  background: var(--vload-c, var(--t1)); transform-origin: left;
-  animation: vloadFill var(--vload-t) cubic-bezier(.35,0,.15,1) both; }
-@keyframes vloadFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes vloadPop { 0% { opacity: 0; transform: scale(.72); } 60% { opacity: 1; transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
-@keyframes vloadHalo { 0% { box-shadow: 0 0 0 0 var(--vload-c); opacity: .5; } 100% { box-shadow: 0 0 0 28px var(--vload-c); opacity: 0; } }
-@keyframes vloadName { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: .9; transform: translateY(0); } }
+.vload-ico { position: relative; z-index: 2; display: flex; }
+.vload-ico svg { width: 30px; height: 30px; }
+.vload-liq { position: absolute; inset: 0; z-index: 1; }
+.vload-liq b { position: absolute; left: -60%; width: 220%; height: 220%; top: 100%; border-radius: 42%;
+  background: var(--vload-c, #4D9FFF); opacity: .38;
+  animation: vloadRise 1s cubic-bezier(.22,1,.36,1) forwards, vloadSpin 3.2s linear infinite; }
+.vload-liq b + b { opacity: .22; border-radius: 38%; animation-duration: 1s, 4.6s; }
+.vload.full .vload-liq b { animation: vloadFill .25s ease-out forwards, vloadSpin 3.2s linear infinite; }
+.vload-name { font-size: 14px; font-weight: 600; letter-spacing: .2px; color: var(--t1); }
+.vload-st { font-size: 12px; color: var(--t3, var(--t2)); min-height: 16px; margin-top: -10px; }
+@keyframes vloadIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes vloadRise { to { top: 38%; } }
+@keyframes vloadSpin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes vloadFill { from { top: 38%; } to { top: -70%; } }
+@keyframes vloadUp { to { transform: scale(1.04); } }
 @keyframes vloadOut { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) {
-  .vload-mark, .vload-mark::after, .vload-bar span, .vload-name { animation-duration: .01s; }
+  .vload.on > *, .vload-liq b { animation: none !important; }
+  .vload-liq b { top: 38%; }
 }
 
 /* ── Animations ── */
@@ -1429,9 +1432,9 @@ body:not(.dp-authed) .dp-push{display:none}
   <div class="vframe-wrap">
     <iframe class="vframe" id="v-frame" title="Aplicación" src="about:blank" allow="clipboard-read; clipboard-write"></iframe>
     <div class="vload" id="v-load" aria-hidden="true">
-      <div class="vload-mark" id="v-load-mark"></div>
+      <div class="vload-mark"><div class="vload-liq"><b></b><b></b></div><span class="vload-ico" id="v-load-mark"></span></div>
       <div class="vload-name" id="v-load-name"></div>
-      <div class="vload-bar"><span></span></div>
+      <div class="vload-st" id="v-load-st"></div>
     </div>
   </div>
 </div>
@@ -1576,30 +1579,66 @@ const APP_VER = '20261214-2030';
 
 /* La cortina dura lo mismo que el aviso que oculta (~0,5 s) y se va con un
    fundido corto; si la app tarda más, aparecerá su propio aviso al retirarse. */
-const VLOAD_MS = 1000;
-let _vloadT = null;
+/* La animación de carga dura como mínimo VLOAD_MS y termina cuando la app avisa de que Firebase
+   ha cargado (mensaje appReady de firebase/dpcloud.js). Las apps sin Firebase terminan al cargar
+   la página. Tope de seguridad: VLOAD_MAX. */
+const VLOAD_MS = 1000, VLOAD_MAX = 12000;
+let _vloadT = null, _vload = null;
 function showVLoad(a) {
   const ov = document.getElementById('v-load');
   if (!ov) return;
-  const mark = document.getElementById('v-load-mark'), name = document.getElementById('v-load-name');
+  const mark = document.getElementById('v-load-mark'), name = document.getElementById('v-load-name'), st = document.getElementById('v-load-st');
   ov.style.setProperty('--vload-c', a.color);
   ov.style.setProperty('--vload-bg', a.bg || 'rgba(255,255,255,.06)');
   ov.style.setProperty('--vload-bd', a.border || 'rgba(255,255,255,.14)');
   if (mark) mark.innerHTML = a.svg || '';
   if (name) name.textContent = a.name || '';
+  if (st) st.textContent = 'Abriendo…';
   clearTimeout(_vloadT);
-  ov.classList.remove('out');
+  ov.classList.remove('out', 'full');
   // reinicia las animaciones aunque se abra la misma app dos veces seguidas
   ov.classList.remove('on'); void ov.offsetWidth; ov.classList.add('on');
-  _vloadT = setTimeout(() => {
-    ov.classList.add('out');
-    _vloadT = setTimeout(() => { ov.classList.remove('on', 'out'); }, 220);
-  }, VLOAD_MS);
+  const v = _vload = { t0: Date.now(), listo: false, fin: false };
+  setTimeout(() => { if (_vload === v && !v.fin && !v.listo && st) st.textContent = 'Conectando con tu cuenta…'; }, VLOAD_MS);
+  _vloadT = setTimeout(() => vloadListo(v), VLOAD_MAX);
 }
+function vloadListo(v) {
+  v = v || _vload; if (!v || v !== _vload || v.listo) return;
+  v.listo = true;
+  const espera = Math.max(0, VLOAD_MS - (Date.now() - v.t0));
+  clearTimeout(_vloadT);
+  _vloadT = setTimeout(() => {
+    const ov = document.getElementById('v-load'); if (!ov || v !== _vload) return;
+    v.fin = true; ov.classList.add('full');
+    _vloadT = setTimeout(() => {
+      ov.classList.add('out');
+      _vloadT = setTimeout(() => { ov.classList.remove('on', 'out', 'full'); }, 270);
+    }, 230);
+  }, espera);
+}
+window.addEventListener('message', function (e) {
+  const d = e.data, f = document.getElementById('v-frame');
+  if (d && d.__dp3 && d.type === 'appReady' && f && e.source === f.contentWindow) vloadListo();
+});
+(function () {
+  const f = document.getElementById('v-frame'); if (!f) return;
+  f.addEventListener('load', function () {
+    if (!_vload || _vload.listo || !f.src || f.src === 'about:blank') return;
+    // sin Firebase en la app (o ya cargado): termina ahora; con Firebase, espera su aviso
+    let w = null; try { w = f.contentWindow; } catch (e) {}
+    let usa = false; try { usa = !!(w && w.document && w.document.querySelector('script[src*="dpcloud.js"]')); } catch (e) {}
+    let ya = false; try { ya = !!(w && w.__dpFirebaseListo); } catch (e) {}
+    if (!usa || ya) { vloadListo(); return; }
+    // respaldo si el navegador aún guarda un dpcloud.js anterior que no avisa: su promesa ready
+    const v = _vload;
+    try { if (w.DPCloud && w.DPCloud.ready) w.DPCloud.ready.then(function () { if (_vload === v) vloadListo(); }); } catch (e) {}
+  });
+})();
+
 function hideVLoad() {
   const ov = document.getElementById('v-load');
-  clearTimeout(_vloadT);
-  if (ov) ov.classList.remove('on', 'out');
+  clearTimeout(_vloadT); _vload = null;
+  if (ov) ov.classList.remove('on', 'out', 'full');
 }
 
 function launchApp(id) {
