@@ -1567,7 +1567,7 @@ function renderCalendar(){
   var y=calMonth.y, m=calMonth.m, first=new Date(y,m,1), startW=(first.getDay()+6)%7, dim=new Date(y,m+1,0).getDate(), todayK=_dk(new Date());
   var nSched=Object.keys(sched).length;
   var h='<div class="h1" role="heading" aria-level="1" style="display:flex;align-items:center;gap:10px">Calendario de producción'+pfInfoHTML('Compatibilidad de fases · técnico vs artístico',calMatrixCard(),'Compatibilidad de fases y reglas de producción')+'</div><div class="h-sub">Programación automática de tus pedidos: días de diseño, testado e impresión. Se saltan domingos y días especiales, salvo en tarifa urgente, que sí trabaja en domingo. El fin de producción es el último día de impresión y la entrega, el día hábil siguiente (nunca domingo ni vacaciones).</div>';
-  h+='<div class="cal-top"><div class="cal-nav"><button class="btn ghost" onclick="calShift(-1)">‹</button>'
+  h+='<div class="card cal-card"><div class="cal-top"><div class="cal-nav"><button class="btn ghost" onclick="calShift(-1)">‹</button>'
     +'<div class="cal-title">'+MON[m].charAt(0).toUpperCase()+MON[m].slice(1)+' '+y+'</div>'
     +'<button class="btn ghost" onclick="calShift(1)">›</button><button class="btn ghost" onclick="calToday()">Hoy</button></div>'
     +'</div>';
@@ -1585,7 +1585,7 @@ function renderCalendar(){
     h+='<div class="cal-cell'+(sun?' cal-sun':'')+(spd.length?' cal-hassp':'')+(k===todayK?' cal-today':'')+'" data-dk="'+k+'" title="Ver las condiciones y los pedidos de este día" onmousedown="calDragStart(event,\''+k+'\')" onmouseenter="calDragOver(\''+k+'\')"><div class="cal-drow"><span class="cal-dn">'+day+'</span>'+badges+'</div>'+chips+'</div>';
   }
   h+='</div>';
-  h+='<div class="cal-key">'+_calLegendHTML(false)+'</div>';
+  h+='<div class="cal-key">'+_calLegendHTML(false)+'</div></div>';
   /* «Pedidos programados»: solo los pedidos ACTIVOS (pestaña Pedidos) que tienen programación. */
   var ids={}, ol=[]; (S.orders||[]).forEach(function(o){ if(sched[o.id]&&!ids[o.id]&&ordState(o)==='Activo'){ids[o.id]=1;ol.push(o);} });
   var _olH='';

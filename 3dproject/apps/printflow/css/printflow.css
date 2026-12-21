@@ -2909,3 +2909,40 @@ html[data-theme=light] .pf-info-pop{background:#FFFFFF;box-shadow:0 18px 48px rg
   .tpl-root #tplPrl{flex:1 1 auto;display:flex;flex-direction:column}
   .tpl-root #tplPrl>.tpl-empty{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:16px 18px}
 }
+
+/* ===== Calendario de producción (12-21): misma línea visual que la Calculadora ======================
+   Tarjeta propia, días como los de «Tiempo de producción» (número centrado, esquinas suaves, domingo
+   tintado sin borde rojo, hoy con el número en píldora de acento) y fichas de pedido redondeadas. */
+.pf .cal-card{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pf .cal-card .cal-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0}
+.pf .cal-card .cal-nav{gap:6px}
+.pf .cal-card .cal-title{font:600 clamp(17px,1.4vw,20px)/1.2 'Outfit',system-ui,sans-serif;min-width:clamp(120px,14vw,170px)}
+.pf .cal-card .cal-grid{gap:clamp(3px,.45vw,6px)}
+.pf .cal-card .cal-wd{font:600 10.5px 'Outfit',system-ui,sans-serif;color:var(--t2);letter-spacing:.4px;padding:2px 0 4px}
+.pf .cal-card .cal-cell{min-height:clamp(64px,8.2vw,104px);border-radius:12px;border:1px solid var(--border);background:var(--glass);
+  padding:5px;gap:3px;transition:border-color .18s,background-color .18s,transform .18s var(--ease-out)}
+.pf .cal-card .cal-cell[data-dk]:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--border))}
+.pf .cal-card .cal-cell.cal-out{border:0;background:transparent}
+.pf .cal-card .cal-cell.cal-sun{background:rgba(244,63,94,.09);border-color:var(--border)}
+.pf .cal-card .cal-cell.cal-hassp{border-style:dashed;border-color:color-mix(in srgb,var(--ac) 40%,var(--border));background:color-mix(in srgb,var(--ac) 6%,var(--glass))}
+.pf .cal-card .cal-cell.cal-today{border-color:var(--ac);box-shadow:none}
+.pf .cal-card .cal-cell.cal-sel{outline:2px solid var(--ac);outline-offset:-2px;background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.pf .cal-card .cal-drow{justify-content:center;min-height:20px}
+.pf .cal-card .cal-dn{order:0;margin:0;min-width:22px;height:20px;padding:0 5px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:11.5px;font-weight:600;color:var(--t1)}
+.pf .cal-card .cal-cell.cal-sun .cal-dn{color:var(--st-rej,#F43F5E)}
+.pf .cal-card .cal-cell.cal-today .cal-dn{background:var(--ac);color:#fff}
+.pf .cal-card .cal-chip{border-left:0;border-radius:7px;padding:2px 6px 2px 4px;box-shadow:inset 3px 0 0 var(--oc)}
+.pf .cal-card .cal-chip.cal-deliv{padding:3px 6px 3px 5px}
+.pf .cal-card .cal-key{margin:0;padding-top:10px;border-top:1px solid var(--border)}
+html[data-theme=light] .pf .cal-card .cal-cell{background:rgba(18,22,34,.025);border-color:rgba(18,22,34,.08)}
+html[data-theme=light] .pf .cal-card .cal-cell.cal-out{background:transparent}
+html[data-theme=light] .pf .cal-card .cal-cell.cal-sun{background:rgba(244,63,94,.07)}
+html[data-theme=light] .pf .cal-card .cal-cell.cal-today{border-color:var(--ac)}
+html[data-theme=light] .pf .cal-card .cal-cell.cal-sun .cal-dn{color:#BE123C}
+@media (max-width:760px){
+  .pf .cal-card{padding:12px 8px}
+  .pf .cal-card .cal-cell{min-height:58px;padding:3px 2px;border-radius:9px}
+  .pf .cal-card .cal-dn{font-size:10.5px;min-width:18px;height:17px;padding:0 3px}
+  .pf .cal-card .cal-chip{border-radius:5px;padding:1px 2px;box-shadow:inset 2px 0 0 var(--oc)}
+}
