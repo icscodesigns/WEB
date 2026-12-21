@@ -5,7 +5,7 @@
      (o.seguimiento). Las opciones se editan en Configuración › Pedidos y seguimiento
      (S.seguimiento.opciones; por defecto: Aceptado, En producción, Post-procesado,
      Listo para entregar, Entregado). Solo los pedidos Activos muestran seguimiento.
-   · Ficha pública: orders/{código 3DP-…} (lo que lee silab3d.com/pedidos/): calc_status
+   · Ficha pública: orders/{código S3D-… (o 3DP-… en pedidos antiguos)} (lo que lee silab3d.com/pedidos/): calc_status
      (pendiente/activo/finalizado/rechazado) + subcolección steps con una etapa por opción
      (status 'done' hasta la elegida). El documento público NO lleva el email del cliente
      (customer_email:''; se borra también si un documento antiguo lo tenía).
@@ -170,6 +170,7 @@ function trackerPull(docs){
     S.orders.forEach(function(o){
       if(!o)return; var code=_pfCode(o); if(!code)return;
       var d=by[code];
+      if(o.number_prev){ if(by[o.number_prev]){ try{ window.DPCloud.deleteOrder(o.number_prev).then(function(){ delete o.number_prev; save(); },function(){}); }catch(e){} } else if(!_trkMk['prev:'+o.number_prev]){ delete o.number_prev; save(); } }  /* pedido web renumerado a su localizador: se retira la ficha pública con el código antiguo */
       if(!d){ if(!o.tracker_purged_at&&!_trkMk[code]){ _trkMk[code]=1; _pfPublish(o,true); } return; }
       if(d.calc_status!==trackerStateOf(o)||!!d.archived!==!!o.archived||(d.customer_email&&String(d.customer_email).length)||(ordState(o)==='Activo'&&o.seguimiento&&d.seguimiento!==o.seguimiento))
         _pfPublish(o,ordState(o)==='Activo'&&!!o.seguimiento);   /* las etapas, solo de los activos con etapa elegida */

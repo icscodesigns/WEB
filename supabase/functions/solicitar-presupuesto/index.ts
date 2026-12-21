@@ -2,7 +2,7 @@
 //  Supabase Edge Function:  solicitar-presupuesto
 //  «Solicitar presupuesto» de Configura tu proyecto (página 4).
 //
-//  1. Genera el localizador (#S3D- + 6 caracteres) y guarda la solicitud completa
+//  1. Genera el localizador (S3D- + 6 caracteres; es también el código de pedido en PrintFlow y de seguimiento) y guarda la solicitud completa
 //     en la tabla solicitudes_presupuesto.
 //  2. Si la tasadora dio una estimación sin revisión manual, calcula el precio con
 //     la fórmula de 3DCalc leyendo sus tarifas de Firebase (nunca salen al navegador).
@@ -126,10 +126,10 @@ async function recientesDelTelefono(tel: string) {
 }
 
 /* ---------- Localizador ---------- */
-const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // sin I, O, 0, 1: igual que PrintFlow y 3DCalc
 function localizador() {
   const v = new Uint32Array(6); crypto.getRandomValues(v);
-  return "#S3D-" + Array.from(v, (x) => ABC[x % ABC.length]).join("");
+  return "S3D-" + Array.from(v, (x) => ABC[x % ABC.length]).join("");
 }
 
 /* ---------- Firebase (cuenta de servicio → Firestore por REST) ---------- */
@@ -580,10 +580,11 @@ async function enlacesFirmados(rutas: unknown): Promise<string[] | null> {
    Solo para solicitudes de las últimas 24 h y como mucho 3 copias por solicitud. */
 // deno-lint-ignore no-explicit-any
 async function enviarCopia(d: any) {
-  const email = String(d.email ?? "").trim(), loc = String(d.localizador ?? "");
+  const email = String(d.email ?? "").trim(), loc = String(d.localizador ?? "").trim().toUpperCase().replace(/^#/, "");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) return json({ error: "Email no válido" }, 400);
-  if (!/^#S3D-[A-Z0-9]{6}$/.test(loc)) return json({ error: "Localizador no válido" }, 400);
-  const r = await sb("solicitudes_presupuesto?select=precio,creado,datos&localizador=eq." + encodeURIComponent(loc));
+  if (!/^S3D-[A-Z0-9]{6}$/.test(loc)) return json({ error: "Localizador no válido" }, 400);
+  // Las solicitudes anteriores se guardaron con «#» delante: se busca con y sin él
+  const r = await sb("solicitudes_presupuesto?select=localizador,precio,creado,datos&localizador=in." + encodeURIComponent(`("${loc}","#${loc}")`));
   const fila = (await r.json().catch(() => []))[0];
   if (!fila) return json({ error: "No encontramos esa solicitud" }, 404);
   if (Date.now() - new Date(fila.creado).getTime() > 24 * 3600_000) return json({ error: "La solicitud es de hace más de 24 horas" }, 403);
@@ -595,7 +596,7 @@ async function enviarCopia(d: any) {
   } catch (e) { console.error("Copia al cliente:", e); return json({ error: "No se pudo enviar el email" }, 502); }
   datos.cliente = { ...(datos.cliente ?? {}), email };
   datos.copias_enviadas = copias + 1;
-  await sb("solicitudes_presupuesto?localizador=eq." + encodeURIComponent(loc), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ datos }) });
+  await sb("solicitudes_presupuesto?localizador=eq." + encodeURIComponent(fila.localizador), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ datos }) });
   return json({ ok: true });
 }
 
@@ -673,7 +674,7 @@ Deno.serve(async (req) => {
   const tareas = (async () => {
     const hoy = new Date().toISOString().slice(0, 10);
     try {
-      await guardarPedidoWeb(loc.replace("#", ""), {
+      await guardarPedidoWeb(loc, {
         localizador: loc, creado: new Date().toISOString(), importado: false, instantaneo: precio != null, precio_web: precio,
         // Campos del pedido en 3DCalc (mismos nombres que su calc_state)
         empresa: cfg.empresa, cliente: d.cliente.nombre, contacto: d.cliente.telefono, cliente_email: "",
