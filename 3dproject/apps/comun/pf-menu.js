@@ -11,7 +11,7 @@
     var btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'pfm-btn';
     btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'pfmPanel');
-    btn.innerHTML = '<span class="pfm-ico"></span><span class="pfm-l"></span><span class="pfm-dot" hidden></span>' +
+    btn.innerHTML = '<span class="pfm-ico"></span><span class="pfm-l"></span><span class="pfm-dot" aria-hidden="true" hidden></span><span class="pf-sr pfm-sr"></span>' +
       '<svg class="pfm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
     var panel = document.createElement('div'); panel.className = 'pfm-panel'; panel.id = 'pfmPanel';
     var dentro = document.createElement('div'); dentro.className = 'pfm-in';
@@ -33,7 +33,7 @@
         var v = parseInt(b.textContent, 10); if (v > 0) n += v;
       });
       var dot = btn.querySelector('.pfm-dot'); dot.hidden = !n; dot.textContent = n > 99 ? '99+' : String(n);
-      btn.setAttribute('aria-label', 'Sección: ' + btn.querySelector('.pfm-l').textContent + (n ? ' · ' + n + ' avisos en otras secciones' : '') + '. Abrir menú');
+      btn.querySelector('.pfm-sr').textContent = (n ? ', ' + n + ' avisos en otras secciones' : '') + '. Menú de secciones';
     }
     function abrir(si) {
       nav.classList.toggle('pfm-open', si); btn.setAttribute('aria-expanded', si ? 'true' : 'false');

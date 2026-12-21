@@ -210,10 +210,10 @@ function _pfTodayIt(it,dk){ var o=it.o, hoy=todayISO(), due=_pfDueInfo(o), st=or
   if(it.deliv)fases.unshift(dk===hoy?'Entrega al cliente hoy':'Entrega al cliente');
   if(it.why)fases=[it.why];
   var dueH=due?('<span class="pf-today-due'+(due.late?' is-late':'')+(due.today?' is-today':'')+'" title="Fecha de entrega según el calendario">Entrega '+esc(due.txt)+'</span>'):'';
-  return '<li class="pf-today-it" role="button" style="--oc:'+orderColor(o)+'"'+_pfKeyOpen(o.id)+' aria-label="'+escA((o.cliente||'Pedido')+' · '+fases.join(', ')+(due?' · entrega '+due.txt:''))+'">'
+  return '<li class="pf-today-li"><div class="pf-today-it" role="button" style="--oc:'+orderColor(o)+'"'+_pfKeyOpen(o.id)+'>'
     +'<span class="pf-today-t">'+esc(o.cliente||o.number||'Pedido')+(o.urgencia_nivel==='Urgente'?' <span title="Urgente">⚡</span>':'')+'</span>'
     +'<span class="pf-today-d">'+esc(fases.join(' · '))+' · <span title="'+escA(o.descripcion||'')+'">#'+esc(o.number||'')+(o.descripcion?(' '+esc(o.descripcion)):'')+'</span></span>'
-    +dueH+_pfChip(st)+'</li>'; }
+    +dueH+_pfChip(st)+'</div></li>'; }
 function _pfDays(map){ return Object.keys(map).filter(function(k){ return k!=='__sched'&&Object.keys(map[k]).length; }).sort(); }
 function _pfNextDay(map,dk){ return _pfDays(map).filter(function(k){ return k>dk; })[0]||''; }
 function _pfDayLbl(dk){ var t=_fmtFin(_fromDk(dk)); return t.charAt(0).toUpperCase()+t.slice(1); }
@@ -242,10 +242,10 @@ function _pfWeek(map,hoy){
     var full=_pfDayLbl(x.dk)+': '+(parts.length?(parts.join(', ')+(who.length?(' ('+who.join(', ')+')'):'')):(vac?'vacaciones, sin producción':(sun?'domingo, solo urgentes':'libre para producir')))
       +(x.sp.filter(function(t){ return t!=='vac'; }).length?(' · '+x.sp.filter(function(t){ return t!=='vac'; }).map(function(t){ return CDLBL[t]||t; }).join(', ')):'');
     var cls='pf-week-day'+(i===0?' is-today':'')+((sun||vac)?' is-off':'')+(x.nt?' has-tasks':'')+(x.ne?' has-deliv':'')+(x.sp.length?' has-special':'');
-    return '<li class="'+cls+'" style="--load:'+(x.nt/max).toFixed(2)+'"><button type="button" class="pf-week-btn" onclick="pfDashOpenDay(\''+x.dk+'\')" title="'+escA(full)+'" aria-label="'+escA(full)+'">'
+    return '<li class="'+cls+'" style="--load:'+(x.nt/max).toFixed(2)+'"><button type="button" class="pf-week-btn" onclick="pfDashOpenDay(\''+x.dk+'\')" title="'+escA(full)+'">'
       +'<span class="pf-week-w">'+esc(i===0?'Hoy':_PF_WD[x.d.getDay()])+'</span><span class="pf-week-n">'+x.d.getDate()+'</span>'
       +'<span class="pf-week-bar" aria-hidden="true"><i></i></span>'
-      +'<span class="pf-week-k" aria-hidden="true">'+k+'</span><span class="pf-week-c" aria-hidden="true">'+esc(c)+'</span></button></li>'; }).join('');
+      +'<span class="pf-week-k" aria-hidden="true">'+k+'</span><span class="pf-week-c" aria-hidden="true">'+esc(c)+'</span><span class="pf-sr">. '+esc(full)+'</span></button></li>'; }).join('');
   return '<p class="pf-sub pf-today-nexth">Próximos '+PF_WEEK_DAYS+' días</p><ol class="pf-week" aria-label="Carga del calendario en los próximos '+PF_WEEK_DAYS+' días">'+lis+'</ol>';
 }
 function _pfGroup(h,cls,lbl,items,dk){ return '<p class="pf-sub pf-today-nexth">'+h+'</p><ul class="pf-today'+(cls?' '+cls:'')+'" aria-label="'+escA(lbl)+'">'+items.map(function(it){ return _pfTodayIt(it,dk); }).join('')+'</ul>'; }

@@ -483,3 +483,8 @@ html{scrollbar-gutter:stable}
 
 /* Pantallas horizontales: márgenes laterales más amplios */
 @media (orientation:landscape){ :root{--pf-pad:clamp(16px,5vw,120px)} }
+
+/* Accesibilidad (12-21): textos de acento con contraste ≥4,5:1 en el tema oscuro */
+html:not([data-theme=light]) .ct-seg button.on{color:#9CC8FF}
+html:not([data-theme=light]) .pf-chip.ct-pend{color:#FFD58A}
+html[data-theme=light] .pf-chip.ct-pend{color:#7A4E00}

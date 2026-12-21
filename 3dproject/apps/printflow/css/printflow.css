@@ -2258,10 +2258,10 @@ ol.pf-tl-steps{list-style:none;margin:0;padding:0;display:flex;align-items:flex-
 html[data-theme=light] .pf-tl-step.is-done::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3.6 7.2l2.2 2.2 4.6-4.8' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 /* Movimiento del timeline: las filas entran escalonadas y los tramos completados se dibujan de izquierda a derecha */
 .pf-view--enter .pf-tl-row,.pf-view--enter .pf-today-it{animation:pfIn var(--d-slow) var(--ease-out) both}
-.pf-view--enter .pf-tl-row:nth-child(2),.pf-view--enter .pf-today-it:nth-child(2){animation-delay:40ms}
-.pf-view--enter .pf-tl-row:nth-child(3),.pf-view--enter .pf-today-it:nth-child(3){animation-delay:80ms}
-.pf-view--enter .pf-tl-row:nth-child(4),.pf-view--enter .pf-today-it:nth-child(4){animation-delay:110ms}
-.pf-view--enter .pf-tl-row:nth-child(n+5),.pf-view--enter .pf-today-it:nth-child(n+5){animation-delay:140ms}
+.pf-view--enter .pf-tl-row:nth-child(2),.pf-view--enter .pf-today-li:nth-child(2) .pf-today-it{animation-delay:40ms}
+.pf-view--enter .pf-tl-row:nth-child(3),.pf-view--enter .pf-today-li:nth-child(3) .pf-today-it{animation-delay:80ms}
+.pf-view--enter .pf-tl-row:nth-child(4),.pf-view--enter .pf-today-li:nth-child(4) .pf-today-it{animation-delay:110ms}
+.pf-view--enter .pf-tl-row:nth-child(n+5),.pf-view--enter .pf-today-li:nth-child(n+5) .pf-today-it{animation-delay:140ms}
 .pf-view--enter .pf-tl-step.is-done::after{animation:pfGrowX 320ms var(--ease-out) both;animation-delay:160ms}
 .pf-view--enter .pf-tl-step.is-current::before{animation:pfPop 300ms var(--ease-out) both;animation-delay:220ms}
 
@@ -2946,3 +2946,9 @@ html[data-theme=light] .pf .cal-card .cal-cell.cal-sun .cal-dn{color:#BE123C}
   .pf .cal-card .cal-dn{font-size:10.5px;min-width:18px;height:17px;padding:0 3px}
   .pf .cal-card .cal-chip{border-radius:5px;padding:1px 2px;box-shadow:inset 2px 0 0 var(--oc)}
 }
+
+/* ===== Accesibilidad (12-21) ===== */
+.pf-today-li{display:contents}
+/* número de «hoy» en el calendario: texto oscuro sobre el acento claro del tema oscuro (≥4,5:1) */
+html:not([data-theme=light]) .pf .cal-card .cal-cell.cal-today .cal-dn{color:#06101F}
+html[data-theme=light] .ord-web{color:#164C93}
