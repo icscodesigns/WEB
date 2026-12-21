@@ -3,6 +3,9 @@
 .pfm-btn{display:none}
 .pfm-panel,.pfm-in{display:contents}
 @media (max-width:760px){
+  /* aire entre cabecera, menú y contenido */
+  .pf-tabs.pfm{margin-top:10px;margin-bottom:8px}
+  .pf-tabs.pfm+.pf-main{padding-top:20px}
   .pf-tabs.pfm{display:block;width:calc(100% - 2*var(--pf-pad));max-width:none;overflow:visible;padding:5px;border-radius:24px;
     -webkit-mask-image:none!important;mask-image:none!important;animation:none!important}
   .pfm-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 14px;border:0;border-radius:19px;
