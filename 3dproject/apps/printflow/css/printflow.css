@@ -2740,8 +2740,8 @@ html[data-theme=light] .fac-ch-p>b,html[data-theme=light] .fac-ch-k--p::before{b
 /* ==========================================================================
    13. Correcciones 21-12
    ========================================================================== */
-/* 13.1 (C1) Pantallas horizontales: márgenes laterales de la ventana un 10 % menores (0,9 × --pf-pad) */
-@media (orientation:landscape){ :root{--pf-pad:clamp(10.8px,2.34vw,32.4px)} }
+/* Pantallas horizontales: márgenes laterales más amplios (12-21) */
+@media (orientation:landscape){ :root{--pf-pad:clamp(16px,5vw,120px)} }
 /* 13.2 (C6) Más aire sobre los primeros botones */
 .pf-top{padding-top:22px}
 @media (max-width:760px){ .pf-top{padding-top:18px} }

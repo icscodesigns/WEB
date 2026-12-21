@@ -1,0 +1,51 @@
+/* Menú desplegable de pestañas para móvil (PrintFlow y Contabilidad).
+   Envuelve las pestañas de nav#nav en un panel plegable y añade un botón con la pestaña activa.
+   En escritorio el CSS deja el menú exactamente como estaba. */
+(function () {
+  function iniciar() {
+    var nav = document.getElementById('nav');
+    if (!nav || nav.classList.contains('pfm')) return;
+    var tabs = [].slice.call(nav.querySelectorAll('.pf-tab'));
+    if (!tabs.length) return;
+    nav.classList.add('pfm');
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'pfm-btn';
+    btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'pfmPanel');
+    btn.innerHTML = '<span class="pfm-ico"></span><span class="pfm-l"></span><span class="pfm-dot" hidden></span>' +
+      '<svg class="pfm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    var panel = document.createElement('div'); panel.className = 'pfm-panel'; panel.id = 'pfmPanel';
+    var dentro = document.createElement('div'); dentro.className = 'pfm-in';
+    tabs.forEach(function (t) { dentro.appendChild(t); });
+    panel.appendChild(dentro);
+    nav.insertBefore(btn, nav.firstChild); nav.appendChild(panel);
+
+    function movil() { return window.matchMedia('(max-width:760px)').matches; }
+    function pintar() {
+      var act = nav.querySelector('.pf-tab[aria-current=page]') || nav.querySelector('.pf-tab.is-active') || tabs[0];
+      var svg = act.querySelector('svg'), l = act.querySelector('.pf-tab-l');
+      btn.querySelector('.pfm-ico').innerHTML = svg ? svg.outerHTML : '';
+      btn.querySelector('.pfm-l').textContent = l ? l.textContent : act.textContent.trim();
+      // contador del botón: suma de los avisos de las demás pestañas
+      var n = 0;
+      nav.querySelectorAll('.pf-tab .pf-badge').forEach(function (b) {
+        if (b.closest('.pf-tab') === act) return;
+        if (b.hidden || getComputedStyle(b).display === 'none') return;
+        var v = parseInt(b.textContent, 10); if (v > 0) n += v;
+      });
+      var dot = btn.querySelector('.pfm-dot'); dot.hidden = !n; dot.textContent = n > 99 ? '99+' : String(n);
+      btn.setAttribute('aria-label', 'Sección: ' + btn.querySelector('.pfm-l').textContent + (n ? ' · ' + n + ' avisos en otras secciones' : '') + '. Abrir menú');
+    }
+    function abrir(si) {
+      nav.classList.toggle('pfm-open', si); btn.setAttribute('aria-expanded', si ? 'true' : 'false');
+      tabs.forEach(function (t) { if (movil()) t.tabIndex = si ? 0 : -1; else t.removeAttribute('tabindex'); });
+    }
+    btn.addEventListener('click', function () { abrir(!nav.classList.contains('pfm-open')); });
+    tabs.forEach(function (t) { t.addEventListener('click', function () { if (movil()) abrir(false); }); });
+    document.addEventListener('click', function (e) { if (nav.classList.contains('pfm-open') && !nav.contains(e.target)) abrir(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('pfm-open')) { abrir(false); btn.focus(); } });
+    window.matchMedia('(max-width:760px)').addEventListener('change', function () { abrir(false); });
+    new MutationObserver(function (ms) { if (ms.some(function (m) { return !btn.contains(m.target); })) pintar(); }).observe(nav, { subtree: true, attributes: true, childList: true, characterData: true, attributeFilter: ['class', 'aria-current', 'hidden'] });
+    abrir(false); pintar();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();

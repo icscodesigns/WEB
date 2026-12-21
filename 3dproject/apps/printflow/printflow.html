@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@1&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script type="module" src="../../firebase/dpcloud.js"></script>
 <link rel="stylesheet" href="css/printflow.css">
+<link rel="stylesheet" href="../comun/pf-menu.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -487,7 +488,9 @@ function _vIn(){ var el=document.getElementById('view'); if(!el)return; el.class
    desactivada a petición del usuario (se conserva la función por si se quisiera
    lanzar a mano algún día). */
 function render(){ try{ _fixStarts(); }catch(e){}
-  if(view==='dash')renderDash(); else if(view==='calc')renderCalc(); else if(view==='ord')renderOrders(); else if(view==='cal')renderCalendar(); else if(view==='fac')renderFac(); else if(view==='plantillas')renderPlantillas(); else if(view==='cat')renderCatalog(); else renderCfg(); }
+  if(view==='dash')renderDash(); else if(view==='calc')renderCalc(); else if(view==='ord')renderOrders(); else if(view==='cal')renderCalendar(); else if(view==='fac')renderFac(); else if(view==='plantillas')renderPlantillas(); else if(view==='cat')renderCatalog(); else renderCfg();
+  /* contadores del menú (Dashboard, Pedidos) al día en cualquier pestaña, también nada más entrar */
+  try{ updateOrdBadge(); }catch(e){} }
 /* Rótulos de tarifa que acompañan a los desplegables: se generan aparte para
    poder refrescarlos sin repintar todo el formulario (repintar haría perder el
    foco y el cursor de los campos de texto que se están editando). */
@@ -3763,6 +3766,7 @@ function webMarkReviewed(id){ var o=getOrder(id); if(!o)return; o.web_revisar=fa
 <script src="js/pf-seguimiento.js"></script>
 <script src="js/pf-vistas.js"></script>
 <script src="js/pf-config.js"></script>
+<script src="../comun/pf-menu.js"></script>
 <script>
 /* ===== init ===== */
 applyBrand();

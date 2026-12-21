@@ -438,12 +438,6 @@ select.ct-c.m-out{color:var(--ct-out);font-weight:700}
 }
 @media (max-width:720px){
   .ct-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
-  /* Pestañas de igual ancho con icono y nombre apilados: el menú no cambia de tamaño al cambiar de pestaña */
-  .pf-tabs{width:calc(100% - 2*var(--pf-pad));display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-  .pf-tab{flex-direction:column;gap:3px;min-height:52px;padding:4px 0;border-radius:18px;font-size:clamp(9px,2.75vw,11px);letter-spacing:-.15px}
-  .pf-tabs{gap:2px;padding:5px}
-  .pf-tab-l{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-  .pf-tab .pf-badge{position:absolute;top:3px;right:calc(50% - 22px);min-width:17px;height:17px;font-size:10px;padding:0 4px}
   /* La tabla pasa a fichas: cada fila es una tarjeta con sus campos en rejilla */
   .ct-tw{max-height:none;overflow:visible;border:0;background:transparent}
   .ct-t{min-width:0;table-layout:auto;display:block}
@@ -486,3 +480,6 @@ select.ct-c.m-out{color:var(--ct-out);font-weight:700}
    pestaña) y la píldora se queda pegada exactamente en su sitio (top = alto de la cabecera). */
 html{scrollbar-gutter:stable}
 .pf-tabs{top:var(--ct-nav-top,8px)}
+
+/* Pantallas horizontales: márgenes laterales más amplios */
+@media (orientation:landscape){ :root{--pf-pad:clamp(16px,5vw,120px)} }
