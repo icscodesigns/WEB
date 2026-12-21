@@ -488,3 +488,8 @@ html{scrollbar-gutter:stable}
 html:not([data-theme=light]) .ct-seg button.on{color:#9CC8FF}
 html:not([data-theme=light]) .pf-chip.ct-pend{color:#FFD58A}
 html[data-theme=light] .pf-chip.ct-pend{color:#7A4E00}
+
+/* Separaciones (12-21): paneles y botones con aire suficiente */
+.pf-list{gap:10px}
+.ct-head-a,.ct-mov-a,.ct-add{gap:10px}
+.ct-mini{gap:12px}

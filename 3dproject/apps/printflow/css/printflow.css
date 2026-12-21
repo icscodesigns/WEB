@@ -2960,3 +2960,21 @@ html[data-theme=light] .ord-web{color:#164C93}
   ol.pf-flow>.pf-flow-node>.pf-flow-d{flex:0 0 auto;max-width:24ch;text-wrap:balance}
   ol.pf-flow>.pf-flow-node>.pf-chip{align-self:center;margin-top:auto}
 }
+
+/* ===== Separaciones (12-21): ningún par de paneles o tarjetas a menos de 10–12 px ===== */
+.pf .ord-list,.pf .ord-notifs{gap:10px}
+.pf .brk{gap:12px}.pf .brk2{gap:12px}
+.pf .dpan-g,.pf .ost-grid,.pf .pf-dash-kpis,.pf .pf-tl,.pf .pdf-actions,.pf ol.pf-how{gap:12px}
+.pf .pf-dash-foot{gap:10px 12px}
+.pf .ord-toolbar{gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.pf .ord-stats,.pf .ord-rems{margin-bottom:16px}
+.pf .ord-sortw{display:flex;align-items:center;gap:10px;flex:0 1 auto;min-width:0}
+.pf .ord-sortw>.selx{min-width:0}
+.pf .ord-sortlbl{white-space:nowrap}
+@media (max-width:560px){
+  .pf .ord-toolbar>.ord-search{flex:1 1 100%}
+  .pf .ord-sortw{flex:1 1 100%}
+  .pf .ord-sortw>.selx{flex:1 1 auto}
+  .pf .ord-toolbar>.btn{flex:1 1 0}
+  .pf .ord-toolbar>.sp{display:none}
+}

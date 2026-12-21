@@ -1842,8 +1842,8 @@ function renderOrders(){
     '<div class="h1" role="heading" aria-level="1">Pedidos</div><div class="h-sub">Pulsa el icono de la izquierda de un pedido para cambiar su estado (los iconos de los recuentos son la leyenda). Pulsa el pedido para ver y editar todos sus parámetros.</div>'
     +stats
     +rems
-    +'<div class="ord-toolbar" style="flex-wrap:wrap;gap:8px"><input class="inp ord-search" placeholder="Buscar nº, cliente o descripción…" value="'+esc(ordQ)+'" oninput="ordSearch(this.value)">'
-      +'<label class="ord-sortlbl">Ordenar por</label>'+sortSel
+    +'<div class="ord-toolbar"><input class="inp ord-search" placeholder="Buscar nº, cliente o descripción…" value="'+esc(ordQ)+'" oninput="ordSearch(this.value)">'
+      +'<span class="ord-sortw"><label class="ord-sortlbl">Ordenar por</label>'+sortSel+'</span>'
       +'<span class="sp"></span>'
       +'<button class="btn ghost" onclick="ordCSV()">⬇ CSV</button>'
       +'<button class="btn" onclick="newOrder()">＋ Nuevo</button></div>'
