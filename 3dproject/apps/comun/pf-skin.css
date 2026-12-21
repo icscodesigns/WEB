@@ -1,0 +1,135 @@
+/* ==========================================================================
+   Diseño PrintFlow para otras apps de 3DProject (3DLab, 3DPlanner, Rebranding, 3DStock)
+   --------------------------------------------------------------------------
+   Capa visual opcional: TODO va bajo html.pf-skin, así que al apagar el conmutador
+   (pf-skin.js, botón de la barra superior) la app vuelve exactamente a su diseño de siempre.
+   No cambia la estructura ni el comportamiento de ninguna app, solo su aspecto:
+   · fondo con manchas de color (como PrintFlow)
+   · barra superior de cristal sin línea inferior y botones en píldora
+   · menú lateral como panel de cristal flotante con entradas en píldora
+   · tarjetas de cristal líquido (radio 18–22 px, brillo superior y sombra suave)
+   · botones en píldora y campos con esquinas de 12 px
+   Cada app conserva su color de acento (--ac).
+   ========================================================================== */
+
+html.pf-skin{
+  --sk-bg:#07080F;
+  --sk-card:rgba(255,255,255,.075);
+  --sk-card2:rgba(255,255,255,.11);
+  --sk-solid:rgba(20,23,35,.94);
+  --sk-bd:rgba(255,255,255,.14);
+  --sk-hi:rgba(255,255,255,.18);
+  --sk-inp:rgba(255,255,255,.055);
+  --sk-shadow:0 10px 30px rgba(0,0,0,.24);
+  --sk-blur:blur(20px) saturate(150%);
+  --sk-blob1:rgba(77,159,255,.22);
+  --sk-blob2:rgba(188,85,109,.18);
+  --sk-blob3:rgba(52,211,153,.13);
+  --sk-r:20px;
+}
+html.pf-skin[data-theme=light]{
+  --sk-bg:#E9EDF5;
+  --sk-card:rgba(255,255,255,.80);
+  --sk-card2:rgba(255,255,255,.90);
+  --sk-solid:rgba(255,255,255,.97);
+  --sk-bd:rgba(18,22,34,.10);
+  --sk-hi:rgba(255,255,255,.95);
+  --sk-inp:rgba(255,255,255,.85);
+  --sk-shadow:0 1px 2px rgba(16,24,40,.05),0 10px 28px rgba(16,24,40,.08);
+  --sk-blob1:rgba(77,159,255,.20);
+  --sk-blob2:rgba(188,85,109,.13);
+  --sk-blob3:rgba(52,211,153,.12);
+}
+
+/* ── Fondo ─────────────────────────────────────────────────────────────── */
+html.pf-skin,html.pf-skin body{min-height:100%}
+html.pf-skin body{background:transparent !important}
+html.pf-skin{
+  background:
+    radial-gradient(circle 46vmax at -6% -10%,var(--sk-blob1),transparent 70%),
+    radial-gradient(circle 40vmax at 104% 34%,var(--sk-blob2),transparent 70%),
+    radial-gradient(circle 38vmax at 42% 112%,var(--sk-blob3),transparent 70%),
+    var(--sk-bg) !important;
+  background-attachment:fixed !important;
+}
+html.pf-skin body{font-family:'Outfit',system-ui,sans-serif}
+html.pf-skin :is(.layout,.main,#app,#main,main,.wrap){background-color:transparent !important}
+
+/* ── Barra superior ────────────────────────────────────────────────────── */
+html.pf-skin :is(.appbar,#topbar){
+  background:color-mix(in srgb,var(--sk-bg) 62%,transparent) !important;
+  -webkit-backdrop-filter:var(--sk-blur);backdrop-filter:var(--sk-blur);
+  border-bottom:1px solid transparent !important;
+  box-shadow:0 1px 0 color-mix(in srgb,var(--sk-bd) 60%,transparent);
+}
+html.pf-skin :is(.appbar,#topbar) :is(.ib,.ab-back,.ab-theme,.ab-ic-btn,.tb-btn,.pf-skin-tgl){
+  border-radius:999px !important;
+  border:1px solid var(--sk-bd) !important;
+  background:var(--sk-card) !important;
+  box-shadow:inset 0 1px 0 var(--sk-hi);
+  transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .16s;
+}
+html.pf-skin #topbar .tb-btn.primary{background:var(--ac,#4D9FFF) !important;border-color:transparent !important;color:#fff !important}
+html.pf-skin :is(.appbar,#topbar) :is(.ib,.ab-back,.ab-theme,.ab-ic-btn,.tb-btn):active{transform:scale(.95)}
+html.pf-skin :is(.appbar,#topbar) :is(.chip,.ab-appic,.tb-chip-pl){border-radius:11px !important}
+html.pf-skin :is(.appbar,#topbar) :is(.save,.ab-upd,.crumb,.tb-date){border-radius:999px}
+
+/* ── Menú lateral: panel de cristal flotante ───────────────────────────── */
+html.pf-skin :is(.side,#sidebar){
+  background:var(--sk-card) !important;
+  -webkit-backdrop-filter:var(--sk-blur);backdrop-filter:var(--sk-blur);
+  border:1px solid var(--sk-bd) !important;
+  border-radius:24px;
+  box-shadow:inset 0 1px 0 var(--sk-hi),var(--sk-shadow);
+}
+@media (min-width:821px){
+  /* 3DLab y 3DStock: la barra lateral es un hijo del flex .layout */
+  html.pf-skin .layout>.side{margin:12px 0 12px 12px}
+  html.pf-skin .layout>.main{padding-left:4px}
+  /* 3DPlanner */
+  html.pf-skin #main>#sidebar{margin:12px 0 12px 12px}
+  /* Rebranding: barra fija */
+  html.pf-skin body>#sidebar{top:64px !important;left:12px;bottom:12px}
+  html.pf-skin body>#sidebar~main{margin-left:calc(var(--sidebar-w) + 12px)}
+}
+@media (max-width:820px){
+  html.pf-skin :is(.side,#sidebar){border-radius:0 24px 24px 0;background:var(--sk-solid) !important}
+}
+html.pf-skin :is(.side .nav a,.side .nav button,.side .nav>*,#sidebar .navitem){
+  border-radius:999px !important;
+}
+html.pf-skin #sidebar .sb-block{border-bottom-color:color-mix(in srgb,var(--sk-bd) 70%,transparent) !important}
+
+/* ── Tarjetas y paneles ────────────────────────────────────────────────── */
+html.pf-skin main :is(.card,.cfgcard,.dstat,.stat,.kpi,.smart-card,.emptybox,.dz,.q-card,.tv-row,.mgrp,.rcard,.panel),
+html.pf-skin .main :is(.card,.cfgcard,.dstat,.stat,.kpi,.smart-card,.emptybox,.dz,.q-card,.mgrp,.rcard,.panel),
+html.pf-skin #main :is(.card,.smart-card,.q-card,.panel){
+  border-radius:var(--sk-r) !important;
+  border-color:var(--sk-bd) !important;
+  background-color:var(--sk-card) !important;
+  box-shadow:inset 0 1px 0 var(--sk-hi),var(--sk-shadow) !important;
+  -webkit-backdrop-filter:var(--sk-blur);backdrop-filter:var(--sk-blur);
+}
+html.pf-skin :is(.modal,.veil>div,.dph-box){border-radius:24px !important}
+html.pf-skin .modal{background:var(--sk-solid) !important;border-color:var(--sk-bd) !important;box-shadow:inset 0 1px 0 var(--sk-hi),0 24px 70px rgba(0,0,0,.35) !important}
+
+/* ── Botones y campos ──────────────────────────────────────────────────── */
+html.pf-skin :is(main,.main,#main,.modal) :is(.btn,.primary,.ghost,.obtn,.mbtn,.btn-save,.vt-btn,.rb,.seg button,.seg>*){
+  border-radius:999px !important;
+}
+html.pf-skin :is(main,.main,#main,.modal) :is(.seg){border-radius:999px !important}
+html.pf-skin :is(main,.main,#main,.modal,.side,#sidebar) :is(.inp,.form-input,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){
+  border-radius:12px !important;
+}
+html.pf-skin :is(main,.main,#main) :is(h1,.h1){font-family:'DM Serif Display',Georgia,serif;font-style:italic;font-weight:400}
+
+/* ── Conmutador ────────────────────────────────────────────────────────── */
+.pf-skin-tgl{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:34px;padding:0;
+  border-radius:10px;border:1px solid var(--border,rgba(127,127,127,.3));background:transparent;color:inherit;cursor:pointer}
+.pf-skin-tgl svg{width:16px;height:16px}
+html.pf-skin .pf-skin-tgl{color:var(--ac,#4D9FFF)}
+.pf-skin-tgl:focus-visible{outline:2px solid var(--ac,#4D9FFF);outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){
+  html.pf-skin *{transition:none !important}
+}

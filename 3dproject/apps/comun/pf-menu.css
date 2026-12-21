@@ -54,3 +54,8 @@ html.pfm-scrolled .pf-tabs.pfm{box-shadow:inset 0 1px 0 var(--pf-hi),0 10px 28px
 html[data-theme=light].pfm-scrolled .pf-tabs.pfm{box-shadow:inset 0 1px 0 var(--pf-hi),0 10px 26px rgba(16,24,40,.14)}
 @media (prefers-reduced-motion:reduce){.pfm-veil,.pf-tabs.pfm{transition:none}}
 @media print{.pfm-veil{display:none}}
+
+/* Más aire entre el menú fijo y el borde superior al desplazarse (12-21) */
+.pf-tabs.pfm{top:max(16px,var(--ct-nav-top,16px))}
+@media (max-width:760px){ .pf-tabs.pfm{top:max(12px,var(--ct-nav-top,12px))} }
+@media (max-height:520px) and (min-width:560px){ .pf-tabs.pfm{top:10px} }
