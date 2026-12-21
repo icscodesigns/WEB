@@ -335,9 +335,11 @@ function watchCobros(cb, onErr) {
   } catch (e) { return function(){}; }
 }
 async function deleteCobro(id) { exigirCuenta(); await deleteDoc(doc(db, "users", uid(), "cobros", id)); }
+// Contabilidad: marca un Bizum como visto / pasado a contabilidad (campos visto, visto_en, asiento).
+async function updateCobro(id, campos) { exigirCuenta(); await updateDoc(doc(db, "users", uid(), "cobros", id), campos || {}); }
 
 window.DPCloud = {
-  claveCobros, watchCobros, deleteCobro,
+  claveCobros, watchCobros, deleteCobro, updateCobro,
   ready, configured: FIREBASE_LISTO,
   login:  (email, pwd) => signInWithEmailAndPassword(auth, email, pwd),
   loginGuest: () => signInAnonymously(auth),
