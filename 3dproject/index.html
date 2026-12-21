@@ -876,6 +876,19 @@ html.dp-noboot .card{opacity:1!important;animation:none!important}
 [data-theme=light] .card{background:linear-gradient(165deg,rgba(var(--c),.13),rgba(var(--c),.03) 50%,#fff 90%),#fff;border-color:rgba(var(--c),.30)}
 [data-theme=light] .logo-text{background:linear-gradient(120deg,#12151C 20%,#2F5F57 70%,#5B4FC9);-webkit-background-clip:text;background-clip:text}
 [data-theme=light] .hub-mark{filter:drop-shadow(0 6px 14px rgba(91,79,201,.25))}
+/* Apariencia clara: los colores de marca (neón) apenas contrastan sobre fondo blanco.
+   Cada icono usa una versión oscura de su color (≥4,5:1 sobre blanco) y un fondo más definido. */
+.card.a{--ci:#0F766E}.card.b{--ci:#C2410C}.card.c{--ci:#1D4ED8}.card.d{--ci:#7E22CE}.card.e{--ci:#047857}.card.f{--ci:#B45309}
+.card.g{--ci:#4F46E5}.card.h{--ci:#BE185D}.card.i{--ci:#0E7490}.card.j{--ci:#4D7C0F}.card.k{--ci:#B91C1C}.card.l{--ci:#1D4ED8}
+[data-theme=light] .icon{background:linear-gradient(145deg,rgba(var(--c),.22),rgba(var(--c),.10)),#fff!important;border:1px solid rgba(var(--c),.55)!important;
+  box-shadow:0 6px 16px rgba(var(--c),.18),inset 0 1px 0 rgba(255,255,255,.8)}
+[data-theme=light] .icon svg,[data-theme=light] .icon svg [stroke]:not([stroke=none]){stroke:var(--ci)}
+[data-theme=light] .icon svg [fill]:not([fill=none]){fill:var(--ci)}
+[data-theme=light] .card-line{background:var(--ci)!important}
+[data-theme=light] .vload-mark{background:#fff;border-color:var(--vload-ci,#1D4ED8)}
+[data-theme=light] .vload-liq b{opacity:.28}[data-theme=light] .vload-liq b + b{opacity:.16}
+[data-theme=light] .vload-ico svg,[data-theme=light] .vload-ico svg [stroke]:not([stroke=none]){stroke:var(--vload-ci,#1D4ED8)}
+[data-theme=light] .vload-ico svg [fill]:not([fill=none]){fill:var(--vload-ci,#1D4ED8)}
 @media(min-width:641px) and (max-width:900px){.card{flex-basis:calc(33.333% - 11px);width:auto}}
 @media(max-width:640px){
   .shell{padding:78px 14px 36px;gap:22px}
@@ -1584,11 +1597,16 @@ const APP_VER = '20261214-2030';
    la página. Tope de seguridad: VLOAD_MAX. */
 const VLOAD_MS = 1000, VLOAD_MAX = 12000;
 let _vloadT = null, _vload = null;
+// versión oscura de cada color de app para la apariencia clara (mismos tonos que .card.x --ci)
+const VLOAD_OSCURO = { '#00DDB8': '#0F766E', '#FF7A45': '#C2410C', '#4D9FFF': '#1D4ED8', '#B87CFF': '#7E22CE',
+  '#34D399': '#047857', '#F4B740': '#B45309', '#8B7CFF': '#4F46E5', '#F472B6': '#BE185D', '#22D3EE': '#0E7490',
+  '#A3E635': '#4D7C0F', '#F87171': '#B91C1C', '#5B8CFF': '#1D4ED8' };
 function showVLoad(a) {
   const ov = document.getElementById('v-load');
   if (!ov) return;
   const mark = document.getElementById('v-load-mark'), name = document.getElementById('v-load-name'), st = document.getElementById('v-load-st');
   ov.style.setProperty('--vload-c', a.color);
+  ov.style.setProperty('--vload-ci', VLOAD_OSCURO[String(a.color || '').toUpperCase()] || '#1D4ED8');
   ov.style.setProperty('--vload-bg', a.bg || 'rgba(255,255,255,.06)');
   ov.style.setProperty('--vload-bd', a.border || 'rgba(255,255,255,.14)');
   if (mark) mark.innerHTML = a.svg || '';
