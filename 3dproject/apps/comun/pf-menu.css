@@ -40,11 +40,14 @@
 
 /* Al desplazarse, un velo con el color de fondo baja desde arriba hasta un poco por debajo del menú:
    el contenido que pasa por detrás se difumina y la píldora del menú destaca. */
-.pfm-veil{position:fixed;left:0;right:0;top:0;height:var(--pfm-veil-h,90px);z-index:59;pointer-events:none;opacity:0;
-  background:linear-gradient(to bottom,var(--bg) 0%,color-mix(in srgb,var(--bg) 88%,transparent) 62%,transparent 100%);
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  -webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent);
+.pfm-veil{position:fixed;left:0;right:0;top:0;height:var(--pfm-veil-h,130px);z-index:59;pointer-events:none;opacity:0;
+  /* tema oscuro: sombreado claro */
+  background:linear-gradient(to bottom,rgba(255,255,255,.22) 0%,rgba(255,255,255,.14) 45%,rgba(255,255,255,.05) 75%,rgba(255,255,255,0) 100%);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent);
   transition:opacity .25s ease}
+/* tema claro: sombreado oscuro */
+html[data-theme=light] .pfm-veil{background:linear-gradient(to bottom,rgba(16,24,40,.26) 0%,rgba(16,24,40,.16) 45%,rgba(16,24,40,.06) 75%,rgba(16,24,40,0) 100%)}
 html.pfm-scrolled .pfm-veil{opacity:1}
 .pf-tabs.pfm{transition:box-shadow .25s ease}
 html.pfm-scrolled .pf-tabs.pfm{box-shadow:inset 0 1px 0 var(--pf-hi),0 10px 28px rgba(0,0,0,.22)}
