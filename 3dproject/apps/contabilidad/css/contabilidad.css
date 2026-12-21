@@ -345,6 +345,10 @@ html[data-theme=light] .ct-seg button.on{background:#fff}
 select.ct-c{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:8px}
 select.ct-c option{background:var(--panel);color:var(--t1)}
 .ct-c:hover{border-color:var(--border)}
+.ct-v{line-height:38px;white-space:nowrap;overflow:hidden;cursor:text;user-select:none}
+.ct-v.r{text-align:right;font-variant-numeric:tabular-nums}
+.ct-v.m-in{color:var(--ct-in);font-weight:700}.ct-v.m-out{color:var(--ct-out);font-weight:700}
+.ct-v:focus{outline:none}
 .ct-c:focus{border-color:var(--ac);background:var(--pf-card-solid);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
 .ct-t tbody tr:not(.ct-new) [data-k=n].ct-c::placeholder{color:transparent}
 .ct-c[type=number]{text-align:right;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
@@ -434,9 +438,12 @@ select.ct-c.m-out{color:var(--ct-out);font-weight:700}
 }
 @media (max-width:720px){
   .ct-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pf-tab-l{display:none}
-  .pf-tab{padding:0 14px}
-  .pf-tab.is-active .pf-tab-l{display:inline}
+  /* Pestañas de igual ancho con icono y nombre apilados: el menú no cambia de tamaño al cambiar de pestaña */
+  .pf-tabs{width:calc(100% - 2*var(--pf-pad));display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pf-tab{flex-direction:column;gap:3px;min-height:52px;padding:4px 0;border-radius:18px;font-size:clamp(9px,2.75vw,11px);letter-spacing:-.15px}
+  .pf-tabs{gap:2px;padding:5px}
+  .pf-tab-l{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .pf-tab .pf-badge{position:absolute;top:3px;right:calc(50% - 22px);min-width:17px;height:17px;font-size:10px;padding:0 4px}
   /* La tabla pasa a fichas: cada fila es una tarjeta con sus campos en rejilla */
   .ct-tw{max-height:none;overflow:visible;border:0;background:transparent}
   .ct-t{min-width:0;table-layout:auto;display:block}
@@ -474,3 +481,8 @@ select.ct-c.m-out{color:var(--ct-out);font-weight:700}
   .ct-chart{height:160px}
 }
 .pf-toast{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+
+/* Menú inmóvil: reserva siempre el hueco de la barra de desplazamiento (no salta al cambiar de
+   pestaña) y la píldora se queda pegada exactamente en su sitio (top = alto de la cabecera). */
+html{scrollbar-gutter:stable}
+.pf-tabs{top:var(--ct-nav-top,8px)}

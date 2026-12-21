@@ -117,7 +117,10 @@ function stats(){
 var VIEW='dash';
 try{ var _q=new URLSearchParams(location.search).get('vista'); if(['dash','tabla','movs','cfg'].indexOf(_q)>-1)VIEW=_q; }catch(e){}
 $$('#nav .pf-tab').forEach(function(b){ b.addEventListener('click',function(){ go(b.getAttribute('data-v')); }); });
-function go(v){ if(v===VIEW){ render(true); return; } VIEW=v; render(); try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); } }
+/* La píldora de pestañas se queda fija en su posición natural, bajo la cabecera, aunque se desplace la página. */
+function navTop(){ var h=$('.pf-top'); if(h)document.documentElement.style.setProperty('--ct-nav-top',h.offsetHeight+'px'); }
+navTop(); window.addEventListener('resize',navTop);
+function go(v){ if(v===VIEW){ render(true); return; } VIEW=v; render(); window.scrollTo(0,0); }
 function render(quiet){
   $$('#nav .pf-tab').forEach(function(b){ var on=b.getAttribute('data-v')===VIEW; b.classList.toggle('is-active',on); if(on)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   badge();
@@ -221,8 +224,15 @@ function celda(m,k,nuevo){ var v=m[k]==null?'':m[k], a=' data-k="'+k+'" aria-lab
   if(k==='u')return '<input class="ct-c" type="number" inputmode="decimal" step="any" min="0" placeholder="Uds." value="'+esc(v)+'"'+a+'>';
   if(k==='p')return '<input class="ct-c ct-eur" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00 €" value="'+(v===''||(nuevo&&!num(v))?'':esc(FMT.format(num(v))+' €'))+'"'+a+'>';
   return '<input class="ct-c" type="text" autocomplete="off" placeholder="'+(k==='d'?(nuevo?'Descripción (Intro para añadir)':'Descripción'):'Comentarios')+'" value="'+esc(v)+'"'+a+(k==='d'?' list="ctDescs"':'')+'>'; }
+/* Las filas se pintan como texto ligero (una celda = un div enfocable) y solo la celda que se
+   edita se convierte en campo (input/select). Así la tabla se pinta al instante aunque tenga
+   cientos de filas: cientos de selects y campos de fecha nativos eran lo que la hacía lenta. */
+function vista(m,k){ var v=m[k]==null?'':m[k], t='', cls='ct-c ct-v';
+  if(k==='f')t=fmtF(v); else if(k==='p'){ t=FMT.format(num(v))+' €'; cls+=' r'; } else if(k==='u'){ t=v===''?'':String(v).replace('.',','); cls+=' r'; }
+  else { t=String(v); if(k==='m')cls+=(v==='Ingreso'?' m-in':' m-out'); }
+  return '<div class="'+cls+'" tabindex="0" data-k="'+k+'" aria-label="'+esc(COLS.find(function(c){return c.k===k;}).t)+': '+esc(t||'vacío')+'">'+esc(t)+'</div>'; }
 function fila(m){ return '<tr data-id="'+m.id+'"'+(SEL[m.id]?' class="sel"':'')+'><td class="ck"><input type="checkbox" aria-label="Seleccionar fila"'+(SEL[m.id]?' checked':'')+'></td>'+
-  COLS.map(function(c){ return '<td data-k="'+c.k+'">'+celda(m,c.k)+'</td>'; }).join('')+
+  COLS.map(function(c){ return '<td data-k="'+c.k+'">'+vista(m,c.k)+'</td>'; }).join('')+
   '<td class="ac"><div><button type="button" class="ct-rb" data-a="dup" title="Duplicar fila (Ctrl+D)" aria-label="Duplicar fila">'+ico('dup')+'</button><button type="button" class="ct-rb del" data-a="del" title="Borrar fila" aria-label="Borrar fila">'+ico('del')+'</button></div></td></tr>'; }
 var NUEVO=null;
 function nuevoVacio(){ return {f:hoy(),r:S.cfg.defResp||S.cfg.resp[0]||'',m:S.cfg.defMod||'Ingreso',c:S.cfg.defCat||S.cfg.cat[0]||'',d:'',u:1,p:'',n:''}; }
@@ -252,13 +262,18 @@ var _vis=[];
 function tablaRefrescar(foco){
   var L=filtrados(); _vis=L; var B=$('#ctB'); if(!B)return;
   var mostrar=L.slice(0,LIMITE);
-  B.innerHTML=filaNueva()+mostrar.map(fila).join('')+(L.length>LIMITE?'<tr class="ct-more-row"><td colspan="'+(COLS.length+2)+'"><div class="ct-more"><button type="button" class="pf-btn" id="ctMore">Mostrar '+Math.min(300,L.length-LIMITE)+' filas más ('+(L.length-LIMITE)+' ocultas)</button></div></td></tr>':'')+
+  /* Pintado por tandas: las primeras filas salen ya y el resto se añade en los fotogramas siguientes. */
+  var gen=++_genT, PRIMERAS=36;
+  B.innerHTML=filaNueva()+mostrar.slice(0,PRIMERAS).map(fila).join('')+'<tr id="ctTail" hidden></tr>'+(L.length>LIMITE?'<tr class="ct-more-row"><td colspan="'+(COLS.length+2)+'"><div class="ct-more"><button type="button" class="pf-btn" id="ctMore">Mostrar '+Math.min(300,L.length-LIMITE)+' filas más ('+(L.length-LIMITE)+' ocultas)</button></div></td></tr>':'')+
     (L.length?'':'<tr><td colspan="'+(COLS.length+2)+'"><p class="pf-empty" style="text-align:center;padding:24px">'+(S.movs.length?'Ningún movimiento coincide con los filtros.':'Aún no hay movimientos. Añade el primero en la fila de arriba o importa tu hoja desde Configuración.')+'</p></td></tr>');
   $$('th[data-k]').forEach(function(th){ var k=th.getAttribute('data-k'); if(k===SORT.k){ th.setAttribute('aria-sort',SORT.dir>0?'ascending':'descending'); th.querySelector('.ar').textContent=SORT.dir>0?'▲':'▼'; } else { th.removeAttribute('aria-sort'); th.querySelector('.ar').textContent='▲'; } });
   var dl=$('#ctDescs'); if(dl){ var o={}; S.movs.forEach(function(m){ if(m.d)o[m.d.trim()]=1; }); dl.innerHTML=Object.keys(o).slice(0,400).map(function(d){return '<option value="'+esc(d)+'">';}).join(''); }
+  (function tanda(i){ if(i>=mostrar.length||gen!==_genT)return; var tail=$('#ctTail'); if(!tail)return;
+    requestAnimationFrame(function(){ if(gen!==_genT)return; tail.insertAdjacentHTML('beforebegin',mostrar.slice(i,i+120).map(fila).join('')); tanda(i+120); }); })(PRIMERAS);
   totales(); selBar(); filtrosActivos();
   if(foco)enfocar(foco);
 }
+var _genT=0;
 function totales(){ var L=_vis, i=0,g=0; L.forEach(function(m){ if(esIn(m))i+=num(m.p); else g+=num(m.p); });
   var s=$('#ctSum'); if(s)s.innerHTML='<span><b>'+L.length+'</b> de '+S.movs.length+' filas</span><span class="ct-in">Ingresos <b class="ct-in">'+eur(i)+'</b></span><span class="ct-out">Gastos <b class="ct-out">'+eur(g)+'</b></span><span>Balance <b'+(i-g<0?' class="ct-out"':'')+'>'+eurS(i-g)+'</b></span>';
   var f=$('#ctFoot'); if(f)f.innerHTML='<td></td><td colspan="5">'+L.length+' filas'+(L.length!==S.movs.length?' filtradas':'')+'</td><td class="r ct-in" colspan="2">+'+eur(i)+'</td><td class="r"><span class="ct-out">−'+eur(g)+'</span> · '+eurS(i-g)+'</td><td></td>'; }
@@ -319,6 +334,24 @@ function tablaMontar(){
     if(k==='p')el.value=FMT.format(v)+' €';
     totales(); selBar();
   });
+  /* Edición: al enfocar una celda de texto (clic, Tab o Intro desde la de arriba) se cambia por su campo. */
+  var _ptr=false;
+  T.addEventListener('pointerdown',function(e){ if(e.target.closest&&e.target.closest('.ct-v'))_ptr=true; });
+  T.addEventListener('focusin',function(e){
+    var d=e.target; if(!d.classList||!d.classList.contains('ct-v'))return;
+    var tr=d.closest('tr'), m=porId(tr.getAttribute('data-id')), k=d.getAttribute('data-k'); if(!m)return;
+    var td=d.parentNode; td.innerHTML=celda(m,k); var ed=td.firstChild, porPuntero=_ptr; _ptr=false;
+    ed.focus({preventScroll:true});
+    try{ if(ed.type==='text')ed.select(); }catch(x){}
+    if(porPuntero&&(ed.tagName==='SELECT'||ed.type==='date')){ try{ ed.showPicker(); }catch(x){} }
+  });
+  T.addEventListener('focusout',function(e){
+    var ed=e.target; if(!ed.classList||!ed.classList.contains('ct-c')||ed.classList.contains('ct-v'))return;
+    var tr=ed.closest('tr'); if(!tr||tr.getAttribute('data-id')==='__new')return;
+    var td=ed.parentNode, k=ed.getAttribute('data-k');
+    // el «change» del campo se procesa antes del blur; después se vuelve a pintar como texto
+    setTimeout(function(){ var m=porId(tr.getAttribute('data-id')); if(m&&td.isConnected&&td.firstChild===ed)td.innerHTML=vista(m,k); },0);
+  });
   T.addEventListener('input',function(e){ var el=e.target, tr=el.closest('tr'); if(tr&&tr.getAttribute('data-id')==='__new'&&el.classList.contains('ct-c'))NUEVO[el.getAttribute('data-k')]=valorDe(el); });
   T.addEventListener('keydown',function(e){
     var el=e.target; if(!el.classList||!el.classList.contains('ct-c'))return;
@@ -328,7 +361,7 @@ function tablaMontar(){
       if(id==='__new'){ NUEVO[k]=valorDe(el); anadirNuevo(); return; }
       el.dispatchEvent(new Event('change',{bubbles:true}));
       var rows=$$('#ctB tr[data-id]'), i=rows.indexOf(tr), j=i+(e.shiftKey?-1:1);
-      if(rows[j]){ var t=rows[j].querySelector('[data-k="'+k+'"].ct-c'); if(t){ t.focus(); try{ if(t.type==='text')t.select(); }catch(x){} } }
+      if(rows[j]){ var t=rows[j].querySelector('[data-k="'+k+'"].ct-c'); if(t)t.focus(); else el.blur(); } else el.blur();
       return; }
     if(e.key==='Escape'&&id!=='__new'){ var m=porId(id); if(m){ el.value=m[k]==null?'':m[k]; } el.blur(); return; }
     if((e.ctrlKey||e.metaKey)&&(e.key==='d'||e.key==='D')&&id!=='__new'){ e.preventDefault(); el.dispatchEvent(new Event('change',{bubbles:true})); var mm=porId(id); if(!mm)return; pushUndo('duplicar fila'); var c=copia(mm); S.movs.push(c); save(); tablaRefrescar({id:c.id,k:k}); flash(c.id); }
