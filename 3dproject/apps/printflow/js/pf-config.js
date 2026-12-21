@@ -81,17 +81,17 @@ function pfFlowHTML(){
   var etapas=ops.map(function(x,i){ return '<span class="pf-chip'+(i===ops.length-1?' pf-chip--finalizado':' pf-chip--activo')+'">'+(i+1)+'. '+esc(x)+'</span>'; }).join('<span class="pf-flow-sep" aria-hidden="true">›</span>');
   return '<div class="pf-card pf-flow-card"><div class="pf-card-h">Cómo funciona PrintFlow</div>'
     +'<ol class="pf-flow" aria-label="Flujo de un pedido en PrintFlow">'
-      +_pfNode('web','Entrada','Las <b>solicitudes web</b> llegan solas a Pedidos. Los tuyos se crean en la <b>Calculadora</b>.','','pf-flow-node--in')
+      +_pfNode('web','Entrada','Las <b>solicitudes web</b> llegan solas; las tuyas se crean en la <b>Calculadora</b>.','','pf-flow-node--in')
       +_pfArrow('')
-      +_pfNode('ord','Pedido pendiente','Se guarda con su precio y su código. Con tiempo de producción, entra en el <b>Calendario</b>.',_pfChip('Pendiente'))
+      +_pfNode('ord','Pedido pendiente','Se guarda con precio y código; si tiene producción, entra en el <b>Calendario</b>.',_pfChip('Pendiente'))
       +_pfArrow('')
-      +_pfNode('pdf','Presupuesto','Envía al cliente el <b>PDF de cliente</b> o un presupuesto de Facturación.','')
+      +_pfNode('pdf','Presupuesto','Envía al cliente el <b>PDF de cliente</b> o un presupuesto desde Facturación.','')
       +_pfArrow('acepta')
-      +_pfNode('trk','Activo con seguimiento','Al activarlo, el pedido muestra el <b>desplegable de seguimiento</b>.',_pfChip('Activo'))
+      +_pfNode('trk','Activo con seguimiento','Al aceptarlo pasa a activo y muestra el <b>desplegable de seguimiento</b>.',_pfChip('Activo'))
       +_pfArrow('')
-      +_pfNode('eye','El cliente lo ve','Cada etapa se publica en la web, en la página de <b>seguimiento</b>, con su código y sin su email.','')
+      +_pfNode('eye','El cliente lo ve','Cada etapa se publica en su <b>página de seguimiento</b>, sin mostrar su email.','')
       +_pfArrow('')
-      +_pfNode('ok','Entregado y pagado','En la última etapa y ya cobrado, pasa solo a <b>Finalizado</b>.',_pfChip('Finalizado'))
+      +_pfNode('ok','Entregado y pagado','Con la última etapa y el cobro completo, pasa él solo a <b>Finalizado</b>.',_pfChip('Finalizado'))
       +_pfArrow('')
       +_pfNode('fac','Facturación','Marca pedidos y pulsa <b>Facturar</b> para crear el recibo o el presupuesto.','','pf-flow-node--out')
     +'</ol>'

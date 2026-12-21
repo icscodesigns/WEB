@@ -2952,3 +2952,11 @@ html[data-theme=light] .pf .cal-card .cal-cell.cal-sun .cal-dn{color:#BE123C}
 /* número de «hoy» en el calendario: texto oscuro sobre el acento claro del tema oscuro (≥4,5:1) */
 html:not([data-theme=light]) .pf .cal-card .cal-cell.cal-today .cal-dn{color:#06101F}
 html[data-theme=light] .ord-web{color:#164C93}
+
+/* «Cómo funciona PrintFlow» en fila (pantallas anchas): contenido de cada ficha centrado */
+@container pfflow (min-width:1500px){
+  ol.pf-flow>.pf-flow-node{align-items:center;justify-content:flex-start;text-align:center;padding-top:20px;padding-bottom:18px}
+  ol.pf-flow>.pf-flow-node>.pf-flow-t{min-height:2.5em;display:flex;align-items:center;justify-content:center}
+  ol.pf-flow>.pf-flow-node>.pf-flow-d{flex:0 0 auto;max-width:24ch;text-wrap:balance}
+  ol.pf-flow>.pf-flow-node>.pf-chip{align-self:center;margin-top:auto}
+}
