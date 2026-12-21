@@ -518,6 +518,10 @@ function importar(file){
   toast('Leyendo «'+file.name+'»…');
   xlsxLib().then(function(XLSX){ return file.arrayBuffer().then(function(buf){ return XLSX.read(buf,{type:'array',cellDates:true}); }).then(function(wb){
     var H=leerHoja(XLSX,wb); if(!H){ toast('No encuentro una hoja con las columnas FECHA, MODALIDAD y PRECIO.'); return; }
+    procesarHoja(file.name,H);
+  }); }).catch(function(e){ console.warn(e); toast((e&&e.message)||'No se ha podido leer el archivo.'); }); }
+/* Revisa las filas de la hoja (H = {hoja, filas, cab, r0}), aplica la limpieza y pide confirmación. */
+function procesarHoja(fname,H){
     var col=function(n){ return H.cab.indexOf(n); };
     var ix={f:col('fecha'),r:col('responsable'),m:col('modalidad'),c:col('categoria'),d:col('descripcion'),u:col('unidades'),p:col('precio'),n:col('comentarios')};
     var notas=[], filas=[], prev=null, espacios=0, resp=S.cfg.resp.slice(), cat=S.cfg.cat.slice(), nuevasR=[], nuevasC=[];
@@ -537,18 +541,32 @@ function importar(file){
       notas.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+
       (nuevasR.length?'<li>Responsables nuevos: '+esc(nuevasR.join(', '))+'</li>':'')+(nuevasC.length?'<li>Categorías nuevas: '+esc(nuevasC.join(', '))+'</li>':'')+'</ul>';
     var hay=S.movs.length;
-    modal('<div class="ct-modal-h"><h3>Importar «'+esc(file.name)+'»</h3><button type="button" class="ct-iconbtn sm" data-close aria-label="Cerrar">'+ico('x')+'</button></div>'+
+    modal('<div class="ct-modal-h"><h3>Importar «'+esc(fname)+'»</h3><button type="button" class="ct-iconbtn sm" data-close aria-label="Cerrar">'+ico('x')+'</button></div>'+
       '<p class="pf-sub">Hoja «'+esc(H.hoja)+'»: <b>'+filas.length+' filas</b>. Ingresos <b class="ct-in">'+eur(ti)+'</b>, gastos <b class="ct-out">'+eur(tg)+'</b>, balance <b>'+eurS(ti-tg)+'</b>.</p>'+
       ((espacios||notas.length||nuevasR.length||nuevasC.length)?'<div><div class="pf-label" style="margin-bottom:6px">Correcciones aplicadas</div><div class="ct-report">'+resumen+'</div></div>':'')+
       (hay?'<p class="pf-sub">Ya tienes '+hay+' movimientos. Elige si quieres sustituirlos o añadir estos a continuación.</p>':'')+
       '<div class="ct-modal-a"><button type="button" class="pf-btn pf-btn--ghost" data-close>Cancelar</button>'+(hay?'<button type="button" class="pf-btn" id="iAdd">Añadir</button><button type="button" class="pf-btn pf-btn--danger" id="iRep">Sustituir</button>':'<button type="button" class="pf-btn pf-btn--primary" id="iRep" data-focus>Importar</button>')+'</div>',
     function(bg,cerrar){
       function hacer(sustituir){ pushUndo('importar hoja'); S.movs=sustituir?filas:S.movs.concat(filas); S.cfg.resp=resp; S.cfg.cat=cat;
-        S.importado={at:Date.now(),file:file.name,filas:filas.length}; NUEVO=null; save(); cerrar(); VIEW='dash'; render(); toast(filas.length+' filas importadas'); }
+        S.importado={at:Date.now(),file:fname,filas:filas.length}; NUEVO=null; save(); cerrar(); VIEW='dash'; render(); toast(filas.length+' filas importadas'); }
       var a=bg.querySelector('#iAdd'); if(a)a.onclick=function(){ hacer(false); };
       bg.querySelector('#iRep').onclick=function(){ hacer(true); };
     });
-  }); }).catch(function(e){ console.warn(e); toast((e&&e.message)||'No se ha podido leer el archivo.'); }); }
+}
+/* Importación por enlace privado: contabilidad.html#importar=<hoja comprimida (deflate-raw, base64url)>.
+   El fragmento (#…) nunca sale del navegador: los datos no pasan por el servidor ni por el repositorio. */
+function importarDeEnlace(){
+  var m=/[#&]importar=([A-Za-z0-9_-]+)/.exec(location.hash||''); if(!m)return;
+  if(LOCAL){ toast('Inicia sesión en 3DProject y vuelve a abrir el enlace para importar la hoja en tu cuenta.'); return; }
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  if(!window.DecompressionStream){ toast('Este navegador no puede abrir el enlace de importación: usa Configuración → Importar Excel.'); return; }
+  var b64=m[1].replace(/-/g,'+').replace(/_/g,'/'); while(b64.length%4)b64+='=';
+  var bin=atob(b64), u8=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text().then(function(txt){
+    var d=JSON.parse(txt); var A=d.filas; var cab=(A[0]||[]).map(norm);
+    VIEW='cfg'; render();
+    procesarHoja(d.nombre||'hoja',{hoja:d.hoja||'',filas:A,cab:cab,r0:0});
+  }).catch(function(e){ console.warn(e); toast('El enlace de importación está dañado.'); }); }
 function exportar(){
   if(!S.movs.length){ toast('No hay movimientos que exportar.'); return; }
   xlsxLib().then(function(XLSX){
@@ -565,7 +583,7 @@ function exportar(){
   }).catch(function(e){ toast((e&&e.message)||'No se ha podido exportar.'); }); }
 
 /* ───────────── arranque: nube (con sesión) o este navegador ───────────── */
-function boot(st){ S=fixState(st); if(!S.cobrosCorte){ S.cobrosCorte=Date.now(); save(); } loaded=true; render(); }
+function boot(st){ S=fixState(st); if(!S.cobrosCorte){ S.cobrosCorte=Date.now(); save(); } loaded=true; render(); importarDeEnlace(); }
 function applyRemote(d){
   if(!loaded){ if(d&&d.data){ myTs=d.updated||0; boot(d.data); }
     else { var loc=null; try{ loc=JSON.parse(localStorage.getItem(SK)); }catch(e){} boot(loc&&loc.data?loc.data:null); save(); }
