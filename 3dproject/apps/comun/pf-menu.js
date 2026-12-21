@@ -46,6 +46,20 @@
     window.matchMedia('(max-width:760px)').addEventListener('change', function () { abrir(false); });
     new MutationObserver(function (ms) { if (ms.some(function (m) { return !btn.contains(m.target); })) pintar(); }).observe(nav, { subtree: true, attributes: true, childList: true, characterData: true, attributeFilter: ['class', 'aria-current', 'hidden'] });
     abrir(false); pintar();
+
+    // velo bajo el menú al desplazarse: llega hasta 22 px por debajo de la píldora fija
+    var velo = document.createElement('div'); velo.className = 'pfm-veil'; velo.setAttribute('aria-hidden', 'true');
+    nav.parentNode.insertBefore(velo, nav);
+    var top0 = 8;
+    function medir() {
+      var cs = getComputedStyle(nav); top0 = parseFloat(cs.top) || 8;
+      document.documentElement.style.setProperty('--pfm-veil-h', Math.round(top0 + nav.offsetHeight + 22) + 'px');
+    }
+    function alDesplazar() { document.documentElement.classList.toggle('pfm-scrolled', window.scrollY > 4); }
+    medir(); alDesplazar();
+    window.addEventListener('scroll', alDesplazar, { passive: true });
+    window.addEventListener('resize', medir);
+    if (window.ResizeObserver) new ResizeObserver(medir).observe(nav);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
