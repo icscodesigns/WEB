@@ -81,8 +81,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
   let codigo = "";
-  try { codigo = String((await req.json())?.code ?? "").trim().toUpperCase(); } catch (_) { codigo = ""; }
-  if (!/^3DP-[A-Z0-9]{6,20}$/.test(codigo)) return json({ error: "Código no válido" }, 400);
+  try { codigo = String((await req.json())?.code ?? "").trim().toUpperCase().replace(/^#/, ""); } catch (_) { codigo = ""; }
+  if (!/^(S3D|3DP)-[A-Z0-9]{6,20}$/.test(codigo)) return json({ error: "Código no válido" }, 400);
 
   try {
     const doc = await fs(raizFs() + "/orders/" + encodeURIComponent(codigo));

@@ -29,7 +29,7 @@ function pfNormalize(st){
 /* migNames se llama cada vez que se sustituye el estado (nube, confirmación de Configuración…):
    se normalizan también los campos de PrintFlow. */
 var _pfMigNames0=migNames;
-migNames=function(st){ _pfMigNames0(st); pfNormalize(st); };
+migNames=function(st){ _pfMigNames0(st); pfNormalize(st); migWebCodes(st); };
 pfNormalize(S);
 
 /* Guardado: con sesión, en la nube como 3DCalc (appState 'printflow_app'); en modo local, en el navegador. */

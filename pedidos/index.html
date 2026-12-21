@@ -86,12 +86,12 @@
       <div id="trackForm" class="track-card">
         <label class="track-label" for="code">Código de seguimiento</label>
         <div class="track-row">
-          <input id="code" type="text" placeholder="3DP-XXXXXXXXXXXX" autocomplete="off" spellcheck="false">
+          <input id="code" type="text" placeholder="S3D-XXXXXX" autocomplete="off" spellcheck="false">
           <button class="s3d-btn s3d-btn--primary track-go" type="button" onclick="buscarPedido()">Buscar
             <svg class="s3d-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </button>
         </div>
-        <p class="track-hint">Tiene el formato <code>3DP-XXXXXXXXXXXX</code>. Lo encuentras en el correo o enlace que te enviamos.</p>
+        <p class="track-hint">Tiene el formato <code>S3D-XXXXXX</code>. Lo encuentras en el correo o enlace que te enviamos.</p>
       </div>
       <div class="track-feats">
         <div class="track-feat"><div class="tf-ic"><svg class="s3d-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>En directo</h3><p>El estado se actualiza solo, sin recargar.</p></div>
@@ -159,8 +159,8 @@
       var AVISO_URL='https://yyezkumbjqnushwgqkzf.supabase.co/functions/v1/aviso-seguimiento', AVISO_KEY='sb_publishable_S-YCLKYozH7T9DFE1gMtUw_1jWLZnIf';
       function avisarConsulta(code){ try{ fetch(AVISO_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+AVISO_KEY,'apikey':AVISO_KEY},body:JSON.stringify({code:code}),keepalive:true}).catch(function(){}); }catch(e){} }
       window.buscarPedido=function(){
-        var code=(input.value||'').trim().toUpperCase();
-        if(!/^3DP-[A-Z0-9]{6,}$/.test(code)){input.classList.add('err');setTimeout(function(){input.classList.remove('err');},400);input.focus();return;}
+        var code=(input.value||'').trim().toUpperCase().replace(/^#/,'');
+        if(!/^(S3D|3DP)-[A-Z0-9]{6,}$/.test(code)){input.classList.add('err');setTimeout(function(){input.classList.remove('err');},400);input.focus();return;}
         setView('loading');
         try{ var _tz=document.getElementById('trackLoading'); if(_tz) _tz.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
         var waited=0;

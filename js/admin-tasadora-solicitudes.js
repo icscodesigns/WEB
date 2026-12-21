@@ -35,7 +35,7 @@ const fmt = (v, d = 1) => Number(v).toLocaleString('es-ES', { maximumFractionDig
 const fecha = (s) => new Date(s).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const extDe = (n) => (String(n).split('.').pop() || '').toLowerCase();
-const normLoc = (t) => { const m = String(t || '').toUpperCase().match(/S3D-[A-Z0-9]{6}/); return m ? '#' + m[0] : ''; };
+const normLoc = (t) => { const m = String(t || '').toUpperCase().match(/S3D-[A-Z0-9]{6}/); return m ? m[0] : ''; };
 
 // Mismo nombre que da la web al subir (configura-tu-proyecto.js › slugFileName y autorizar-subida › slug)
 function slug(nombre) {
@@ -146,7 +146,8 @@ export const solicitudesClientes = {
 
     async function abrir(loc) {
       if (ocupado) return;
-      const s = filas.find((x) => x.localizador === loc);
+      const sinAlm = (t) => String(t || '').replace(/^#/, '');
+      const s = filas.find((x) => sinAlm(x.localizador) === sinAlm(loc));
       if (!s) { estado('No se encuentra la solicitud ' + loc + ' (o no tiene archivos de diseño).'); return; }
       ocupado = true;
       cuerpo.querySelectorAll('[data-abrir]').forEach((b) => { b.disabled = true; });

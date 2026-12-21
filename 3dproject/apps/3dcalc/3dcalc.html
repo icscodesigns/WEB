@@ -3131,7 +3131,7 @@ function calcFechaHoy(){ var c=CS(); c.fecha=todayISO(); if(!ED())c.fecha_man=fa
 function estColor(e){return {'Pendiente':'#F4B740','Activo':'#4D9FFF','Finalizado':'#34D399','Rechazado':'#FF6B8A'}[ordState({estado:e})]||'#F4B740';}
 function toTs(v){ var t=Date.parse(v); return isNaN(t)?0:t; }
 function ordState(o){ var e=o&&o.estado; if(e==='Pendiente'||e==='Activo'||e==='Finalizado'||e==='Rechazado')return e; if(e==='Entregado')return 'Finalizado'; if(/rechaz|cancel|declin|perdid/i.test(String(e)))return 'Rechazado'; if(e==null||e===''||e==='Presupuesto enviado')return 'Pendiente'; return 'Activo'; }
-function randomOrderNo(){ var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; var used={}; (S.orders||[]).forEach(function(o){if(o&&o.number)used[String(o.number)]=1;}); var n; do{ n='3DP-'; for(var i=0;i<6;i++)n+=A.charAt(Math.floor(Math.random()*A.length)); }while(used[n]); return n; }
+function randomOrderNo(){ var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; var used={}; (S.orders||[]).forEach(function(o){if(o&&o.number)used[String(o.number)]=1;}); var n; do{ n='S3D-'; for(var i=0;i<6;i++)n+=A.charAt(Math.floor(Math.random()*A.length)); }while(used[n]); return n; }
 function migrateOrders(){ if(!Array.isArray(S.orders))return; S.orders.forEach(function(o){ if(!o)return; o.estado=ordState(o); o.archived=!!o.archived; if(!o.number)o.number=randomOrderNo(); if(!o.status_updated_at)o.status_updated_at=toTs(o.created_at)||Date.now(); if(!o.notif_snooze_until)o.notif_snooze_until=0; }); }
 function ordStaleList(){ var now=Date.now(); return (S.orders||[]).filter(function(o){ if(!ordLive(o))return false; if(ordState(o)==='Finalizado')return false; var last=o.status_updated_at||toTs(o.created_at)||0; var snz=o.notif_snooze_until||0; return (now-last)>NOTIF_DAYS*864e5 && now>snz; }); }
 /* Aviso de pedidos pendientes o activos sin cambios: se reclasifican en cualquiera de las 4 categorías.
@@ -3878,7 +3878,7 @@ function tplScnSet(k,v){ var s=_tplScnGet();
   _tplSwap(document.getElementById('tplAsideB'),_tplAsideBody()); }
 /* Pedido de ejemplo para la vista previa: datos de la calculadora (sin tocarla) y el escenario elegido. */
 function _tplSampleOrder(){ var s=_tplScnGet();
-  if(!_tplSample){ var c=S.calc_state||{}; _tplSample={number:(c.draft_number||'3DP-000000'),fecha:(c.fecha||todayISO()),cliente:(c.cliente||'Cliente de ejemplo'),descripcion:(c.descripcion||'Pieza de ejemplo'),cantidad:1,filamento:(c.filamento_tipo||'PLA'),peso_g:0,horas:0};
+  if(!_tplSample){ var c=S.calc_state||{}; _tplSample={number:(c.draft_number||'S3D-000000'),fecha:(c.fecha||todayISO()),cliente:(c.cliente||'Cliente de ejemplo'),descripcion:(c.descripcion||'Pieza de ejemplo'),cantidad:1,filamento:(c.filamento_tipo||'PLA'),peso_g:0,horas:0};
     try{ var r=compute(); _tplSample.cantidad=r.cant||1; _tplSample.filamento=r.filName||_tplSample.filamento; _tplSample.peso_g=r.peso||0; _tplSample.horas=r.horas||0; }catch(e){} }
   var o=Object.assign({},_tplSample); o.urgencia_nivel=s.u; o.prod=s.prod?{tipo:'Técnico',diseno:'Nulo',tests:[],printh:''}:null; o.diseno_modelado=s.dis; o.cantidad=s.uds||1;
   if(s.u==='Ambos'){ o.precio_normal=s.pn; o.precio_urgente=s.pu; o.precio_final=s.pn; } else o.precio_final=(s.u==='Urgente'?s.pu:s.pn);
@@ -5081,9 +5081,9 @@ function renderPurge(){
    · Contacto: la web envía «contacto» (teléfono); 3DCalc lo guarda en cliente_email, que es el campo
      «Información de contacto» (teléfono, email o lo que se prefiera). Si algún día llega cliente_email
      real y no hay contacto, se usa ese.
-   · Número de pedido: «3DP-» + los 6 caracteres del localizador (S3D-L0S98L → 3DP-L0S98L). Así es único,
-     reconocible (el mismo sufijo que ve el cliente) y válido como código de seguimiento: el portal del
-     cliente y 3DTracker solo aceptan códigos 3DP-… (el número del pedido ES el código de 3DTracker).
+   · Número de pedido: el MISMO localizador (S3D-L0S98L). Así es único,
+     el mismo código que ve el cliente en el formulario y en su email, y válido como código de seguimiento
+     (el portal del cliente y 3DTracker aceptan S3D-… y los antiguos 3DP-…; el número del pedido ES el código).
      El localizador original se guarda en web_localizador y se puede buscar en Pedidos.
    · Revisión manual (web_revisar): falta peso/tiempo (sin tasadora), no hay precio al momento para el
      cliente, el nivel de post-procesado o el filamento no se reconocen, o el precio de 3DCalc difiere en
@@ -5111,7 +5111,8 @@ function webWatchSync(){
 function webOnDocs(docs){ _webDocs=Array.isArray(docs)?docs:[]; webProcess(); }
 function webRetryLater(){ if(_webRetryT)return; _webRetryT=setTimeout(function(){ _webRetryT=null; webProcess(); },WEB_RETRY_MS); }
 function webFindOrder(loc){ var a=S.orders||[]; for(var i=0;i<a.length;i++){ if(a[i]&&a[i].web_localizador===loc)return a[i]; } return null; }
-function _webNumber(loc){ var m=/^S3D-([A-Z0-9]{5,})$/i.exec(loc), n=m?('3DP-'+m[1].toUpperCase()):'';
+function _webCanon(loc){ var m=/^#?S3D-([A-Z0-9]{5,})$/i.exec(String(loc||'').trim()); return m?('S3D-'+m[1].toUpperCase()):''; }
+function _webNumber(loc){ var n=_webCanon(loc);
   if(n&&!(S.orders||[]).some(function(o){ return o&&o.number===n; }))return n; return randomOrderNo(); }
 function _webClean(v,depth){ if(depth>8)return null; if(v==null)return null; if(Array.isArray(v))return v.slice(0,200).map(function(x){ return _webClean(x,depth+1); });
   if(typeof v==='object'){ var o={}; Object.keys(v).slice(0,200).forEach(function(k){ o[k]=_webClean(v[k],depth+1); }); return o; }

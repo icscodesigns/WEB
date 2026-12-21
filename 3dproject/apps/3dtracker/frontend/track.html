@@ -171,9 +171,9 @@ function render(o){
   document.getElementById('d-upd').textContent='Actualizado '+new Date().toLocaleTimeString('es-ES');
   document.title=pct+'% — '+(o.order_code||'Pedido')+' · 3DProject';
 }
-var code=(new URLSearchParams(location.search).get('code')||'').trim().toUpperCase();
+var code=(new URLSearchParams(location.search).get('code')||'').trim().toUpperCase().replace(/^#/,'');
 var timer=null, first=true;
-if(!/^3DP-[A-Z0-9]{5,}$/.test(code)){ location.href='index.html'; }
+if(!/^(S3D|3DP)-[A-Z0-9]{5,}$/.test(code)){ location.href='index.html'; }
 async function load(){
   try{
     if(!window.DPCloud) throw new Error('conexion');

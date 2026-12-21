@@ -44,7 +44,7 @@ function genCode() {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let s = "";
   for (let i = 0; i < 6; i++) s += A[Math.floor(Math.random() * A.length)];
-  return "3DP-" + s;
+  return "S3D-" + s;
 }
 function ts(v) {
   try { return v && v.toDate ? v.toDate().toISOString() : (v || null); }

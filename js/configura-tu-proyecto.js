@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     let contactTimer = null;
     /* Página 4 (05/10/2026): con nombre y teléfono aparece «Solicitar presupuesto». Al pulsarlo la solicitud
-       se guarda con su localizador (#S3D-XXXXXX) y, según el caso, se muestra el precio o se indica que el
+       se guarda con su localizador (S3D-XXXXXX) y, según el caso, se muestra el precio o se indica que el
        equipo técnico la está evaluando; después, el contacto por WhatsApp o email con el localizador. */
     var solicitarCaja = document.getElementById('projectSolicitarCaja');   // var: showStep() la usa antes de llegar aquí
     var solicitarBoton = document.getElementById('projectSolicitar');
@@ -408,12 +408,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     /* ---------- Solicitar presupuesto ---------- */
-    // Localizador: «#S3D-» + 6 caracteres alfanuméricos al azar
+    // Localizador: «S3D-» + 6 caracteres al azar (mismo alfabeto sin confusiones que PrintFlow y 3DCalc)
     function nuevoLocalizador() {
-        var abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', v = new Uint32Array(6), out = '';
+        var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', v = new Uint32Array(6), out = '';
         (window.crypto || window.msCrypto).getRandomValues(v);
         for (var i = 0; i < 6; i++) out += abc[v[i] % abc.length];
-        return '#S3D-' + out;
+        return 'S3D-' + out;
     }
     function textoPrecio(precio) {
         return Number(precio).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
