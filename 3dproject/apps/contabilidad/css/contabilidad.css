@@ -516,3 +516,8 @@ html[data-theme=light] .pf-chip.ct-pend{color:#7A4E00}
   .pf-top .pf-back,.pf-top #dpThemeBtn{min-height:40px}
   .pf-top #dpThemeBtn{width:40px;min-width:40px}
 }
+
+/* Menú desplegable (móvil): mismo comportamiento que en PrintFlow. Sube con la página y se queda fijo a
+   12 px del borde, en vez de quedarse a la altura de la cabecera como la barra de pestañas de escritorio. */
+html.pfm-dd .pf-tabs.pfm{--ct-nav-top:8px}
+@media (max-width:760px){ .pf-top{padding-bottom:6px} }

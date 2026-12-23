@@ -116,7 +116,7 @@ function stats(){
 /* ───────────── navegación ───────────── */
 var VIEW='dash';
 try{ var _q=new URLSearchParams(location.search).get('vista'); if(['dash','tabla','movs','cfg'].indexOf(_q)>-1)VIEW=_q; }catch(e){}
-$$('#nav .pf-tab').forEach(function(b){ b.addEventListener('click',function(){ go(b.getAttribute('data-v')); }); });
+$$('#nav .pf-tab').forEach(function(b){ b.addEventListener('click',function(){ go(b.getAttribute('data-v')); window.scrollTo(0,0); }); });
 /* La píldora de pestañas se queda fija en su posición natural, bajo la cabecera, aunque se desplace la página. */
 function navTop(){ var h=$('.pf-top'); if(h)document.documentElement.style.setProperty('--ct-nav-top',h.offsetHeight+'px'); }
 navTop(); window.addEventListener('resize',navTop);
@@ -131,7 +131,7 @@ function render(quiet){
   else if(VIEW==='tabla')el.innerHTML=vTabla();
   else if(VIEW==='movs')el.innerHTML=vMovs();
   else el.innerHTML=vCfg();
-  if(!quiet){ el.classList.remove('pf-view--enter'); void el.offsetWidth; el.classList.add('pf-view--enter'); }
+  if(!quiet){ el.classList.remove('pf-view--enter'); void el.offsetWidth; el.classList.add('pf-view--enter'); clearTimeout(render.t); render.t=setTimeout(function(){ el.classList.remove('pf-view--enter'); },900); }
   else el.classList.remove('pf-view--enter');
   if(VIEW==='tabla')tablaMontar();
   if(VIEW==='dash')dashMontar();

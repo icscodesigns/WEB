@@ -321,3 +321,5 @@ html.pf-skin[data-pf-app="3dplanner"] :is(.sb-cta,#topbar .tb-btn.primary){backg
 html.pf-skin[data-pf-app="3dlab"] .side .cta{border-radius:999px}
 @media (max-width:420px){ html.pf-skin[data-pf-app=rebranding] main>* :is(#wPrev,#wNext),html.pf-skin[data-pf-app=rebranding] :is(#wPrev,#wNext){min-width:0;padding-left:8px;padding-right:8px;font-size:13px;white-space:nowrap} }
 html[data-theme=light] .cal-event :is(.ev-title,.ev-time,.ev-dur){color:#1A1C24 !important;opacity:1}
+/* mismo arranque del menú móvil que en PrintFlow (y = 78 px) */
+@media (max-width:760px){ html.pf-skin:is([data-pf-app="3dstock"],[data-pf-app=rebranding]) :is(.appbar,#topbar){min-height:68px;padding-bottom:6px !important} }
