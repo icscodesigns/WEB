@@ -82,8 +82,8 @@ html.pf-skin :is(.side .nav a,.side .nav button,.side .nav>*,#sidebar .navitem){
 html.pf-skin #sidebar .sb-block{border-bottom-color:color-mix(in srgb,var(--sk-bd) 70%,transparent) !important}
 
 /* ── Tarjetas y paneles ────────────────────────────────────────────────── */
-html.pf-skin main :is(.card,.cfgcard,.dstat,.stat,.kpi,.smart-card,.emptybox,.dz,.q-card,.mgrp,.rcard,.panel),
-html.pf-skin .main :is(.card,.cfgcard,.dstat,.stat,.kpi,.smart-card,.emptybox,.dz,.q-card,.mgrp,.rcard,.panel),
+html.pf-skin main :is(.card,.cfgcard,.dstat,.stat,.kpi,.smart-card,.emptybox,.dz,.q-card,.rcard,.panel),
+html.pf-skin .main :is(.card,.cfgcard,.dstat,.stat,.kpi,.smart-card,.emptybox,.dz,.q-card,.rcard,.panel),
 html.pf-skin #main :is(.card,.smart-card,.q-card,.panel){
   border-radius:var(--sk-r) !important;
   border-color:var(--sk-bd) !important;
@@ -323,3 +323,7 @@ html.pf-skin[data-pf-app="3dlab"] .side .cta{border-radius:999px}
 html[data-theme=light] .cal-event :is(.ev-title,.ev-time,.ev-dur){color:#1A1C24 !important;opacity:1}
 /* mismo arranque del menú móvil que en PrintFlow (y = 78 px) */
 @media (max-width:760px){ html.pf-skin:is([data-pf-app="3dstock"],[data-pf-app=rebranding]) :is(.appbar,#topbar){min-height:68px;padding-bottom:6px !important} }
+/* 3DStock: colores de estado y botón principal legibles en claro */
+html.pf-skin[data-pf-app="3dstock"][data-theme=light]{--ac2:#0A5A6C}
+html.pf-skin[data-pf-app="3dstock"][data-theme=light] :is(.btn.pri,.buy){color:#fff}
+html.pf-skin[data-pf-app="3dstock"] .star,html.pf-skin[data-pf-app="3dstock"] .lnk{border-radius:999px}
