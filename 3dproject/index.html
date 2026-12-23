@@ -1185,7 +1185,7 @@ html .dpn-panel{top:calc(var(--dp-m) + 52px);bottom:auto;right:var(--dp-m);max-w
 (function(){
   var META={
     pedidos:{ label:'PrintFlow', color:'#5B8CFF', onItem:function(){ if(typeof launchApp==='function') launchApp('pflow'); dpnClose(); } },
-    web:{ label:'PrintFlow', color:'#5B8CFF', ephemeral:true, onItem:function(){ if(typeof launchApp==='function') launchApp('pflow'); dpnClose(); } },
+    web:{ label:'PrintFlow', color:'#5B8CFF', onItem:function(){ if(typeof launchApp==='function') launchApp('pflow'); dpnClose(); } },
     cobros:{ label:'Contabilidad · movimientos nuevos', color:'#F87171', ephemeral:true, onItem:function(){ if(typeof launchApp==='function') launchApp('cobrosMovs'); dpnClose(); } },
     stock:{ label:'3DStock · reposiciones', color:'#22D3EE', ephemeral:true, onItem:function(it){ if(typeof launchApp==='function') launchApp('stock'); dpnClose(); } }
   };
@@ -1217,7 +1217,7 @@ html .dpn-panel{top:calc(var(--dp-m) + 52px);bottom:auto;right:var(--dp-m);max-w
   function total(){ var n=0; ORDER.forEach(function(k){ n+=visible(k).length; }); return n; }
   function itemHTML(k,it,idx){
     if(k==='web'){
-      return '<div class="dpn-item" data-k="web" data-i="'+idx+'" title="Abrir en PrintFlow"><div class="dpn-t">'+esc(it.variant||'Cliente')+'<span class="dpn-pct" style="color:'+META.web.color+'">'+esc(it.importe||'')+'</span></div><div class="dpn-m">'+esc(it.vid||'')+(it.desc?(' · '+esc(it.desc)):'')+(it.ts?(' · '+_dpnFmtDate(it.ts)):'')+'</div></div>';
+      return '<div class="dpn-item" data-k="web" data-i="'+idx+'" title="Abrir en PrintFlow"><div class="dpn-t">'+esc(it.variant||'Cliente')+'<span class="dpn-pct" style="color:'+META.web.color+'">'+esc(it.importe||'')+'</span></div><div class="dpn-m">Pendiente · '+esc(it.vid||'')+(it.desc?(' · '+esc(it.desc)):'')+(it.ts?(' · '+_dpnFmtDate(it.ts)):'')+'</div></div>';
     }
     if(k==='cobros'){
       return '<div class="dpn-item" data-k="cobros" data-i="'+idx+'"><div class="dpn-t">'+esc(it.variant||'')+'<span class="dpn-pct" style="color:'+META.cobros.color+'">'+esc(it.importe||'')+'</span></div><div class="dpn-m">Bizum recibido'+(it.ts?(' · '+_dpnFmtDate(it.ts)):'')+'</div></div>';
@@ -1431,7 +1431,7 @@ const APPS = {
 let currentApp = null;
 /* Versión de despliegue: fuerza recarga sin caché de las subapps tras cada cambio.
    Súbela (bump) cuando cambies el código de una subapp. */
-const APP_VER = '20261223-2110';
+const APP_VER = '20261223-2105';
 
 /* La cortina dura lo mismo que el aviso que oculta (~0,5 s) y se va con un
    fundido corto; si la app tarda más, aparecerá su propio aviso al retirarse. */
@@ -1668,35 +1668,61 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
 </script>
 
 <script>
-/* Estado de los pedidos activos de PrintFlow (appState 'printflow_app', en vivo desde Firebase). */
+/* Pedidos de PrintFlow en la campana:
+   · solicitudes de la web como «Pendiente» (sin importar todavía o ya importadas) hasta que se activan o rechazan;
+   · pedidos activos con su etapa de seguimiento. */
 (function(){
-  var cur=null, sub=null;
-  function lista(S){
-    var ops=(S&&S.seguimiento&&Array.isArray(S.seguimiento.opciones))?S.seguimiento.opciones:[];
-    return ((S&&S.orders)||[]).filter(function(o){
-      /* activos: ni pendientes, ni finalizados, ni rechazados (mismo criterio que PrintFlow) */
-      var e=String((o&&o.estado)||'');
-      return o&&!o.archived&&e!==''&&!/^(Pendiente|Finalizado|Entregado|Presupuesto enviado)$|rechaz|cancel|declin|perdid/i.test(e);
-    }).map(function(o){
-      var i=ops.indexOf(o.seguimiento);
-      return { vid:String(o.order_code||o.number||o.id||''), code:String(o.order_code||o.number||''), etapa:o.seguimiento||'',
-        meta:[o.cliente||'—',o.descripcion||''].filter(Boolean).join(' · '), pct:(i>=0&&ops.length)?Math.round((i+1)/ops.length*100):0 };
+  var cur=null, subs=[], PF=null, WEB=[];
+  function code(c){ return String(c||'').trim().replace(/^#/,'').toUpperCase(); }
+  /* mismo criterio de estados que PrintFlow */
+  function estado(o){
+    var e=String((o&&o.estado)||'');
+    if(e===''||e==='Pendiente'||e==='Presupuesto enviado')return 'pendiente';
+    if(e==='Finalizado'||e==='Entregado'||/rechaz|cancel|declin|perdid/i.test(e))return 'cerrado';
+    return 'activo';
+  }
+  function item(vid,cliente,desc,precio,creado){
+    var n=(precio==null||precio==='')?NaN:Number(precio);
+    return { vid:vid, variant:cliente||'', desc:desc||'', importe:isFinite(n)?n.toFixed(2).replace('.',',')+' €':'Por revisar', ts:Date.parse(creado)||0 };
+  }
+  function pinta(){
+    if(!window.DPNotif)return;
+    var orders=(PF&&PF.orders)||[], ops=(PF&&PF.seguimiento&&Array.isArray(PF.seguimiento.opciones))?PF.seguimiento.opciones:[];
+    var vistos={}, web=[], activos=[];
+    orders.forEach(function(o){
+      if(!o)return;
+      var loc=code(o.web_localizador), est=estado(o);
+      if(loc)vistos[loc]=1;
+      if(o.archived)return;
+      if(loc&&est==='pendiente') web.push(item(loc,o.cliente,o.descripcion,o.web_precio,o.web_creado));
+      if(est==='activo'){
+        var i=ops.indexOf(o.seguimiento);
+        activos.push({ vid:String(o.order_code||o.number||o.id||''), code:String(o.order_code||o.number||''), etapa:o.seguimiento||'',
+          meta:[o.cliente||'—',o.descripcion||''].filter(Boolean).join(' · '), pct:(i>=0&&ops.length)?Math.round((i+1)/ops.length*100):0 });
+      }
     });
+    WEB.forEach(function(p){
+      var loc=code(p.localizador||p.id); if(!loc||vistos[loc])return; vistos[loc]=1;
+      web.push(item(loc,p.cliente,p.descripcion,p.precio_web,p.creado));
+    });
+    web.sort(function(a,b){ return b.ts-a.ts; });
+    window.DPNotif.set('web', web);
+    window.DPNotif.set('pedidos', activos);
   }
   function start(){
     try{ window.DPCloud.onAuth(function(u){
       var id=(u&&u.email)?u.uid:null;
       if(id===cur)return; cur=id;
-      if(sub){ try{ sub(); }catch(e){} sub=null; }
-      if(window.DPNotif) window.DPNotif.set('pedidos',[]);
-      if(!id||!window.DPCloud.watchState)return;
-      sub=window.DPCloud.watchState('printflow_app', function(d){ if(window.DPNotif) window.DPNotif.set('pedidos', lista(d&&d.data)); });
+      subs.forEach(function(f){ try{ f(); }catch(e){} }); subs=[]; PF=null; WEB=[];
+      if(window.DPNotif){ window.DPNotif.set('web',[]); window.DPNotif.set('pedidos',[]); }
+      if(!id)return;
+      if(window.DPCloud.watchState) subs.push(window.DPCloud.watchState('printflow_app', function(d){ PF=(d&&d.data)||null; pinta(); }));
+      if(window.DPCloud.watchWebOrders) subs.push(window.DPCloud.watchWebOrders(function(l){ WEB=l||[]; pinta(); }));
     }); }catch(e){}
   }
   var w=0;(function c(){ if(window.DPCloud&&window.DPCloud.onAuth){ start(); } else if(w<12000){ w+=200; setTimeout(c,200); } })();
 })();
-/* Presupuestos de la web: los de la última semana, en la campana hasta que se ven; con la portada abierta
-   además sale un aviso emergente al llegar uno. */
+/* Presupuestos de la web: con la portada abierta sale un aviso emergente al llegar uno. */
 (function(){
   var cur=null, sub=null;
   function start(){
@@ -1704,7 +1730,6 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
       var id=(u&&u.email)?u.uid:null;
       if(id===cur)return; cur=id;
       if(sub){ try{ sub(); }catch(e){} sub=null; }
-      if(window.DPNotif) window.DPNotif.set('web',[]);
       if(!id||!window.DPCloud.watchWebRecientes)return;
       var vistos=null;
       sub=window.DPCloud.watchWebRecientes(function(lista){
@@ -1712,7 +1737,6 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
           return { vid:String(p.localizador||p.id||'').replace(/^#/,''), variant:p.cliente||'', desc:p.descripcion||'',
             importe:typeof p.precio_web==='number'?p.precio_web.toFixed(2).replace('.',',')+' €':'Por revisar', ts:Date.parse(p.creado)||0 };
         });
-        if(window.DPNotif) window.DPNotif.set('web', items);
         var nuevos=vistos?items.filter(function(it){ return !vistos[it.vid]; }):[];
         vistos={}; items.forEach(function(it){ vistos[it.vid]=1; });
         if(nuevos.length){
