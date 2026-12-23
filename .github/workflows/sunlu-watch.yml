@@ -5,10 +5,6 @@ on:
     - cron: '0 10 * * *'
       timezone: 'Europe/Madrid'
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/sunlu-watch.yml'
-      - '.github/scripts/sunlu-track.mjs'
 permissions:
   contents: write
 concurrency:
@@ -21,12 +17,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Comprobar que hoy no se ha capturado ya (máximo una al día)
+        id: hoy
+        run: |
+          ultima=$(node -p "try{require('./3dproject/data/sunlu/latest.json').fetched_at||''}catch(e){''}")
+          if [ -n "$ultima" ] && [ "$(TZ=Europe/Madrid date -d "$ultima" +%F)" = "$(TZ=Europe/Madrid date +%F)" ]; then
+            echo "Ya se capturó hoy ($ultima): no se repite."
+            echo "hecho=1" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.hoy.outputs.hecho != '1'
         with:
           node-version: 20
       - name: Capturar stock de Sunlu
+        if: steps.hoy.outputs.hecho != '1'
         run: node .github/scripts/sunlu-track.mjs
       - name: Publicar datos si hay cambios
+        if: steps.hoy.outputs.hecho != '1'
         run: |
           git config user.name "sunlu-watch-bot"
           git config user.email "actions@users.noreply.github.com"
@@ -39,6 +46,7 @@ jobs:
             echo "Datos publicados."
           fi
       - name: Avisar al móvil de las reposiciones (3DProject)
+        if: steps.hoy.outputs.hecho != '1'
         continue-on-error: true
         run: |
           # GitHub Pages tarda un poco en publicar el changes.json nuevo.
