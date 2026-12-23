@@ -46,7 +46,6 @@ html, body {
   overflow-x: hidden;
   overflow-y: auto;
 }
-.shell { justify-content: flex-start; }
 
 /* ── Ambient background ── */
 .bg-orbs {
@@ -83,18 +82,8 @@ body::after {
   z-index: 0;
 }
 
-/* ── Layout ── */
-.shell {
-  position: relative;
-  z-index: 1;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 24px;
-  gap: 48px;
-}
+/* ── Layout ── (la composición y las medidas están en «Composición de la portada») */
+.shell { position: relative; z-index: 1; }
 
 /* ── Header ── */
 .header {
@@ -123,32 +112,17 @@ body::after {
   margin-top: 15px;
 }
 
-/* ── Grid ── */
-.grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-  width: 100%;
-  max-width: 1180px;
-}
-@media (orientation: portrait) { .grid { max-width: 600px; } }
-
 /* ── Card ── */
 .card {
   position: relative;
-  width: 202px;
   background: var(--glass);
   border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 22px 16px 18px;
   cursor: pointer;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 11px;
   transition:
     transform .3s var(--ease),
     border-color .3s ease,
@@ -659,7 +633,6 @@ body.dp-authed #authGate{display:none}
 .dpn-pct{margin-left:auto;font-size:11.5px;font-weight:700;flex-shrink:0}
 </style>
 <style>
-@media(max-width:640px){.shell{padding:78px 20px 40px;gap:20px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:100%}.card{width:auto;padding:18px 12px 16px}.grid .card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}.logo-text{font-size:30px}}
 @media(max-width:640px){
   .dpn-panel{top:82px;bottom:auto;right:22px}
 }
@@ -741,30 +714,25 @@ html.dp-noboot .card{opacity:1!important;animation:none!important}
 /* ── Rediseño visual del hub (coherente con el icono de capas) ───────────────── */
 .card.a{--c:0,221,184}.card.b{--c:255,122,69}.card.c{--c:77,159,255}.card.d{--c:184,124,255}.card.e{--c:52,211,153}
 .card.f{--c:244,183,64}.card.g{--c:139,124,255}.card.h{--c:244,114,182}.card.i{--c:34,211,238}.card.j{--c:163,230,53}.card.k{--c:248,113,113}.card.l{--c:91,140,255}
-.shell{padding:clamp(28px,6vh,64px) clamp(16px,4vw,40px) 48px;gap:clamp(28px,5vh,52px)}
 .header{display:flex;flex-direction:column;align-items:center;max-width:100%}
-.hub-mark{width:58px;height:58px;margin-bottom:14px;filter:drop-shadow(0 8px 22px rgba(0,221,184,.28));animation:hubFloat 6s ease-in-out infinite}
+.hub-mark{filter:drop-shadow(0 8px 22px rgba(0,221,184,.28));animation:hubFloat 6s ease-in-out infinite}
 @keyframes hubFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.logo-text{font-size:clamp(32px,6vw,46px);padding:0 4px 4px;max-width:100%;overflow-wrap:anywhere;background:linear-gradient(120deg,#fff 20%,#9DEFE0 60%,#B9AEFF);-webkit-background-clip:text;background-clip:text}
-.tagline{font-size:clamp(10.5px,2.6vw,12.5px);letter-spacing:clamp(1px,.5vw,2px);max-width:92vw;overflow-wrap:anywhere}
+.logo-text{padding:0 4px 4px;max-width:100%;overflow-wrap:anywhere;background:linear-gradient(120deg,#fff 20%,#9DEFE0 60%,#B9AEFF);-webkit-background-clip:text;background-clip:text}
+.tagline{letter-spacing:clamp(1px,.5vw,2px);max-width:92vw;overflow-wrap:anywhere}
 .sort-pill{min-height:36px}
-.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;max-width:1160px}
-@media (orientation:portrait){.grid{max-width:760px}}
-.card{flex:0 1 224px;width:224px;min-width:0;border-radius:22px;padding:24px 18px 20px;gap:14px;
+.card{min-width:0;
   background:linear-gradient(165deg,rgba(var(--c),.12),rgba(var(--c),.02) 48%,transparent) , var(--glass);
   border-color:rgba(var(--c),.16)}
 .card-top{width:100%}
-.icon{width:64px;height:64px;border-radius:18px;
+.icon{
   background:linear-gradient(145deg,rgba(var(--c),.26),rgba(var(--c),.08))!important;border:1px solid rgba(var(--c),.32)!important;
   box-shadow:0 10px 26px rgba(var(--c),.18), inset 0 1px 0 rgba(255,255,255,.14)}
-.icon svg{width:34px;height:34px}
-.card-body{width:100%;min-width:0;flex:1}
-.app-name{font-size:17px;line-height:1.25;overflow-wrap:anywhere}
-.app-desc{font-size:12.5px;line-height:1.5;display:block;overflow:visible;-webkit-line-clamp:unset;overflow-wrap:anywhere;text-wrap:balance}
+.card-body{width:100%;min-width:0}
+.app-name{line-height:1.25;overflow-wrap:anywhere}
+.app-desc{line-height:1.45;overflow:visible;-webkit-line-clamp:unset;overflow-wrap:anywhere;text-wrap:balance}
 .card-line{background:rgba(var(--c),.9)!important;width:34px}
 .card:hover{transform:translateY(-5px);border-color:rgba(var(--c),.42)}
 .card:focus-visible,.sort-pill:focus-visible,.logo-text:focus-visible{outline:2px solid rgba(var(--c,0,221,184),.95);outline-offset:3px}
-.card.soon{flex-basis:224px}
 [data-theme=light] .card{background:linear-gradient(165deg,rgba(var(--c),.13),rgba(var(--c),.03) 50%,#fff 90%),#fff;border-color:rgba(var(--c),.30)}
 [data-theme=light] .logo-text{background:linear-gradient(120deg,#12151C 20%,#2F5F57 70%,#5B4FC9);-webkit-background-clip:text;background-clip:text}
 [data-theme=light] .hub-mark{filter:drop-shadow(0 6px 14px rgba(91,79,201,.25))}
@@ -781,17 +749,6 @@ html.dp-noboot .card{opacity:1!important;animation:none!important}
 [data-theme=light] .vload-liq b{opacity:.28}[data-theme=light] .vload-liq b + b{opacity:.16}
 [data-theme=light] .vload-ico svg,[data-theme=light] .vload-ico svg [stroke]:not([stroke=none]){stroke:var(--vload-ci,#1D4ED8)}
 [data-theme=light] .vload-ico svg [fill]:not([fill=none]){fill:var(--vload-ci,#1D4ED8)}
-@media(min-width:641px) and (max-width:900px){.card{flex-basis:calc(33.333% - 11px);width:auto}}
-@media(max-width:640px){
-  .shell{padding:78px 14px 36px;gap:22px}
-  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:100%}
-  .card{width:auto;padding:18px 12px 16px;border-radius:18px;gap:10px}
-  .icon{width:54px;height:54px;border-radius:15px}.icon svg{width:30px;height:30px}
-  .app-name{font-size:15px}.app-desc{font-size:11.5px}
-  .hub-mark{width:48px;height:48px;margin-bottom:10px}
-}
-@media(max-width:340px){.grid{grid-template-columns:minmax(0,1fr)}.grid .card:last-child:nth-child(odd){width:auto}}
-@media(max-height:480px) and (orientation:landscape){.shell{padding-top:64px}.hub-mark{display:none}}
 @media (prefers-reduced-motion:reduce){.hub-mark,.orb{animation:none}.card,.card:hover,.icon{transition:none;transform:none!important}#dpSplash,#dpSplash.gone{transition:none}#dpSplash *,#dpSplash *::before,#dpSplash *::after{animation:none!important}.header,#dpFooter{animation:none!important}.card:hover .icon,.card:hover .arrow{transform:none}}
 .orb{will-change:transform}
 /* A11y: objetivos táctiles >= 44px */
@@ -805,7 +762,6 @@ html.dp-noboot .card{opacity:1!important;animation:none!important}
 /* ── App instalada: respeta muescas y barras del sistema ── */
 @media (display-mode:standalone){
   .dpn-panel{margin-top:env(safe-area-inset-top,0px);margin-left:env(safe-area-inset-left,0px);margin-right:env(safe-area-inset-right,0px)}
-  .shell{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
   .viewer{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 }
 @media (display-mode:standalone) and (min-width:641px){ .dpn-panel{margin-bottom:env(safe-area-inset-bottom,0px)} }
@@ -813,10 +769,9 @@ html.dp-noboot .card{opacity:1!important;animation:none!important}
 <style>
 /* ── Márgenes constantes: el mismo en todos los bordes y tamaños de ventana ── */
 :root{--dp-m:24px}
-.shell{padding:var(--dp-m);gap:28px}
-.footer{margin:auto 0 0;font-size:11.5px;font-weight:400;letter-spacing:.2px;text-transform:none;line-height:1.4;color:var(--t2);opacity:.75;text-align:center}
+.footer{margin:0;font-size:11.5px;font-weight:400;letter-spacing:.2px;text-transform:none;line-height:1.4;color:var(--t2);opacity:.75;text-align:center}
 .footer:empty{display:none}
-.hub-tools{margin-top:20px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.hub-tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
 .hub-tools .sort-pill{margin-top:0}
 .old-switch{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 14px 6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--glass);color:var(--t2);font:600 12.5px 'Outfit',sans-serif;cursor:pointer;transition:color .18s,border-color .18s}
 .old-switch:hover{color:var(--t1)}
@@ -829,11 +784,10 @@ html.dp-noboot .card{opacity:1!important;animation:none!important}
 [data-theme=light] .old-switch{background:#fff;border-color:rgba(18,22,34,.16)}
 .grid.hide-old .card.is-old{display:none}
 @media(pointer:coarse),(max-width:900px){ .old-switch{min-height:44px} }
-@media (display-mode:standalone){ .shell{padding-bottom:calc(var(--dp-m) + env(safe-area-inset-bottom,0px))} }
 </style>
 <style>
 /* ── Barra de acciones: todos los botones juntos, arriba a la derecha ── */
-.dp-bar{align-self:stretch;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.dp-bar{display:flex;justify-content:flex-end;gap:8px}
 .dp-tool{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;min-width:44px;padding:0;border-radius:13px;border:1px solid var(--border);background:var(--glass);color:var(--t1);font:600 12.5px 'Outfit',sans-serif;cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
 .dp-tool:hover{border-color:rgba(255,255,255,.28)}
 .dp-tool:active{transform:scale(.95)}
@@ -846,14 +800,115 @@ html.dp-noboot .card{opacity:1!important;animation:none!important}
 [data-theme=light] .dp-tool:hover{border-color:rgba(18,22,34,.3);background:#F7F8FB}
 [data-theme=light] .dp-push.on{color:#0B7A53;border-color:rgba(11,122,83,.45)}
 body:not(.dp-authed) .dp-bar{display:none}
-html .dpn-panel{top:calc(var(--dp-m) + 52px);bottom:auto;right:var(--dp-m);max-width:calc(100vw - 2 * var(--dp-m))}
+html .dpn-panel{top:calc(var(--dp-m) + 52px);bottom:auto;right:var(--dp-m);max-width:calc(100vw - 2 * var(--dp-m));max-height:min(64vh,520px,calc(100vh - 2 * var(--dp-m) - 52px))}
 .dpn-fab .dpn-ic{display:flex}
-@media(max-width:640px){ #dpLogout{padding:0} #dpLogout .dpl-txt{display:none} }
-@media(min-width:1000px){ .header{margin-top:-72px} }
+@media(max-width:760px),(max-width:1000px) and (max-height:600px){ #dpLogout{padding:0} #dpLogout .dpl-txt{display:none} }
 @media (display-mode:standalone){
   .dpn-panel{margin-top:env(safe-area-inset-top,0px);margin-right:env(safe-area-inset-right,0px)}
-  .shell{padding-top:calc(var(--dp-m) + env(safe-area-inset-top,0px))}
 }
+</style>
+<style>
+/* ── Composición de la portada ───────────────────────────────────────────────
+   Cabecera y tarjetas forman un bloque centrado en la ventana: el hueco libre se
+   reparte por igual arriba (barra) y abajo (pie). Si no cabe, los huecos se
+   reducen a su mínimo y la página se desplaza; nunca se recorta nada.
+   Columnas × filas según la ventana (8 apps / 12 con las antiguas):
+     estrecha (<560)      2×4 / 2×6      560–699              2×4 / 3×4
+     ≥700                 4×2 / 4×3      apaisada ≥960        4×2 / 6×2
+     vertical y alta      2×4 / 3×4      baja (≤600 de alto)  4×2 / 4×3 (6×2 desde 760)
+     franja muy ancha     8×1 / 6×2      mínima (≤300)        una columna
+   El alto de tarjeta (--ch) sale del alto libre y el ancho (--cw) del ancho libre;
+   icono, textos y rellenos escalan con el menor de los dos (--u). */
+:root{--vh:1vh;--sat:0px;--sab:0px;--sax:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+@supports (height:1svh){:root{--vh:1svh}}
+@media (display-mode:standalone){:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}}
+.shell{--bar:52px;--chrome:calc(146px + 23 * var(--vh) + var(--bar) + var(--sat) + var(--sab));
+  min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;justify-items:center;
+  padding:calc(var(--dp-m) + var(--sat)) calc(var(--dp-m) + var(--sax)) calc(var(--dp-m) + var(--sab))}
+.dp-bar{grid-row:1;justify-self:end;align-self:start;padding-bottom:8px;z-index:2}
+.header{grid-row:2;padding-bottom:clamp(18px,3 * var(--vh),40px)}
+.grid{grid-row:3}
+.footer{grid-row:4;align-self:end;padding-top:12px}
+
+.hub-mark{width:clamp(40px,7 * var(--vh),88px);height:clamp(40px,7 * var(--vh),88px);margin-bottom:clamp(4px,1 * var(--vh),14px)}
+.logo-text{font-size:clamp(32px,min(5.4 * var(--vh),9vw),66px)}
+.tagline{font-size:clamp(10.5px,min(1.4 * var(--vh),2.6vw),15px);margin-top:clamp(6px,1 * var(--vh),14px);text-wrap:balance}
+.hub-tools{margin-top:clamp(12px,2 * var(--vh),24px)}
+
+.grid{--cols:2;--rows:6;--ar:1.9;--cmin:140px;--gap:clamp(12px,1.7 * var(--vh),20px);
+  --cwr:calc((100vw - 2 * (var(--dp-m) + var(--sax)) - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  --ch:clamp(var(--cmin),(100 * var(--vh) - var(--chrome) - (var(--rows) - 1) * var(--gap)) / var(--rows),max(var(--cmin),min(300px,1.1 * var(--cwr))));
+  --cw:min(var(--cwr),var(--ar) * var(--ch));
+  --u:min(var(--ch),var(--cw));
+  width:100%;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,var(--cw)));grid-auto-rows:1fr;justify-content:center;gap:var(--gap)}
+.grid.hide-old{--rows:4}
+.card{min-height:var(--ch);justify-content:center;gap:clamp(6px,.055 * var(--u),16px);padding:var(--pady,clamp(10px,.075 * var(--u),24px)) var(--padx,clamp(10px,.075 * var(--u),24px));border-radius:clamp(16px,.09 * var(--u),26px)}
+.icon{width:clamp(var(--imin,38px),.32 * var(--u),92px);height:clamp(var(--imin,38px),.32 * var(--u),92px);border-radius:clamp(11px,.09 * var(--u),26px)}
+.icon svg{width:54%;height:54%}
+.app-name{font-size:clamp(var(--nmin,13.5px),.08 * var(--u),21px)}
+.app-desc{display:var(--desc,block);max-width:14.5em;min-height:calc(var(--lines,2) * 1.45em);margin-inline:auto;font-size:clamp(11.5px,.056 * var(--u),15px)}
+
+/* Tarjetas estrechas: se reservan las líneas que ocupa la descripción más larga, para que
+   iconos y nombres queden a la misma altura en toda la fila. */
+@media (max-width:385px),(min-width:700px) and (max-width:767px){.grid{--lines:3}}
+@media (min-width:960px) and (max-width:1100px) and (min-aspect-ratio:11/10),(min-width:560px) and (max-width:590px){.grid:not(.hide-old){--lines:3}}
+@media (max-width:345px){.grid{--lines:4;--nmin:12.5px}}
+@media (max-width:300px){.grid{--cols:1;--rows:12;--lines:2}.grid.hide-old{--rows:8}}
+/* Móvil: los dos controles siempre en una línea. */
+@media (max-width:400px){
+  .hub-tools{gap:6px}
+  .hub-tools .sort-pill,.old-switch{font-size:12px;letter-spacing:0;padding-inline:11px}
+  .old-switch{gap:6px}
+}
+@media (max-width:345px){
+  .hub-tools .sort-pill,.old-switch{font-size:11px;padding-inline:9px}
+  .tagline{font-size:10px;letter-spacing:.4px}
+}
+/* Desde 560px la barra cabe junto al icono de la cabecera: no ocupa fila propia. */
+@media (min-width:560px){
+  .shell{--bar:0px}
+  .dp-bar{grid-row:auto;position:absolute;top:calc(var(--dp-m) + var(--sat));right:calc(var(--dp-m) + var(--sax));padding:0}
+  .grid{--cols:3;--rows:4;--ar:1.35}
+  .grid.hide-old{--cols:2;--rows:4;--ar:1.9}
+}
+@media (min-width:700px){
+  .grid{--cols:4;--rows:3;--ar:1.2}
+  .grid.hide-old{--cols:4;--rows:2;--ar:1.2}
+}
+@media (min-width:960px) and (min-aspect-ratio:11/10){ .grid{--cols:6;--rows:2} }
+@media (min-width:560px) and (min-height:1100px) and (max-aspect-ratio:4/5){
+  .grid{--cols:3;--rows:4;--ar:1.35}
+  .grid.hide-old{--cols:2;--rows:4;--ar:1.6}
+}
+/* Ventanas bajas: la cabecera pasa a ser una barra (título, controles, acciones) y
+   las tarjetas quedan centradas entre ella y el pie. */
+@media (min-width:540px) and (max-height:600px) and (orientation:landscape),(max-height:700px) and (min-aspect-ratio:3/1){
+  .shell{--chrome:calc(146px + var(--sat) + var(--sab));grid-template-rows:auto 1fr auto}
+  .dp-bar{grid-row:auto;position:absolute;top:calc(var(--dp-m) + var(--sat));right:calc(var(--dp-m) + var(--sax));padding:0}
+  .header{grid-row:1;justify-self:stretch;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:44px;padding-bottom:16px}
+  .hub-mark{grid-area:1/1;width:44px;height:44px;margin:0 0 0 -8px}
+  .logo-text{grid-area:1/1;justify-self:start;margin-left:40px;font-size:28px}
+  .tagline{display:none}
+  .hub-tools{grid-area:1/2;margin:0;flex-wrap:nowrap}
+  .grid{grid-row:2;align-self:center;--cols:6;--rows:2;--ar:1.35;--cmin:84px;--gap:12px}
+  .grid.hide-old{--cols:4;--rows:2;--ar:1.6}
+  .footer{grid-row:3}
+}
+@media (min-width:760px) and (max-width:899px) and (max-height:600px) and (orientation:landscape){
+  .header{grid-template-columns:auto 1fr 200px;column-gap:12px}
+  .hub-tools{justify-self:center}
+}
+@media (min-width:540px) and (max-width:759px) and (max-height:600px) and (orientation:landscape){
+  .shell{--chrome:calc(198px + var(--sat) + var(--sab))}
+  .header{row-gap:6px;padding-bottom:10px}
+  .hub-mark,.logo-text{grid-row:1}
+  .hub-tools{grid-area:2/1/3/4}
+  .grid{--cols:4;--rows:3;--ar:1.6}
+}
+/* Sin altura o anchura para la descripción: la tarjeta se queda en icono y nombre. */
+@media (min-width:540px) and (max-height:460px) and (orientation:landscape),(min-width:540px) and (max-width:699px) and (max-height:600px) and (orientation:landscape){ .grid{--desc:none;--pady:7px;--padx:6px;--nmin:12.5px;--imin:34px} }
+@media (min-width:700px) and (max-width:959px) and (max-height:600px) and (orientation:landscape){ .grid:not(.hide-old){--desc:none;--pady:7px;--padx:6px;--nmin:12.5px;--imin:34px} }
+@media (min-width:1280px) and (max-height:700px) and (min-aspect-ratio:3/1){ .grid.hide-old{--cols:8;--rows:1;--ar:1.2;--desc:block} }
 </style>
 </head>
 <body>
@@ -1431,7 +1486,7 @@ const APPS = {
 let currentApp = null;
 /* Versión de despliegue: fuerza recarga sin caché de las subapps tras cada cambio.
    Súbela (bump) cuando cambies el código de una subapp. */
-const APP_VER = '20261223-2105';
+const APP_VER = '20261223-2230';
 
 /* La cortina dura lo mismo que el aviso que oculta (~0,5 s) y se va con un
    fundido corto; si la app tarda más, aparecerá su propio aviso al retirarse. */
