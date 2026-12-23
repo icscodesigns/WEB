@@ -6,8 +6,28 @@
   var s = document.currentScript, app = (s && s.getAttribute('data-app')) || location.pathname.split('/').slice(-2, -1)[0] || 'app';
   var KEY = 'dp3-skin-' + app, html = document.documentElement;
   function leer() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } }
+  html.setAttribute('data-pf-app', app);
+  /* 3DStock y Rebranding: con el diseño PrintFlow, su menú lateral de secciones pasa a ser la barra de
+     pestañas en píldora (y desplegable en móvil, con pf-menu.js). Al apagarlo vuelve a ser menú lateral. */
+  var MENUS = { '3dstock': ['#nav', 'a[data-v]'], rebranding: ['#sidebar', '.navitem'] };
+  function pestanas(on) {
+    var m = MENUS[app], nav = m && document.querySelector(m[0]); if (!nav) return;
+    var its = nav.querySelectorAll(m[1]);
+    if (!nav.pfsListo) {
+      nav.pfsListo = true; nav.classList.add('pfs-nav');
+      its.forEach(function (t) {
+        t.setAttribute('role', 'button'); t.tabIndex = 0;
+        t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.click(); } });
+      });
+    }
+    nav.classList.toggle('pf-tabs', on);
+    its.forEach(function (t) { t.classList.toggle('pf-tab', on); if (!on) t.tabIndex = 0; });
+    if (on && window.pfMenu && !nav.classList.contains('pfm')) window.pfMenu(nav);
+    if (nav.pfmDecidir) nav.pfmDecidir();
+  }
   function aplicar(on) {
     html.classList.toggle('pf-skin', on);
+    pestanas(on);
     var b = document.getElementById('pfSkinTgl');
     if (b) {
       b.setAttribute('aria-pressed', on ? 'true' : 'false');

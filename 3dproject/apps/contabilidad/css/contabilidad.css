@@ -493,3 +493,26 @@ html[data-theme=light] .pf-chip.ct-pend{color:#7A4E00}
 .pf-list{gap:10px}
 .ct-head-a,.ct-mov-a,.ct-add{gap:10px}
 .ct-mini{gap:12px}
+
+/* Cabecera con las medidas de PrintFlow, base de márgenes y posiciones de todas las apps (12-23) */
+.pf-top{flex-wrap:nowrap;column-gap:10px;padding-top:22px}
+.pf-logo{border-radius:11px}
+.pf-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pf-top .pf-back{min-width:0;min-height:40px;padding:0 14px;color:var(--t2)}
+.pf-top .pf-back:hover{color:var(--t1)}
+.pf-top-r{flex:0 0 auto;gap:10px}
+.pf-top #dpThemeBtn{width:44px;padding:0}
+.pf-top #dpThemeBtn svg{width:18px;height:18px}
+@media (max-width:760px){ .pf-top{padding-top:18px} }
+@media (max-width:560px){
+  .pf-top,.pf-top-r{column-gap:8px;gap:8px}
+  .pf-logo{width:34px;height:34px}
+  .pf-top .pf-back{width:44px;min-width:44px;padding:0;justify-content:center}
+  .pf-top .pf-back>span{display:none}
+}
+@media (max-height:520px) and (min-width:560px){
+  .pf-top{padding-top:18px}
+  .pf-logo{width:30px;height:30px}
+  .pf-top .pf-back,.pf-top #dpThemeBtn{min-height:40px}
+  .pf-top #dpThemeBtn{width:40px;min-width:40px}
+}

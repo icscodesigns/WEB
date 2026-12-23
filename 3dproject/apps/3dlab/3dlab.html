@@ -14,8 +14,8 @@
   color-scheme:dark;
   --bg:#07080F; --panel:#0E1018; --panel2:#141726; --glass:rgba(255,255,255,.04);
   --border:rgba(255,255,255,.09); --border2:rgba(255,255,255,.17);
-  --t1:#E8EBF4; --t2:#9BA1BC; --t3:#6E7491;
-  --ac:#8B7CFF; --ac2:#6C5CE7; --ac-soft:rgba(139,124,255,.13); --ac-line:rgba(139,124,255,.40);
+  --t1:#E8EBF4; --t2:#A6ACC6; --t3:#9298B5;
+  --ac:#8B7CFF; --ac2:#6C5CE7; --ac-t:#B9B0FF; --ac-b:linear-gradient(120deg,#6C5CE7,#5B4BD6); --ac-soft:rgba(139,124,255,.13); --ac-line:rgba(139,124,255,.40);
   --sel-bg:rgba(139,124,255,.17);
   --ok:#34D399; --warn:#F4B740; --bad:#FF6B6B;
   --ok-t:#6EE7B7; --warn-t:#F8CD76; --bad-t:#FF9A9A;
@@ -27,8 +27,8 @@
   color-scheme:light;
   --bg:#F2F4F8; --panel:#FFFFFF; --panel2:#F5F6FB; --glass:#FFFFFF;
   --border:rgba(18,22,34,.12); --border2:rgba(18,22,34,.26);
-  --t1:#12151C; --t2:#454C5C; --t3:#656C79;
-  --ac:#6C5CE7; --ac2:#5B4BD6; --ac-soft:rgba(108,92,231,.10); --ac-line:rgba(108,92,231,.45);
+  --t1:#12151C; --t2:#454C5C; --t3:#565D6B;
+  --ac:#6C5CE7; --ac2:#5B4BD6; --ac-t:#4F3FC4; --ac-soft:rgba(108,92,231,.10); --ac-line:rgba(108,92,231,.45);
   --sel-bg:rgba(108,92,231,.14);
   --ok:#10B981; --warn:#D99A0B; --bad:#E5484D;
   --ok-t:#047857; --warn-t:#8A5A00; --bad-t:#B42318;
@@ -75,8 +75,8 @@ body.side-off .side{margin-left:-296px}
 .nav{display:flex;flex-direction:column;gap:3px}
 .navb{height:38px;width:100%;padding:0 12px;border:1px solid transparent;border-radius:11px;background:transparent;font:600 13.5px 'Outfit',system-ui,sans-serif;display:flex;align-items:center;gap:10px;color:var(--t2);text-align:left;transition:background .15s,color .15s,border-color .15s}
 .navb:hover{background:var(--glass);color:var(--t1)}
-.navb.on{background:var(--ac-soft);border-color:var(--ac-line);color:var(--ac)}
-.cta{height:38px;border:none;border-radius:11px;background:linear-gradient(120deg,var(--ac),var(--ac2));color:#fff;font:600 13.5px 'Outfit',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;transition:filter .15s,transform .1s;box-shadow:0 6px 18px -8px var(--ac)}
+.navb.on{background:var(--ac-soft);border-color:var(--ac-line);color:var(--ac-t)}
+.cta{height:38px;border:none;border-radius:11px;background:var(--ac-b);color:#fff;font:600 13.5px 'Outfit',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;transition:filter .15s,transform .1s;box-shadow:0 6px 18px -8px var(--ac)}
 .cta:hover{filter:brightness(1.1)}
 .cta:active{transform:translateY(1px)}
 .side-h{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--t3);padding:12px 18px 4px}
@@ -122,10 +122,10 @@ body.side-off .side{margin-left:-296px}
 .btn{height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--t1);font:600 12.5px 'Outfit',system-ui,sans-serif;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,transform .1s}
 .btn:hover{background:var(--glass);border-color:var(--border2)}
 .btn:active{transform:translateY(1px)}
-.btn.pri{border-color:var(--ac-line);background:var(--ac-soft);color:var(--ac)}
-.btn.pri:hover{background:var(--ac);color:#fff;border-color:var(--ac)}
-.btn.solid{background:linear-gradient(120deg,var(--ac),var(--ac2));border-color:transparent;color:#fff}
-.btn.solid:hover{filter:brightness(1.1);background:linear-gradient(120deg,var(--ac),var(--ac2))}
+.btn.pri{border-color:var(--ac-line);background:var(--ac-soft);color:var(--ac-t)}
+.btn.pri:hover{background:var(--ac2);color:#fff;border-color:var(--ac2)}
+.btn.solid{background:var(--ac-b);border-color:transparent;color:#fff}
+.btn.solid:hover{filter:brightness(1.1);background:var(--ac-b)}
 .btn.sm{height:30px;padding:0 10px;font-size:12px;border-radius:8px}
 .btn.danger:hover{border-color:var(--bad);color:var(--bad);background:rgba(255,107,107,.08)}
 .btn[disabled]{opacity:.4;pointer-events:none}
@@ -134,10 +134,9 @@ body.side-off .side{margin-left:-296px}
 
 /* ===== cabecera de test ===== */
 .tv-head{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--border);padding:12px var(--pad) 10px}
-.tv-bc{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2);font-weight:500;flex-wrap:wrap}
+.tv-bc{font-size:12px;line-height:1.5;overflow-wrap:anywhere;color:var(--t2);font-weight:500;flex-wrap:wrap}
 .tv-bc button{border:none;background:none;color:inherit;font:inherit;padding:0;cursor:pointer}
 .tv-bc button:hover{color:var(--ac);text-decoration:underline}
-.tv-bc span{opacity:.5}
 .tv-bc>span:not(:empty){min-width:0;overflow-wrap:anywhere}
 .tv-row{display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap}
 .tname{flex:1 1 280px;min-width:0;background:transparent;border:1px solid transparent;border-radius:10px;color:var(--t1);font:700 21px 'Outfit',system-ui,sans-serif;letter-spacing:-.3px;padding:3px 10px;margin-left:-10px;transition:border-color .15s,background .15s}
@@ -198,8 +197,8 @@ table.gx{border-collapse:separate;border-spacing:0;min-width:100%;font-size:13.5
 .gx th{position:sticky;top:0;z-index:4;background:var(--panel2);color:var(--t2);font:600 11px/1.25 'Outfit',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.5px;padding:0;text-align:left;border-bottom:1px solid var(--border2);border-right:1px solid var(--border);white-space:nowrap;vertical-align:middle;user-select:none}
 .gx th .th-in{display:flex;align-items:center;gap:2px;min-height:38px;padding:0 4px 0 10px;cursor:pointer}
 .gx th .th-t{flex:1;min-width:0;white-space:normal;overflow-wrap:break-word;padding:8px 0}
-.gx th.vh{color:var(--ac)}
-.gx th .th-m{width:24px;height:24px;border:none;background:transparent;border-radius:6px;color:var(--t3);display:inline-flex;align-items:center;justify-content:center;opacity:.55;transition:opacity .12s,background .12s}
+.gx th.vh{color:var(--ac-t)}
+.gx th .th-m{width:24px;height:24px;border:none;background:transparent;border-radius:6px;color:var(--t3);display:inline-flex;align-items:center;justify-content:center;opacity:.85;transition:opacity .12s,background .12s}
 .gx th:hover .th-m,.gx th .th-m:focus-visible{opacity:1}
 .gx th .th-m:hover{background:var(--ac-soft);color:var(--ac)}
 .gx th.cs{background-image:linear-gradient(var(--sel-bg),var(--sel-bg))}
@@ -223,7 +222,7 @@ table.gx{border-collapse:separate;border-spacing:0;min-width:100%;font-size:13.5
 .gx td.k-name{min-width:200px;font-weight:600}
 .gx td.cv{background-image:linear-gradient(var(--ac-soft),var(--ac-soft));font-weight:600}
 .gx td.ro{background-image:repeating-linear-gradient(135deg,transparent 0 6px,var(--glass) 6px 7px);color:var(--t3);text-align:center;cursor:default}
-.gx td.is-empty::after{content:attr(data-ph);color:var(--t3);opacity:.7;pointer-events:none}
+.gx td.is-empty::after{content:attr(data-ph);color:var(--t3);pointer-events:none}
 .gx td.num{font-variant-numeric:tabular-nums}
 .gx td.sel{background-image:linear-gradient(var(--sel-bg),var(--sel-bg))}
 .gx td.sel{box-shadow:inset 0 var(--t,0px) 0 0 var(--ac),inset 0 var(--b,0px) 0 0 var(--ac),inset var(--l,0px) 0 0 0 var(--ac),inset var(--r,0px) 0 0 0 var(--ac)}
@@ -271,7 +270,7 @@ td.k-res.pop .rs i{animation:popDot .3s var(--ease)}
 .dstat b{display:block;font-size:24px;font-weight:800;color:var(--ac);font-variant-numeric:tabular-nums}
 .dstat span{font-size:11.5px;color:var(--t2)}
 .dash-acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
-.dash h3{font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--t3);margin:6px 0 10px}
+.dash h2{font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--t3);margin:6px 0 10px}
 .recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:24px}
 .rcard{text-align:left;background:var(--glass);border:1px solid var(--border);border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:3px;min-width:0;transition:border-color .15s,transform .15s var(--ease),box-shadow .15s}
 .rcard:hover{border-color:var(--ac-line);transform:translateY(-2px);box-shadow:0 10px 24px -14px var(--ac)}
@@ -305,7 +304,7 @@ td.k-res.pop .rs i{animation:popDot .3s var(--ease)}
 .mi svg{width:15px;height:15px;color:var(--t2)}
 .mi>span:first-of-type{min-width:0;overflow-wrap:anywhere}
 .mi .hk{margin-left:auto;font-size:11px;color:var(--t3);padding-left:14px}
-.mi.danger{color:var(--bad)}.mi.danger svg{color:var(--bad)}
+.mi.danger{color:var(--bad-t)}.mi.danger svg{color:var(--bad)}
 .mi[disabled]{opacity:.4;pointer-events:none}
 .mrow{display:flex;align-items:center}
 .mrow .mi{flex:1;min-width:0}
@@ -328,12 +327,55 @@ td.k-res.pop .rs i{animation:popDot .3s var(--ease)}
 .dlg .fld{width:100%;height:40px;margin-bottom:14px}
 .dlg-b{display:flex;justify-content:flex-end;gap:8px}
 .dlg-b .btn{height:36px}
+
+/* ===== 12-23: textos completos, márgenes internos constantes y lectura =====
+   --pp es el margen interior de todos los paneles (tarjetas, estudios, parámetros, matriz, panel). */
+:root{--pp:18px}
+@media(max-width:760px){:root{--pp:14px}}
+.pad,.dcard,.rcard,.desc{padding:var(--pp)}
+.dstat{padding:14px var(--pp)}
+.st-h{padding:var(--pp);gap:8px 10px}
+.st-tools{padding:0 var(--pp) 12px}
+.gwrap{padding:0 var(--pp)}
+.st-foot{padding:12px var(--pp) var(--pp)}
+.st-foot .stat:empty{display:none}
+.st-h .caret-b{margin-left:-6px}
+/* estudio: nombre y acciones en la primera fila, recuentos debajo */
+.st-h .st-name{flex:1 1 0;min-width:0;order:1;margin:0 0 0 -8px}
+.st-h h2{min-width:0;order:1}
+.st-h .st-acts{order:2;width:auto;margin-left:auto;gap:8px}
+.st-h .badges{order:3;width:100%}
+.st-h .st-acts .ib{width:32px;height:32px}
+.st-h .st-acts .btn.sm,.st-tools .btn.sm{height:32px}
+@media(max-width:560px){#paramsCard .st-h h2{flex-basis:calc(100% - 50px)!important}#paramsCard .st-acts{width:100%}}
+.st-tools{gap:8px}.sec-acts,.tv-acts,.badges{gap:8px}
+/* nombres largos: se ven enteros en varias líneas, nunca cortados */
+.tname,.st-name{resize:none;overflow:hidden;display:block;line-height:1.3;overflow-wrap:anywhere}
+.tlabel,.dctitle,.dpname,.dtest span,.rcard b,.rcard span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.tlabel,.dtest,.rcard{line-height:1.35}
+.trow{align-items:flex-start;padding-top:7px;padding-bottom:7px}
+.trow .tcaret,.trow .tcaret-sp,.trow .tic,.trow .tcount{height:19px;line-height:19px}
+.trow .tacts{margin:-3px 0}
+.dtest{text-align:left}.dtest .dic{flex:0 0 auto}
+.dcard-h,.dproj-h{align-items:flex-start}
+.dcard-h>.dic,.dproj-h>.dic{flex:0 0 auto;height:22px}
+.dcard-h .tact,.dproj-h .tact{flex:0 0 auto}
+.dempty{padding:4px 0}
+.sec-h h2,.dlg-b .btn,.btn{min-width:0}
+.pg-chip button{width:24px;height:24px}
+.dlg .btn.danger{color:var(--bad-t);border-color:var(--bad)}
+.toast button{color:var(--ac-t)}
+.dash,.body{max-width:none}
+/* parámetros definidos: dos columnas que caben siempre */
+.gx[data-g=p]{table-layout:fixed}
+.gx[data-g=p] :is(td,th):not(.rn){min-width:0;max-width:none}
+.gx[data-g=p] th[data-c="0"]{width:44%}
 </style>
 <link rel="stylesheet" href="../comun/pf-skin.css">
 <script src="../comun/pf-skin.js" data-app="3dlab"></script>
 </head>
 <body>
-<div class="appbar">
+<div class="appbar" role="banner">
   <button class="ib" id="burger" onclick="toggleSide()" title="Mostrar u ocultar el menú" aria-label="Mostrar u ocultar el menú" aria-controls="side"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <span class="chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L5.2 18a2 2 0 0 0 1.8 3h10a2 2 0 0 0 1.8-3L14 9.5V3"/><path d="M8.5 14h7"/></svg></span>
   <span class="ab-name">3DLab</span>
@@ -348,7 +390,7 @@ td.k-res.pop .rs i{animation:popDot .3s var(--ease)}
 <div class="layout">
   <aside class="side" id="side" aria-label="Navegación">
     <div class="side-top">
-      <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Buscar</span><input id="treeSearch" type="search" placeholder="Buscar modalidad, proyecto o test…" autocomplete="off" oninput="setFilter(this.value)"></label>
+      <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Buscar</span><input id="treeSearch" type="search" placeholder="Buscar en 3DLab…" autocomplete="off" oninput="setFilter(this.value)"></label>
       <nav class="nav" aria-label="Secciones">
         <button class="navb" id="dashBtn" onclick="goDashboard()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/></svg> Panel</button>
         <button class="navb" id="purgeBtn" onclick="openPurge()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Matriz de purga</button>
@@ -679,9 +721,9 @@ function renderDashboard(){
     +'<div class="dash-stats"><div class="dstat"><b>'+nm+'</b><span>Modalidades</span></div><div class="dstat"><b>'+np+'</b><span>Proyectos</span></div><div class="dstat"><b>'+nt+'</b><span>Tests</span></div></div></div>';
   h+='<div class="dash-acts"><button class="btn solid" onclick="addMod()">'+I('plus')+' Nueva modalidad</button><button class="btn" onclick="openPurge()">'+I('mod')+' Matriz de purga</button><button class="btn" onclick="exportBackup()" title="Descarga todos tus datos en un archivo JSON">'+I('db')+' Copia de seguridad</button><button class="btn" onclick="importBackup()" title="Añade los datos de una copia de seguridad">'+I('ul')+' Importar copia</button></div>';
   var rec=recents().map(function(id){ for(var a=0;a<S.mods.length;a++)for(var b=0;b<S.mods[a].projs.length;b++){ var t=findTest(S.mods[a].projs[b],id); if(t)return {m:S.mods[a],p:S.mods[a].projs[b],t:t}; } return null; }).filter(Boolean).slice(0,4);
-  if(rec.length){ h+='<h3>Recientes</h3><div class="recent">'+rec.map(function(r){ var ne=0; r.t.estudios.forEach(function(e){ (e.imps||[]).forEach(function(i){ ne+=i.prints.length; }); }); return '<button class="rcard" onclick="selectTest(\''+r.m.id+'\',\''+r.p.id+'\',\''+r.t.id+'\')"><b title="'+esc(r.t.name)+'">'+esc(r.t.name)+'</b><span>'+esc(r.m.name)+' › '+esc(r.p.name)+'</span><span>'+r.t.estudios.length+' estudio(s) · '+ne+' fila(s)</span></button>'; }).join('')+'</div>'; }
+  if(rec.length){ h+='<h2>Recientes</h2><div class="recent">'+rec.map(function(r){ var ne=0; r.t.estudios.forEach(function(e){ (e.imps||[]).forEach(function(i){ ne+=i.prints.length; }); }); return '<button class="rcard" onclick="selectTest(\''+r.m.id+'\',\''+r.p.id+'\',\''+r.t.id+'\')"><b title="'+esc(r.t.name)+'">'+esc(r.t.name)+'</b><span>'+esc(r.m.name)+' › '+esc(r.p.name)+'</span><span>'+r.t.estudios.length+' estudio(s) · '+ne+' fila(s)</span></button>'; }).join('')+'</div>'; }
   if(!S.mods.length){ h+='<div class="dempty" style="padding:28px 4px">Aún no hay modalidades. Crea la primera con <b>Nueva modalidad</b>.</div>'; }
-  else { h+='<h3>Todo tu laboratorio</h3><div class="dash-grid">';
+  else { h+='<h2>Todo tu laboratorio</h2><div class="dash-grid">';
     S.mods.forEach(function(m){
       h+='<div class="dcard"><div class="dcard-h"><span class="dic">'+I('mod')+'</span><span class="dctitle" title="'+esc(m.name)+'">'+esc(m.name)+'</span><button class="tact" title="Nuevo proyecto" aria-label="Nuevo proyecto en '+esc(m.name)+'" onclick="addProj(\''+m.id+'\')">'+I('plus',14)+'</button></div>';
       if(!m.projs.length)h+='<div class="dempty">Sin proyectos</div>';
@@ -1111,7 +1153,7 @@ function refreshStudy(est){
 }
 function studyTableHTML(s,est){
   var map=varyMap(est),n=s.nRows(),nc=s.nCols();
-  var h='<table class="gx" role="grid" data-g="'+s.id+'" aria-label="Estudio '+esc(est.name)+'" aria-rowcount="'+(n+1)+'" aria-colcount="'+(nc+1)+'"><thead><tr><th class="rn" scope="col" title="Seleccionar todo"><div class="th-in" style="justify-content:center;padding:0">'+I('sel',14)+'</div></th>';
+  var h='<table class="gx" role="grid" data-g="'+s.id+'" aria-label="Estudio '+esc(est.name)+'" aria-rowcount="'+(n+1)+'" aria-colcount="'+(nc+1)+'"><thead><tr><th class="rn" scope="col" title="Seleccionar todo"><div class="th-in" style="justify-content:center;padding:0">'+I('sel',14)+'<span class="sr">Seleccionar todo</span></div></th>';
   for(var c=0;c<nc;c++){ var cl=s.colAt(c),isP=cl.k==='p',vh=isP&&paramVariesAny(est,map,cl.cid);
     h+='<th scope="col" data-c="'+c+'"'+(isP?' data-cid="'+cl.cid+'"':'')+' class="'+(cl.cls||'')+(vh?' vh':'')+'"><div class="th-in"><span class="th-t" title="'+esc(cl.label)+(isP?' · doble clic para renombrar':'')+'">'+esc(cl.label)+'</span>'+(isP?'<button class="th-m" tabindex="0" aria-label="Opciones del parámetro '+esc(cl.label)+'" title="Opciones" onclick="event.stopPropagation();colMenuBtn(this,\''+est.id+'\',\''+cl.cid+'\')">'+I('dots',14)+'</button>':'')+'</div></th>'; }
   h+='</tr></thead><tbody>';
@@ -1143,7 +1185,7 @@ function paramsSchema(t){
   return s;
 }
 function paramsTableHTML(s,t){
-  var n=s.nRows(),h='<table class="gx" role="grid" data-g="p" aria-label="Parámetros definidos" aria-rowcount="'+(n+1)+'" aria-colcount="3"><thead><tr><th class="rn" scope="col" title="Seleccionar todo"><div class="th-in" style="justify-content:center;padding:0">'+I('sel',14)+'</div></th><th scope="col" data-c="0"><div class="th-in"><span class="th-t">Parámetro</span></div></th><th scope="col" data-c="1"><div class="th-in"><span class="th-t">Valor</span></div></th></tr></thead><tbody>';
+  var n=s.nRows(),h='<table class="gx" role="grid" data-g="p" aria-label="Parámetros definidos" aria-rowcount="'+(n+1)+'" aria-colcount="3"><thead><tr><th class="rn" scope="col" title="Seleccionar todo"><div class="th-in" style="justify-content:center;padding:0">'+I('sel',14)+'<span class="sr">Seleccionar todo</span></div></th><th scope="col" data-c="0"><div class="th-in"><span class="th-t">Parámetro</span></div></th><th scope="col" data-c="1"><div class="th-in"><span class="th-t">Valor</span></div></th></tr></thead><tbody>';
   if(!n)h+='<tr class="gx-empty"><td colspan="3">Sin parámetros. Añade el primero con <b>+ Parámetro</b> o pega una lista desde Excel.</td></tr>';
   for(var r=0;r<n;r++){ h+='<tr><td class="rn" role="rowheader" data-r="'+r+'"><span class="rn-n">'+(r+1)+'</span><button class="rn-m" tabindex="-1" aria-label="Opciones de la fila '+(r+1)+'" onclick="event.stopPropagation();rowMenuBtn(this,\'p\','+r+')">'+I('dots',14)+'</button></td>';
     for(var c=0;c<2;c++){ var v=s.get(r,c); h+='<td role="gridcell" tabindex="-1" class="gc'+(c===0?' k-name':'')+(v===''?' is-empty':'')+'" data-r="'+r+'" data-c="'+c+'" data-ph="'+(c?'—':'Parámetro')+'">'+esc(v)+'</td>'; }
@@ -1184,10 +1226,10 @@ function purgeHTML(){
   var s=purgeSchema(); GR[s.id]=s; var cs=S.purge.colors;
   var chips=cs.map(function(c,i){ return '<span class="pg-chip"><span class="pg-dot" style="background:'+labColorHex(c)+';margin:0"></span>'+esc(c)+'<button title="Quitar color" aria-label="Quitar '+esc(c)+'" onclick="delPurgeColorAt('+i+')">'+I('x',13)+'</button></span>'; }).join('');
   var opts=Object.keys(LAB_COLORS).map(function(k){ return '<option value="'+esc(k)+'">'; }).join('');
-  return '<div class="tv-head"><div class="tv-bc"><button onclick="goDashboard()">Panel</button><span>›</span><span>Matriz de purga</span></div><div class="tv-row"><div class="tname" style="border-color:transparent;pointer-events:none">Matriz de purga</div><div class="tv-acts"><button class="btn" onclick="toolCopy(\'pg\')" title="Copiar selección o toda la tabla">'+I('copy')+'<span class="lbl">Copiar</span></button><button class="btn" onclick="toolPaste(\'pg\')" title="Pegar desde Excel">'+I('paste')+'<span class="lbl">Pegar</span></button></div></div></div>'
+  return '<div class="tv-head"><div class="tv-bc"><button onclick="goDashboard()">Panel</button> <span aria-hidden="true">›</span> <span>Matriz de purga</span></div><div class="tv-row"><h1 class="tname" style="border-color:transparent;pointer-events:none">Matriz de purga</h1><div class="tv-acts"><button class="btn" onclick="toolCopy(\'pg\')" title="Copiar selección o toda la tabla">'+I('copy')+'<span class="lbl">Copiar</span></button><button class="btn" onclick="toolPaste(\'pg\')" title="Pegar desde Excel">'+I('paste')+'<span class="lbl">Pegar</span></button></div></div></div>'
     +'<div class="body"><p class="hint">Volumen de purga (g o mm³) entre colores para impresión multicolor (AMS/MMU). La <b>fila</b> es el color de origen y la <b>columna</b> el color de destino. Puedes copiar y pegar rangos completos desde Excel.</p>'
-    +'<section class="card pad"><div class="sec-h" style="margin-bottom:12px"><h2>Colores <small>'+cs.length+'</small></h2></div><div class="pg-chips">'+chips+'<span class="pg-add"><input class="fld" id="pg-newc" list="pg-list" placeholder="Añadir color…" aria-label="Nombre del color" onkeydown="if(event.key===\'Enter\')addPurgeColor()"><datalist id="pg-list">'+opts+'</datalist><button class="btn pri" onclick="addPurgeColor()">'+I('plus')+' Añadir</button></span></div></section>'
-    +'<section class="card pad"><div class="sec-h" style="margin-bottom:12px"><h2>Matriz</h2><span class="stat hint" data-stat="pg"></span></div>'
+    +'<section class="card pad"><div class="sec-h" style="margin-bottom:14px"><h2>Colores <small>'+cs.length+'</small></h2></div><div class="pg-chips">'+chips+'<span class="pg-add"><input class="fld" id="pg-newc" list="pg-list" placeholder="Añadir color…" aria-label="Nombre del color" onkeydown="if(event.key===\'Enter\')addPurgeColor()"><datalist id="pg-list">'+opts+'</datalist><button class="btn pri" onclick="addPurgeColor()">'+I('plus')+' Añadir</button></span></div></section>'
+    +'<section class="card pad"><div class="sec-h" style="margin-bottom:14px"><h2>Matriz</h2><span class="stat hint" data-stat="pg"></span></div>'
     +(cs.length?'<div class="gx-scroll" data-g="pg">'+purgeTableHTML(s)+'</div><p class="hint" style="margin-top:10px">Teclado: flechas, <kbd>Tab</kbd>, <kbd>Enter</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd>. Los decimales admiten coma o punto.</p>':'<div class="dempty" style="padding:10px 2px">Añade colores para construir la matriz.</div>')
     +'</section></div>';
 }
@@ -1206,7 +1248,7 @@ function setEstName(eid,v){ var est=findEst(curTest(),eid); if(!est)return; v=St
 function toggleStudy(eid){ var c=document.querySelector('.card[data-eid="'+eid+'"]'); if(!c)return; UI.closed[eid]=!UI.closed[eid]; c.classList.toggle('closed',!!UI.closed[eid]); var b=c.querySelector('.caret-b'); if(b)b.setAttribute('aria-expanded',UI.closed[eid]?'false':'true'); if(UI.closed[eid]&&GSEL&&GSEL.g==='e:'+eid){ GSEL=null; paint(); } if(UI.full===eid&&UI.closed[eid])toggleFull(null); }
 function toggleFull(eid){
   var prev=UI.full; UI.full=(eid&&prev!==eid)?eid:null;
-  [].forEach.call(document.querySelectorAll('.card.st'),function(c){ var on=UI.full===c.getAttribute('data-eid'); c.classList.toggle('is-full',on); var b=c.querySelector('[data-fullbtn]'); if(b){ b.innerHTML=I(on?'shrink':'expand'); b.title=on?'Salir de pantalla completa (Esc)':'Ver la tabla a pantalla completa'; b.setAttribute('aria-label',b.title); } if(on){ c.classList.remove('closed'); UI.closed[c.getAttribute('data-eid')]=false; } });
+  [].forEach.call(document.querySelectorAll('.card.st'),function(c){ var on=UI.full===c.getAttribute('data-eid'); c.classList.toggle('is-full',on); var b=c.querySelector('[data-fullbtn]'); if(b){ b.innerHTML=I(on?'shrink':'expand'); b.title=on?'Salir de pantalla completa (Esc)':'Ver la tabla a pantalla completa'; b.setAttribute('aria-label',b.title); } if(on){ c.classList.remove('closed'); UI.closed[c.getAttribute('data-eid')]=false; } }); growAll();
   if(GSEL){ var td=tdAt(GSEL.g,GSEL.ar,GSEL.ac); if(td)setTimeout(function(){ scrollIntoGrid(td); },30); }
 }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&UI.full&&!GE&&!MENU&&!document.querySelector('.dlg-v')){ var a=document.activeElement; if(a&&a.closest&&a.closest('table.gx'))return; toggleFull(null); } });
@@ -1265,6 +1307,10 @@ function toggleParams(){ UI.paramsClosed=!UI.paramsClosed; var c=document.getEle
 var descArmed=false;
 function setTestDesc(v){ var t=curTest(); if(!t)return; if(descArmed){ descArmed=false; pushUndo(); } t.desc=v; save(); }
 function descFocus(){ descArmed=true; }
+/* Los nombres se escriben en una sola línea aunque el campo crezca para mostrarlos enteros. */
+function unaLinea(el){ el.value=el.value.replace(/\s*\n\s*/g,' '); growLD(el); return el.value; }
+function growAll(){ [].forEach.call(document.querySelectorAll('#main .desc,#main .tname,#main .st-name'),function(e){ if(e.tagName==='TEXTAREA'&&e.offsetParent)growLD(e); }); }
+(function(){ var w=0; window.addEventListener('resize',function(){ cancelAnimationFrame(w); w=requestAnimationFrame(growAll); }); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(growAll); })();
 function growLD(el){ try{ el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'; }catch(e){} }
 
 /* herramientas de tabla (botones) */
@@ -1325,7 +1371,7 @@ function studyHTML(t,est,idx,total){
   var s=studySchema(t,est); GR[s.id]=s; var closed=!!UI.closed[est.id],full=UI.full===est.id,id=est.id;
   var h='<section class="card st'+(closed?' closed':'')+(full?' is-full':'')+'" data-eid="'+id+'" aria-label="Estudio '+esc(est.name)+'">'
     +'<div class="st-h"><button class="caret-b" onclick="toggleStudy(\''+id+'\')" aria-expanded="'+(!closed)+'" aria-label="Plegar o desplegar el estudio" title="Plegar / desplegar">'+I('chev',16)+'</button>'
-    +'<input class="st-name" value="'+esc(est.name)+'" placeholder="Nombre del estudio" aria-label="Nombre del estudio" onchange="setEstName(\''+id+'\',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()">'
+    +'<textarea class="st-name" rows="1" placeholder="Nombre del estudio" aria-label="Nombre del estudio" oninput="growLD(this)" onchange="setEstName(\''+id+'\',unaLinea(this))" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}">'+esc(est.name)+'</textarea>'
     +'<div class="badges" id="bd-'+id+'">'+badgesHTML(est)+'</div>'
     +'<div class="st-acts"><button class="btn sm" onclick="presetMenuStudy(this,\''+id+'\')" title="Presets de parámetros de estudio">'+I('bookmark',14)+'<span class="lbl">Presets</span></button>'
     +'<button class="ib" data-fullbtn onclick="toggleFull(\''+id+'\')" title="'+(full?'Salir de pantalla completa (Esc)':'Ver la tabla a pantalla completa')+'" aria-label="Pantalla completa">'+I(full?'shrink':'expand')+'</button>'
@@ -1337,20 +1383,20 @@ function studyHTML(t,est,idx,total){
     +'<span class="grow"></span>'
     +'<button class="btn sm" onclick="toolCopy(\'e:'+id+'\')" title="Copiar la selección (o toda la tabla con cabeceras)">'+I('copy',14)+'<span class="lbl">Copiar</span></button>'
     +'<button class="btn sm" onclick="toolPaste(\'e:'+id+'\')" title="Pegar desde Excel en la celda seleccionada">'+I('paste',14)+'<span class="lbl">Pegar</span></button></div>'
-    +'<div class="gwrap"><div class="gx-scroll" data-g="'+s.id+'">'+studyTableHTML(s,est)+'</div></div>'
+    +'<div class="gwrap"><div class="gx-scroll" data-g="'+s.id+'"'+(s.nRows()?'':' tabindex="0" role="group" aria-label="Tabla vacía"')+'>'+studyTableHTML(s,est)+'</div></div>'
     +'<div class="st-foot"><span class="stat" data-stat="'+s.id+'" aria-live="polite"></span><span class="hint"><kbd>Flechas</kbd> mover · <kbd>Mayús</kbd>+flechas seleccionar · <kbd>F2</kbd> o doble clic editar · <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd> copiar y pegar de Excel · <kbd>Ctrl</kbd>+<kbd>D</kbd> rellenar · <kbd>Espacio</kbd> cambia el resultado · clic derecho: más opciones</span></div>'
     +'</div></div></section>';
   return h;
 }
 function testHTML(t,m,p){
-  var h='<div class="tv-head"><div class="tv-bc"><button onclick="goDashboard()">Panel</button><span>›</span><span>'+esc(m?m.name:'')+'</span><span>›</span><span>'+esc(p?p.name:'')+'</span></div>'
-    +'<div class="tv-row"><input class="tname" value="'+esc(t.name)+'" aria-label="Nombre del test" onchange="renTestInline(this.value)" onkeydown="if(event.key===\'Enter\')this.blur()">'
+  var h='<div class="tv-head"><div class="tv-bc"><button onclick="goDashboard()">Panel</button> <span aria-hidden="true">›</span> <span>'+esc(m?m.name:'')+'</span> <span aria-hidden="true">›</span> <span>'+esc(p?p.name:'')+'</span></div>'
+    +'<div class="tv-row"><h1 class="sr">Test '+esc(t.name)+'</h1><textarea class="tname" rows="1" aria-label="Nombre del test" oninput="growLD(this)" onchange="renTestInline(unaLinea(this))" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}">'+esc(t.name)+'</textarea>'
     +'<div class="tv-acts"><button class="btn pri keep" onclick="exportXLSX()" title="Exportar informe a Excel (.xlsx)">'+I('xls')+'<span class="lbl">Excel</span></button><button class="btn pri keep" onclick="exportPDF()" title="Exportar informe a PDF">'+I('pdf')+'<span class="lbl">PDF</span></button><button class="ib" onclick="testMenu(this)" title="Más acciones" aria-label="Más acciones del test" aria-haspopup="menu">'+I('dotsh')+'</button></div></div></div>';
   h+='<div class="body"><textarea class="desc" rows="1" aria-label="Descripción del test" placeholder="Descripción del test: objetivo, condiciones generales, notas…" onfocus="descFocus()" oninput="growLD(this);setTestDesc(this.value)">'+esc(t.desc||'')+'</textarea>';
   var ps=paramsSchema(t); GR[ps.id]=ps;
   h+='<section class="card'+(UI.paramsClosed?' closed':'')+'" id="paramsCard"><div class="st-h"><button class="caret-b" onclick="toggleParams()" aria-expanded="'+(!UI.paramsClosed)+'" aria-label="Plegar o desplegar los parámetros definidos" title="Plegar / desplegar">'+I('chev',16)+'</button><h2 style="font-size:15px;font-weight:700;display:flex;gap:8px;align-items:center;flex:1">Parámetros definidos <small style="font-size:12px;color:var(--t3);font-weight:500" id="pcount">'+t.params.length+'</small></h2>'
     +'<div class="st-acts"><button class="btn sm" onclick="presetMenuTest(this)" title="Presets de los parámetros definidos del test">'+I('bookmark',14)+'<span class="lbl">Presets'+((S.paramPresets&&S.paramPresets.length)?' ('+S.paramPresets.length+')':'')+'</span></button><button class="btn sm" onclick="toolCopy(\'p\')" title="Copiar selección o toda la tabla">'+I('copy',14)+'<span class="lbl">Copiar</span></button><button class="btn sm" onclick="toolPaste(\'p\')" title="Pegar desde Excel">'+I('paste',14)+'<span class="lbl">Pegar</span></button><button class="btn sm pri keep" onclick="addParam()">'+I('plus',14)+'<span class="lbl">Parámetro</span><span class="sr">Añadir parámetro</span></button></div></div>'
-    +'<div class="fold"><div class="fold-in"><div class="gwrap"><div class="gx-scroll" data-g="p" style="max-height:min(50vh,520px)">'+paramsTableHTML(ps,t)+'</div></div><div class="st-foot"><span class="stat" data-stat="p"></span><span class="hint">Puedes pegar una lista de dos columnas (nombre y valor) desde Excel.</span></div></div></div></section>';
+    +'<div class="fold"><div class="fold-in"><div class="gwrap"><div class="gx-scroll" data-g="p"'+(ps.nRows()?'':' tabindex="0" role="group" aria-label="Tabla vacía"')+' style="max-height:min(50vh,520px)">'+paramsTableHTML(ps,t)+'</div></div><div class="st-foot"><span class="stat" data-stat="p"></span><span class="hint">Puedes pegar una lista de dos columnas (nombre y valor) desde Excel.</span></div></div></div></section>';
   h+='<div class="sec-h" style="margin-top:6px"><h2>Estudios <small>'+t.estudios.length+'</small></h2><div class="sec-acts"><button class="btn solid keep" onclick="addEstudio()">'+I('plus')+'<span class="lbl">Estudio</span><span class="sr">Añadir estudio</span></button></div></div>';
   if(t.estudios.length){ t.estudios.forEach(function(est,i){ h+=studyHTML(t,est,i,t.estudios.length); }); }
   else h+='<div class="card pad"><div class="empty" style="min-height:0;padding:28px 10px"><div class="ic">'+I('table',34)+'</div><h3>Sin estudios todavía</h3><p>Cada estudio es una tabla independiente con sus propios parámetros. Crea el primero para empezar a anotar impresiones.</p><button class="btn solid" style="margin-top:10px" onclick="addEstudio()">'+I('plus')+' Crear estudio</button></div></div>';
@@ -1374,7 +1420,7 @@ function renderMain(){
   if(!same){ var fc=main.firstElementChild; if(fc&&fc.classList.contains('dash'))fc.classList.add('view'); else { [].forEach.call(main.children,function(c){ c.classList.add('view'); }); } }
   main.scrollTop=same?st.y:0;
   [].forEach.call(main.querySelectorAll('.gx-scroll'),function(el){ var p=st.sc[el.getAttribute('data-g')]; if(p&&same){ el.scrollLeft=p.l; el.scrollTop=p.t; } });
-  var d=main.querySelector('.desc'); if(d)growLD(d);
+  growAll();
   if(GSEL&&!GR[GSEL.g])GSEL=null;
   if(PEND){ var pd=PEND; PEND=null; var s=GR[pd.g]; if(s&&s.nRows()){ setSel(pd.g,pd.r,pd.c); if(pd.flash){ var t2=tdAt(pd.g,Math.min(pd.r,s.nRows()-1),0); var tr=t2&&t2.closest('tr'); if(!tr){ var tc=tdAt(pd.g,pd.r,pd.c); tr=tc&&tc.closest('tr'); } if(tr){ tr.classList.add('flash'); setTimeout(function(){ tr.classList.remove('flash'); },1200); } } } else paint(); }
   else paint(hadFocus);

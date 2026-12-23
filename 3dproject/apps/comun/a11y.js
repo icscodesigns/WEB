@@ -4,7 +4,7 @@
    lo anuncien. Se aplica al cargar y cada vez que cambia una vista. */
 (function () {
   function textoEtiqueta(el) {
-    var cont = el.closest('.fg, .ut-main, .ut-row, .ct-f, .pf-field, label');
+    var cont = el.closest('.fg, .ut-main, .ut-row, .ct-f, .pf-field, .param-row, label');
     if (cont) {
       if (cont.tagName === 'LABEL') return '';
       var l = cont.querySelector('label, .lbl');
@@ -15,6 +15,10 @@
         if (t) return t;
       }
     }
+    // etiqueta suelta justo antes del campo (3DPlanner)
+    var pl = el.parentNode && el.parentNode.querySelector(':scope > label');
+    if (!pl && el.parentNode && el.parentNode.parentNode) pl = el.parentNode.parentNode.querySelector(':scope > label');
+    if (pl && pl.textContent.trim()) return pl.textContent.replace(/\s+/g, ' ').trim();
     return el.getAttribute('title') || el.getAttribute('placeholder') || '';
   }
   function tieneNombre(el) {
