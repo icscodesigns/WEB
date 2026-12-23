@@ -1220,7 +1220,7 @@ html .dpn-panel{top:calc(var(--dp-m) + 52px);bottom:auto;right:var(--dp-m);max-w
       var c=(a||[]).filter(function(x){return x&&x.commit&&!auto(x);})[0]; if(!c)return;
       var d=new Date(c.commit.committer.date); if(isNaN(d.getTime()))return;
       var t=document.createElement("time"); t.dateTime=d.toISOString();
-      t.textContent=d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"});
+      t.textContent=d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"})+" · "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
       t.title=d.toLocaleString("es-ES",{dateStyle:"full",timeStyle:"short"});
       el.textContent="Actualizado "; el.appendChild(t);
     })
@@ -1486,7 +1486,7 @@ const APPS = {
 let currentApp = null;
 /* Versión de despliegue: fuerza recarga sin caché de las subapps tras cada cambio.
    Súbela (bump) cuando cambies el código de una subapp. */
-const APP_VER = '20261223-2230';
+const APP_VER = '20261223-2235';
 
 /* La cortina dura lo mismo que el aviso que oculta (~0,5 s) y se va con un
    fundido corto; si la app tarda más, aparecerá su propio aviso al retirarse. */
