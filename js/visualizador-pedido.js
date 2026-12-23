@@ -229,6 +229,14 @@
       });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       solicitudEnviada = await r.json();
+      // Notificación al móvil/PC del equipo (no bloquea ni afecta al envío si falla)
+      try {
+        fetch(CONF.solicitudes.replace(/[^\/]+$/, 'aviso-presupuesto'), {
+          method: 'POST', keepalive: true,
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + CONF.anonKey, apikey: CONF.anonKey },
+          body: JSON.stringify({ localizador: solicitudEnviada.localizador })
+        }).catch(function () {});
+      } catch (x) { /* nada */ }
       mostrarEnviado(solicitudEnviada, pedido, sinSubir);
       try { sessionStorage.removeItem(CLAVE); } catch (x) { /* nada */ }
       if (window.silabEvento) window.silabEvento('pedido-visualizador', { opcion: datos.letra, unidades: datos.unidades });

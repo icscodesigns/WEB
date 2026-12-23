@@ -106,10 +106,11 @@
   };
 
   /* Con la app abierta o en segundo plano, cada aviso NUEVO de la campana sale como notificación. */
-  var TITULO = { printflow: 'Facturación', tracker: '3DTracker', stock: '3DStock' };
-  var APP = { printflow: 'flow', tracker: 'tracker', stock: 'stock' };
-  function clave(k, it) { return k === 'printflow' ? 'printflow:' + it.sid + ':' + it.stepId : k === 'tracker' ? 'tracker:' + it.code : 'stock:' + it.vid; }
+  var TITULO = { web: 'Nuevo presupuesto web', printflow: 'Facturación', tracker: '3DTracker', stock: '3DStock' };
+  var APP = { web: 'pflow', printflow: 'flow', tracker: 'tracker', stock: 'stock' };
+  function clave(k, it) { return k === 'web' ? 'web:' + it.vid : k === 'printflow' ? 'printflow:' + it.sid + ':' + it.stepId : k === 'tracker' ? 'tracker:' + it.code : 'stock:' + it.vid; }
   function cuerpo(k, it) {
+    if (k === 'web') return [it.variant, it.desc, it.importe].filter(Boolean).join(' · ');
     if (k === 'printflow') return (it.step || 'Paso') + ' · ' + (it.proj || '') + ' · ' + (it.code || '');
     if (k === 'tracker') return (it.code || '') + ' · ' + (it.meta || '');
     return 'Repuesto: ' + (it.variant || '');

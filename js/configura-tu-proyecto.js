@@ -420,6 +420,16 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     /* Envía la solicitud a la función de Supabase (guarda en la base de datos, avisa a SILAB3D y, con la tasadora
        y sin revisión, devuelve el precio de 3DCalc). Mientras la función no exista, se genera el localizador aquí. */
+    // Notificación al móvil/PC del equipo (no bloquea ni afecta al envío si falla; keepalive: sale aunque se cierre la página)
+    function avisarEquipo(localizador) {
+        try {
+            fetch(SB_CONF.solicitudes.replace(/[^\/]+$/, 'aviso-presupuesto'), {
+                method: 'POST', keepalive: true,
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (SB_CONF.anonKey || ''), 'apikey': SB_CONF.anonKey || '' },
+                body: JSON.stringify({ localizador: localizador })
+            }).catch(function () {});
+        } catch (e) {}
+    }
     async function enviarSolicitud(datos) {
         if (SB_CONF.solicitudes) {
             const r = await fetch(SB_CONF.solicitudes, {
@@ -428,7 +438,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 body: JSON.stringify(datos)
             });
             if (!r.ok) throw new Error('HTTP ' + r.status);
-            return await r.json();   // { localizador, precio|null }
+            const res = await r.json();   // { localizador, precio|null }
+            avisarEquipo(res.localizador);
+            return res;
         }
         return { localizador: datos.localizador, precio: null, sinServidor: true };
     }

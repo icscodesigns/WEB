@@ -1339,10 +1339,11 @@ body:not(.dp-authed) .dp-push{display:none}
     tracker:{ label:'3DTracker', color:'#34D399', onItem:function(it){ if(typeof openTrackerOrder==='function'&&it.code) openTrackerOrder(it.code); else if(typeof launchApp==='function') launchApp('tracker'); dpnClose(); } },
     /* ephemeral: avisos sin acción propia dentro del panel. Se consideran vistos
        al abrir el panel y cerrarlo de nuevo, y entonces desaparecen. */
+    web:{ label:'Presupuestos web', color:'#5B8CFF', ephemeral:true, onItem:function(){ if(typeof launchApp==='function') launchApp('pflow'); dpnClose(); } },
     cobros:{ label:'Contabilidad', color:'#F87171', ephemeral:true, onItem:function(){ if(typeof launchApp==='function') launchApp('cobrosMovs'); dpnClose(); } },
     stock:{ label:'3DStock', color:'#22D3EE', ephemeral:true, onItem:function(it){ if(typeof launchApp==='function') launchApp('stock'); dpnClose(); } }
   };
-  var ORDER=['cobros','printflow','tracker','stock'], store={};
+  var ORDER=['web','cobros','printflow','tracker','stock'], store={};
   var SEEN_KEY='dp3-notif-seen', seen={};
   try{ seen=JSON.parse(localStorage.getItem(SEEN_KEY)||'{}')||{}; }catch(e){ seen={}; }
   function isEph(k){ return !!(META[k]&&META[k].ephemeral); }
@@ -1373,6 +1374,9 @@ body:not(.dp-authed) .dp-push{display:none}
         +'<div class="dpn-row"><div class="dpn-m">'+esc(it.proj||'Proyecto')+' · '+esc(it.code||'—')+'</div>'
         +(it.stepId?'<button class="dpn-act" data-act="1" title="Dar por hecho «'+esc(it.step||'')+'»">\u2713 Verificar</button>':'')
         +'</div></div>';
+    }
+    if(k==='web'){
+      return '<div class="dpn-item" data-k="web" data-i="'+idx+'" title="Abrir en PrintFlow"><div class="dpn-t">'+esc(it.variant||'Cliente')+'<span class="dpn-pct" style="color:'+META.web.color+'">'+esc(it.importe||'')+'</span></div><div class="dpn-m">'+esc(it.vid||'')+(it.desc?(' · '+esc(it.desc)):'')+(it.ts?(' · '+_dpnFmtDate(it.ts)):'')+'</div></div>';
     }
     if(k==='cobros'){
       return '<div class="dpn-item" data-k="cobros" data-i="'+idx+'"><div class="dpn-t">'+esc(it.variant||'')+'<span class="dpn-pct" style="color:'+META.cobros.color+'">'+esc(it.importe||'')+'</span></div><div class="dpn-m">Bizum recibido'+(it.ts?(' · '+_dpnFmtDate(it.ts)):'')+'</div></div>';
@@ -1588,7 +1592,7 @@ const APPS = {
 let currentApp = null;
 /* Versión de despliegue: fuerza recarga sin caché de las subapps tras cada cambio.
    Súbela (bump) cuando cambies el código de una subapp. */
-const APP_VER = '20261214-2030';
+const APP_VER = '20261223-2030';
 
 /* La cortina dura lo mismo que el aviso que oculta (~0,5 s) y se va con un
    fundido corto; si la app tarda más, aparecerá su propio aviso al retirarse. */
@@ -2016,6 +2020,35 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
       refresh();
       if(window.DPCloud.watchOrders){ try{ window.DPCloud.watchOrders(function(){ refresh(); }); }catch(e){} }
       setInterval(function(){ if(!document.hidden) refresh(); }, 30000);
+    }); }catch(e){}
+  }
+  var w=0;(function c(){ if(window.DPCloud&&window.DPCloud.onAuth){ start(); } else if(w<12000){ w+=200; setTimeout(c,200); } })();
+})();
+/* Presupuestos de la web: los de la última semana, en la campana hasta que se ven; con la portada abierta
+   además sale un aviso emergente al llegar uno. */
+(function(){
+  var cur=null, sub=null;
+  function start(){
+    try{ window.DPCloud.onAuth(function(u){
+      var id=(u&&u.email)?u.uid:null;
+      if(id===cur)return; cur=id;
+      if(sub){ try{ sub(); }catch(e){} sub=null; }
+      if(window.DPNotif) window.DPNotif.set('web',[]);
+      if(!id||!window.DPCloud.watchWebRecientes)return;
+      var vistos=null;
+      sub=window.DPCloud.watchWebRecientes(function(lista){
+        var items=lista.map(function(p){
+          return { vid:String(p.localizador||p.id||'').replace(/^#/,''), variant:p.cliente||'', desc:p.descripcion||'',
+            importe:typeof p.precio_web==='number'?p.precio_web.toFixed(2).replace('.',',')+' €':'Por revisar', ts:Date.parse(p.creado)||0 };
+        });
+        if(window.DPNotif) window.DPNotif.set('web', items);
+        var nuevos=vistos?items.filter(function(it){ return !vistos[it.vid]; }):[];
+        vistos={}; items.forEach(function(it){ vistos[it.vid]=1; });
+        if(nuevos.length){
+          var t=document.getElementById('dpToast');
+          if(t){ t.textContent='Nuevo presupuesto web: '+[nuevos[0].variant,nuevos[0].desc,nuevos[0].importe].filter(Boolean).join(' · '); t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('show'); },8000); }
+        }
+      });
     }); }catch(e){}
   }
   var w=0;(function c(){ if(window.DPCloud&&window.DPCloud.onAuth){ start(); } else if(w<12000){ w+=200; setTimeout(c,200); } })();

@@ -320,6 +320,17 @@ async function markWebOrderImported(id) {
   await updateDoc(doc(db, "pedidos_web", id), { importado: true, importado_en: serverTimestamp() });
 }
 
+// Presupuestos de la web de los últimos 7 días (importados o no), para el aviso de la portada.
+function watchWebRecientes(cb) {
+  const u = auth.currentUser; if (!u || u.isAnonymous) return function(){};
+  try {
+    const desde = new Date(Date.now() - 7 * 864e5).toISOString();
+    return onSnapshot(query(collection(db, "pedidos_web"), where("creado", ">=", desde), orderBy("creado", "desc"), limit(30)),
+      (snap) => { cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))); },
+      (err) => { if (!err || err.code !== "permission-denied") console.warn("watchWebRecientes", err && err.message); });
+  } catch (e) { return function(){}; }
+}
+
 // ── COBROS (Bizum recibidos; los escribe el servidor) ──
 // La clave personal la usa el móvil para reenviar las notificaciones: «uid.secreto».
 async function claveCobros(nueva) {
@@ -360,6 +371,6 @@ window.DPCloud = {
   listFeedback, addFeedback, updateFeedback, deleteFeedback,
   loadState, saveState, watchState, watchOrders, watchOrderDocs, watchFeedback, watchOrderByCode,
   listPresets, createPreset, deletePreset,
-  watchWebOrders, markWebOrderImported
+  watchWebOrders, markWebOrderImported, watchWebRecientes
 };
 window.dispatchEvent(new Event("dpcloud-ready"));
