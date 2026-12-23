@@ -612,86 +612,6 @@ body::after {
 [data-theme=light] .badge-soon{color:#0E9C84;border-color:rgba(0,180,150,.3);background:rgba(0,180,150,.08);}
 [data-theme=light] .btn-cancel{border-color:rgba(0,0,0,.14);}
 .vbar{display:none!important;}
-.dp-launch-toggle{position:fixed;top:28px;right:28px;z-index:120;width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--glass);color:var(--t1);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .15s,border-color .15s,transform .12s}
-.dp-launch-toggle:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
-.dp-launch-toggle:active{transform:scale(.94)}
-[data-theme=light] .dp-launch-toggle:hover{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.16)}
-.dp-mobmenu{display:none;position:fixed;top:22px;left:22px;z-index:130;width:44px;height:44px;border-radius:13px;border:1px solid var(--border);background:rgba(20,22,34,.72);color:var(--t1);align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 12px 34px rgba(0,0,0,.4);transition:transform .18s,border-color .18s}
-[data-theme=light] .dp-mobmenu{background:rgba(255,255,255,.9)}
-.dp-mobmenu:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.3)}
-.dp-mobmenu.on{border-color:rgba(255,255,255,.34)}
-
-
-/* ===== Feedback ===== */
-.fb-toggle{position:fixed;top:28px;left:28px;z-index:120;width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--glass);color:var(--t1);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .15s,border-color .15s,transform .12s}
-.fb-toggle:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
-.fb-toggle:active{transform:scale(.94)}
-[data-theme=light] .fb-toggle:hover{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.16)}
-.fb-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#FF4D4D;color:#fff;font-size:11px;font-weight:700;line-height:1;display:none;align-items:center;justify-content:center;border:2px solid var(--bg);box-shadow:0 0 0 3px rgba(255,77,77,.18)}
-.fb-toggle.has-alert .fb-badge{display:flex}
-.fb-toggle.has-alert{border-color:rgba(255,77,77,.5);color:#FF6B6B}
-.fb-veil{position:fixed;inset:0;background:rgba(7,8,15,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:400;display:flex;align-items:flex-start;justify-content:center;padding:64px 20px 20px;opacity:0;pointer-events:none;transition:opacity .2s}
-[data-theme=light] .fb-veil{background:rgba(120,130,150,.34)}
-.fb-veil.open{opacity:1;pointer-events:all}
-.fb-panel{width:480px;max-width:100%;max-height:calc(100vh - 96px);display:flex;flex-direction:column;background:#0F111C;border:1px solid var(--border);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 32px 80px rgba(0,0,0,.6);transform:translateY(10px) scale(.98);transition:transform .25s var(--ease);overflow:hidden}
-[data-theme=light] .fb-panel{background:#FFFFFF;box-shadow:0 32px 80px rgba(20,30,50,.25)}
-.fb-veil.open .fb-panel{transform:none}
-.fb-head{display:flex;align-items:center;gap:9px;padding:17px 20px;border-bottom:1px solid var(--border)}
-.fb-head svg.fb-h-ic{color:var(--blue)}
-.fb-head h3{font-size:16px;font-weight:600;letter-spacing:-.2px}
-.fb-x{margin-left:auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
-.fb-x:hover{color:var(--t1);background:var(--glass)}
-.fb-tabs{display:flex;gap:6px;padding:14px 20px 0}
-.fb-tab{flex:1;padding:9px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--t2);font:600 13px 'Outfit',sans-serif;cursor:pointer;transition:.15s}
-.fb-tab:hover{color:var(--t1)}
-.fb-tab.on{background:var(--glass);color:var(--t1);border-color:rgba(255,255,255,.18)}
-[data-theme=light] .fb-tab.on{border-color:rgba(0,0,0,.16)}
-.fb-body{padding:16px 20px 20px;overflow-y:auto}
-.fb-field{margin-bottom:13px}
-.fb-label{display:block;font-size:12px;font-weight:600;color:var(--t2);margin-bottom:6px}
-.fb-input,.fb-select,.fb-textarea{width:100%;background:var(--glass);border:1px solid var(--border);border-radius:10px;color:var(--t1);font:400 14px 'Outfit',sans-serif;padding:10px 12px;outline:none;transition:border-color .15s}
-.fb-input:focus,.fb-select:focus,.fb-textarea:focus{border-color:var(--blue)}
-.fb-textarea{resize:vertical;min-height:88px}
-.fb-select{appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' stroke='%237A8099' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
-.fb-select{background-color:#14161F;color:var(--t1)}
-.fb-select option{background-color:#14161F;color:#E8EBF4}
-[data-theme=light] .fb-select{background-color:#FFFFFF}
-[data-theme=light] .fb-select option{background-color:#FFFFFF;color:#1A1C24}
-.fb-row{display:flex;gap:10px}
-.fb-row>.fb-field{flex:1}
-.fb-actions{display:flex;gap:10px;margin-top:4px}
-.fb-btn{padding:11px;border-radius:11px;border:none;font:600 13.5px 'Outfit',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:opacity .15s,background .15s,color .15s}
-.fb-btn.primary{flex:2;background:var(--blue);color:#fff}
-.fb-btn.primary:hover{opacity:.92}
-.fb-btn.ghost{flex:1;background:transparent;border:1px solid var(--border);color:var(--t2)}
-.fb-btn.ghost:hover{color:var(--t1);background:var(--glass)}
-.fb-empty{text-align:center;color:var(--t2);font-size:13.5px;line-height:1.6;padding:28px 10px}
-.fb-item{border:1px solid var(--border);border-radius:14px;padding:13px 14px;margin-bottom:10px;background:var(--glass)}
-.fb-item.done{opacity:.62}
-.fb-item-top{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
-.fb-chip{font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:20px;letter-spacing:.3px;white-space:nowrap}
-.fb-chip.app{background:var(--glass);border:1px solid var(--border);color:var(--t1)}
-.fb-chip.bug{background:rgba(255,77,77,.12);border:1px solid rgba(255,77,77,.3);color:#FF7A7A}
-.fb-chip.improvement{background:rgba(77,159,255,.12);border:1px solid rgba(77,159,255,.3);color:var(--blue)}
-.fb-chip.status-done{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:var(--green)}
-.fb-date{font-size:10.5px;color:var(--t3);margin-left:auto}
-.fb-item h4{font-size:14px;font-weight:600;margin-bottom:4px;word-break:break-word}
-.fb-item.done h4{text-decoration:line-through}
-.fb-item p{font-size:12.5px;color:var(--t2);line-height:1.55;white-space:pre-wrap;word-break:break-word}
-.fb-item-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
-.fb-mini{padding:6px 11px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--t2);font:600 12px 'Outfit',sans-serif;cursor:pointer;transition:.15s}
-.fb-mini:hover{color:var(--t1);background:var(--glass)}
-.fb-mini.danger:hover{color:#FF7A7A;border-color:rgba(255,77,77,.4)}
-.fb-mini.ok:hover{color:var(--green);border-color:rgba(52,211,153,.4)}
-
-
-/* ===== Login / sesión ===== */
-body:not(.dp-authed) .fb-toggle,
-body:not(.dp-authed) .dp-launch-toggle,
-body:not(.dp-authed) #dpLogout { display:none !important; }
-#dpLogout{position:fixed;top:28px;right:76px;z-index:120;display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--glass);color:var(--t1);font:600 12.5px 'Outfit',sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .15s,border-color .15s}
-#dpLogout:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
-[data-theme=light] #dpLogout:hover{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.16)}
 #authGate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
 body.dp-authed #authGate{display:none}
 #authGate .ag-card{width:380px;max-width:100%;background:var(--glass);border:1px solid var(--border);border-radius:22px;padding:34px 30px;box-shadow:0 32px 80px rgba(0,0,0,.5);position:relative;z-index:1}
@@ -709,12 +629,6 @@ body.dp-authed #authGate{display:none}
 #authGate .ag-msg.err{color:#FF7A7A}
 #authGate .ag-msg.info{color:var(--t2)}
 #authGate .ag-note{font-size:11.5px;color:var(--t3);margin-top:18px;line-height:1.5;border-top:1px solid var(--border);padding-top:14px}
-
-/* ── Notificaciones unificadas ── */
-.dpn-fab{position:fixed;right:28px;bottom:28px;z-index:250;width:52px;height:52px;border-radius:50%;border:1px solid var(--border);background:rgba(20,22,34,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--t1);display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 12px 34px rgba(0,0,0,.4);transition:transform .18s,border-color .18s}
-[data-theme=light] .dpn-fab{background:rgba(255,255,255,.9)}
-.dpn-fab:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.3)}
-.dpn-fab .dpn-ic{display:flex}
 .dpn-badge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#FF5A5A;color:#fff;font:700 11.5px 'Outfit',sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .dpn-panel{position:fixed;right:28px;bottom:92px;z-index:251;width:352px;max-width:calc(100vw - 40px);max-height:min(64vh,520px);display:none;flex-direction:column;background:#0F111C;border:1px solid var(--border);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden}
 .dpn-panel.open{display:flex}
@@ -745,32 +659,12 @@ body.dp-authed #authGate{display:none}
 .dpn-pct{margin-left:auto;font-size:11.5px;font-weight:700;flex-shrink:0}
 </style>
 <style>
-@media(max-width:640px){.shell{padding:78px 20px 40px;gap:20px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:100%}.card{width:auto;padding:18px 12px 16px}.grid .card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}.logo-text{font-size:30px}#dpLogout{right:76px;width:40px;padding:0;justify-content:center}#dpLogout .dpl-txt{display:none}}
+@media(max-width:640px){.shell{padding:78px 20px 40px;gap:20px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:100%}.card{width:auto;padding:18px 12px 16px}.grid .card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}.logo-text{font-size:30px}}
 @media(max-width:640px){
-  body.dp-authed .dp-mobmenu{display:flex}
-  /* Iconos agrupados: apilados bajo el menú, ocultos hasta abrir */
-  .fb-toggle,#dpLogout,.dp-launch-toggle{left:22px;right:auto;width:44px;height:44px;padding:0;justify-content:center;opacity:0;transform:translateY(-10px) scale(.9);pointer-events:none;transition:opacity .18s ease,transform .18s ease}
-  .dp-launch-toggle{top:78px}
-  .fb-toggle{top:132px}
-  #dpLogout{top:186px;right:auto}
-  body.dpmenu-open .fb-toggle,body.dpmenu-open #dpLogout,body.dpmenu-open .dp-launch-toggle{opacity:1;transform:none;pointer-events:auto;width:auto;min-width:44px;justify-content:flex-start;gap:9px;padding:0 16px 0 13px;white-space:nowrap;font:600 13px 'Outfit',sans-serif;color:var(--t1)}
-  body.dpmenu-open .dp-launch-toggle::after{content:"Cambiar tema"}
-  body.dpmenu-open .fb-toggle::after{content:"Feedback"}
-  body.dpmenu-open #dpLogout .dpl-txt{display:inline}
-  body.dpmenu-open .dp-launch-toggle{transition-delay:.03s}
-  body.dpmenu-open .fb-toggle{transition-delay:.07s}
-  body.dpmenu-open #dpLogout{transition-delay:.11s}
-  /* Campana arriba-derecha, mismo tamaño que el menú */
-  .dpn-fab{top:22px;right:22px;bottom:auto;width:44px;height:44px;border-radius:13px}
   .dpn-panel{top:82px;bottom:auto;right:22px}
 }
 </style>
 <style>
-/* ── Cerrar sesión: solo icono cuando la ventana no está maximizada ───────── */
-@media(min-width:641px) and (max-width:1200px){
-  #dpLogout{width:40px;padding:0;justify-content:center}
-  #dpLogout .dpl-txt{display:none}
-}
 
 /* ── Tema claro: más contraste ────────────────────────────────────────────── */
 [data-theme=light]{
@@ -782,12 +676,10 @@ body.dp-authed #authGate{display:none}
 [data-theme=light] .card{background:#fff;border-color:rgba(18,22,34,.14);box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.07)}
 [data-theme=light] .card:hover{border-color:rgba(18,22,34,.26);box-shadow:0 2px 6px rgba(16,24,40,.08),0 14px 32px rgba(16,24,40,.12)}
 [data-theme=light] .card .c-desc,[data-theme=light] .c-sub{color:#454C5C}
-[data-theme=light] #dpLogout,[data-theme=light] .fb-toggle,[data-theme=light] .dp-launch-toggle,[data-theme=light] .dpn-fab{background:#fff;border-color:rgba(18,22,34,.16);color:#12151C;box-shadow:0 2px 10px rgba(16,24,40,.10)}
-[data-theme=light] #dpLogout:hover,[data-theme=light] .fb-toggle:hover,[data-theme=light] .dp-launch-toggle:hover{border-color:rgba(18,22,34,.3);background:#F7F8FB}
 [data-theme=light] .dpn-panel{background:#fff;border-color:rgba(18,22,34,.16);box-shadow:0 12px 40px rgba(16,24,40,.16)}
 [data-theme=light] .dpn-item{background:#fff;border-color:rgba(18,22,34,.12)}
 [data-theme=light] .dpn-item:hover{background:#F5F7FB;border-color:rgba(18,22,34,.24)}
-[data-theme=light] .sort-btn,[data-theme=light] .dp-mobmenu{background:#fff;border-color:rgba(18,22,34,.16);color:#12151C}
+[data-theme=light] .sort-btn{background:#fff;border-color:rgba(18,22,34,.16);color:#12151C}
 [data-theme=light] .foot{color:#6E7688}
 </style>
 <style>
@@ -901,51 +793,67 @@ html.dp-noboot .card{opacity:1!important;animation:none!important}
 @media(max-width:340px){.grid{grid-template-columns:minmax(0,1fr)}.grid .card:last-child:nth-child(odd){width:auto}}
 @media(max-height:480px) and (orientation:landscape){.shell{padding-top:64px}.hub-mark{display:none}}
 @media (prefers-reduced-motion:reduce){.hub-mark,.orb{animation:none}.card,.card:hover,.icon{transition:none;transform:none!important}#dpSplash,#dpSplash.gone{transition:none}#dpSplash *,#dpSplash *::before,#dpSplash *::after{animation:none!important}.header,#dpFooter{animation:none!important}.card:hover .icon,.card:hover .arrow{transform:none}}
-/* A11y: paneles/menus ocultos no deben recibir foco con Tab */
-.fb-veil{transition:opacity .2s,visibility 0s linear .2s}
-.fb-veil:not(.open){visibility:hidden}
-.fb-veil.open{visibility:visible;transition:opacity .2s,visibility 0s}
 .orb{will-change:transform}
 /* A11y: objetivos táctiles >= 44px */
 @media (pointer:coarse),(max-width:900px){
   .sort-pill{min-height:44px;padding:8px 18px}
-  #dpLogout,.dp-launch-toggle,.fb-toggle{min-width:44px;height:44px}
-  #dpLogout{padding:0 14px}
-}
-@media(max-width:640px){
-  #dpLogout,.dp-launch-toggle,.fb-toggle{width:44px;height:44px;padding:0}
-  body:not(.dpmenu-open) .fb-toggle,body:not(.dpmenu-open) #dpLogout,body:not(.dpmenu-open) .dp-launch-toggle{visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s}
-  body.dpmenu-open .fb-toggle,body.dpmenu-open #dpLogout,body.dpmenu-open .dp-launch-toggle{width:auto;padding:0 16px 0 13px;visibility:visible}
 }
 </style>
 <style>
-/* ── Avisos del móvil ── */
-.dp-push{position:fixed;top:28px;left:76px;z-index:120;width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--glass);color:var(--t1);display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .15s,border-color .15s,transform .12s}
-.dp-push:active{transform:scale(.94)}
-.dp-push:disabled{opacity:.5}
-.dp-push.on{color:#34D399;border-color:rgba(52,211,153,.5)}
-.dp-push .dpp-txt{display:none}
-[data-theme=light] .dp-push{background:#fff;border-color:rgba(18,22,34,.16);box-shadow:0 2px 10px rgba(16,24,40,.10)}
-[data-theme=light] .dp-push.on{color:#0B7A53;border-color:rgba(11,122,83,.45)}
-body:not(.dp-authed) .dp-push{display:none}
 .dp-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);z-index:10001;width:max-content;max-width:min(420px,calc(100vw - 32px));padding:14px 18px;border-radius:14px;background:#161927;color:#E8EBF4;border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 40px rgba(0,0,0,.45);font:500 13px/1.45 'Outfit',sans-serif;text-align:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .2s,visibility 0s .2s}
 .dp-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .2s,transform .2s}
-@media (pointer:coarse),(max-width:900px){ .dp-push{width:44px;height:44px} .fb-toggle + .dp-push,.dp-push{left:80px} }
-@media(max-width:640px){
-  .dp-push,.fb-toggle + .dp-push{top:240px;left:22px;padding:0;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px) scale(.9);transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s}
-  body.dpmenu-open .dp-push{opacity:1;visibility:visible;pointer-events:auto;transform:none;width:auto;padding:0 16px 0 13px;justify-content:flex-start;white-space:nowrap;font:600 13px 'Outfit',sans-serif;transition-delay:.14s}
-  body.dpmenu-open .dp-push .dpp-txt{display:inline}
-  /* El desplegable va sobre el título: fondo opaco para que se lea. */
-  body.dpmenu-open .dp-launch-toggle,body.dpmenu-open .fb-toggle,body.dpmenu-open #dpLogout,body.dpmenu-open .dp-push{background:#161927}
-  [data-theme=light] body.dpmenu-open .dp-launch-toggle,[data-theme=light] body.dpmenu-open .fb-toggle,[data-theme=light] body.dpmenu-open #dpLogout,[data-theme=light] body.dpmenu-open .dp-push{background:#fff}
-}
 /* ── App instalada: respeta muescas y barras del sistema ── */
 @media (display-mode:standalone){
-  .dp-mobmenu,.dp-push,.fb-toggle,.dp-launch-toggle,#dpLogout,.dpn-fab,.dpn-panel{margin-top:env(safe-area-inset-top,0px);margin-left:env(safe-area-inset-left,0px);margin-right:env(safe-area-inset-right,0px)}
+  .dpn-panel{margin-top:env(safe-area-inset-top,0px);margin-left:env(safe-area-inset-left,0px);margin-right:env(safe-area-inset-right,0px)}
   .shell{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
   .viewer{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 }
-@media (display-mode:standalone) and (min-width:641px){ .dpn-fab,.dpn-panel{margin-bottom:env(safe-area-inset-bottom,0px)} }
+@media (display-mode:standalone) and (min-width:641px){ .dpn-panel{margin-bottom:env(safe-area-inset-bottom,0px)} }
+</style>
+<style>
+/* ── Márgenes constantes: el mismo en todos los bordes y tamaños de ventana ── */
+:root{--dp-m:24px}
+.shell{padding:var(--dp-m);gap:28px}
+.footer{margin:auto 0 0;font-size:11.5px;font-weight:400;letter-spacing:.2px;text-transform:none;line-height:1.4;color:var(--t2);opacity:.75;text-align:center}
+.footer:empty{display:none}
+.hub-tools{margin-top:20px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.hub-tools .sort-pill{margin-top:0}
+.old-switch{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 14px 6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--glass);color:var(--t2);font:600 12.5px 'Outfit',sans-serif;cursor:pointer;transition:color .18s,border-color .18s}
+.old-switch:hover{color:var(--t1)}
+.old-switch:focus-visible{outline:2px solid rgb(0,221,184);outline-offset:3px}
+.old-track{position:relative;flex:none;width:30px;height:18px;border-radius:999px;background:rgba(140,148,170,.38);transition:background .2s}
+.old-track::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.old-switch[aria-checked=true]{color:var(--t1)}
+.old-switch[aria-checked=true] .old-track{background:#0F9F87}
+.old-switch[aria-checked=true] .old-track::after{transform:translateX(12px)}
+[data-theme=light] .old-switch{background:#fff;border-color:rgba(18,22,34,.16)}
+.grid.hide-old .card.is-old{display:none}
+@media(pointer:coarse),(max-width:900px){ .old-switch{min-height:44px} }
+@media (display-mode:standalone){ .shell{padding-bottom:calc(var(--dp-m) + env(safe-area-inset-bottom,0px))} }
+</style>
+<style>
+/* ── Barra de acciones: todos los botones juntos, arriba a la derecha ── */
+.dp-bar{align-self:stretch;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.dp-tool{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;min-width:44px;padding:0;border-radius:13px;border:1px solid var(--border);background:var(--glass);color:var(--t1);font:600 12.5px 'Outfit',sans-serif;cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
+.dp-tool:hover{border-color:rgba(255,255,255,.28)}
+.dp-tool:active{transform:scale(.95)}
+.dp-tool:disabled{opacity:.5}
+.dp-tool:focus-visible{outline:2px solid rgb(0,221,184);outline-offset:3px}
+#dpLogout{padding:0 14px}
+.dp-push.on{color:#34D399;border-color:rgba(52,211,153,.5)}
+.dp-push .dpp-txt{display:none}
+[data-theme=light] .dp-tool{background:#fff;border-color:rgba(18,22,34,.16);color:#12151C;box-shadow:0 2px 10px rgba(16,24,40,.10)}
+[data-theme=light] .dp-tool:hover{border-color:rgba(18,22,34,.3);background:#F7F8FB}
+[data-theme=light] .dp-push.on{color:#0B7A53;border-color:rgba(11,122,83,.45)}
+body:not(.dp-authed) .dp-bar{display:none}
+html .dpn-panel{top:calc(var(--dp-m) + 52px);bottom:auto;right:var(--dp-m);max-width:calc(100vw - 2 * var(--dp-m))}
+.dpn-fab .dpn-ic{display:flex}
+@media(max-width:640px){ #dpLogout{padding:0} #dpLogout .dpl-txt{display:none} }
+@media(min-width:1000px){ .header{margin-top:-72px} }
+@media (display-mode:standalone){
+  .dpn-panel{margin-top:env(safe-area-inset-top,0px);margin-right:env(safe-area-inset-right,0px)}
+  .shell{padding-top:calc(var(--dp-m) + env(safe-area-inset-top,0px))}
+}
 </style>
 </head>
 <body>
@@ -997,84 +905,8 @@ body:not(.dp-authed) .dp-push{display:none}
   <div class="dps-word">3DProject</div>
   <div class="dps-dots"><i></i><i></i><i></i></div>
 </div>
-<button id="dpLogout" onclick="dpLogout()" title="Cerrar sesión">
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-  <span class="dpl-txt">Cerrar sesión</span>
-</button>
-
-<button id="dpThemeBtn" class="dp-launch-toggle" onclick="dpToggleTheme()" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema"></button>
-<button id="fbToggle" class="fb-toggle" onclick="fbOpen()" title="Feedback de 3DProject" aria-label="Feedback">
-  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.6-.8L3 21l1.9-4.3A8.38 8.38 0 0 1 4 12.5 8.5 8.5 0 0 1 12.5 4 8.38 8.38 0 0 1 21 11.5z"/></svg>
-  <span class="fb-badge" id="fbBadge">!</span>
-</button>
-
-<button id="dpPush" class="dp-push" type="button" onclick="dpPushToggle()" title="Activar avisos" aria-label="Activar avisos" aria-pressed="false">
-  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/><path d="M9.5 8.5h5M9.5 11.5h3"/></svg>
-  <span class="dpp-txt">Activar avisos</span>
-</button>
 <div id="dpToast" class="dp-toast" role="status" aria-live="polite"></div>
 <script src="pwa.js"></script>
-
-<button id="dpMobMenu" class="dp-mobmenu" onclick="dpMobMenuToggle(event)" title="Menú" aria-label="Menú">
-  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-</button>
-
-<div class="fb-veil" id="fbVeil" onclick="if(event.target===this)fbClose()">
-  <div class="fb-panel" role="dialog" aria-label="Feedback de 3DProject">
-    <div class="fb-head">
-      <svg class="fb-h-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.6-.8L3 21l1.9-4.3A8.38 8.38 0 0 1 4 12.5 8.5 8.5 0 0 1 12.5 4 8.38 8.38 0 0 1 21 11.5z"/></svg>
-      <h3>Feedback</h3>
-      <button class="fb-x" onclick="fbClose()" aria-label="Cerrar">
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      </button>
-    </div>
-    <div class="fb-tabs">
-      <button class="fb-tab" id="fbTabList" onclick="fbShowTab('list')">Sugerencias <span id="fbCount"></span></button>
-      <button class="fb-tab" id="fbTabForm" onclick="fbShowTab('form')">+ Nueva</button>
-    </div>
-    <div class="fb-body">
-      <div id="fbList"></div>
-      <form id="fbForm" onsubmit="return fbSubmit(event)" style="display:none">
-        <input type="hidden" id="fbEditId" value="">
-        <div class="fb-row">
-          <div class="fb-field">
-            <label class="fb-label" for="fbApp">Aplicación</label>
-            <select class="fb-select" id="fbApp">
-              <option value="Interfaz principal">Interfaz principal</option>
-              <option value="PrintFlow">PrintFlow</option>
-              <option value="Facturación">Facturación</option>
-              <option value="3MF Viewer">3MF Viewer</option>
-              <option value="3DPlanner">3DPlanner</option>
-              <option value="3DTracker">3DTracker</option>
-              <option value="3DBilling">3DBilling</option>
-              <option value="3DCalc">3DCalc</option>
-            </select>
-          </div>
-          <div class="fb-field">
-            <label class="fb-label" for="fbType">Tipo</label>
-            <select class="fb-select" id="fbType">
-              <option value="bug">Bug</option>
-              <option value="improvement">Mejora</option>
-            </select>
-          </div>
-        </div>
-        <div class="fb-field">
-          <label class="fb-label" for="fbTitle">Título</label>
-          <input class="fb-input" id="fbTitle" maxlength="90" placeholder="Resumen breve" required>
-        </div>
-        <div class="fb-field">
-          <label class="fb-label" for="fbDetail">Descripción</label>
-          <textarea class="fb-textarea" id="fbDetail" placeholder="Describe el bug o la mejora con detalle…"></textarea>
-        </div>
-        <div class="fb-actions">
-          <button type="button" class="fb-btn ghost" onclick="fbShowTab('list')">Cancelar</button>
-          <button type="submit" class="fb-btn primary" id="fbSubmitBtn">Enviar sugerencia</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
 
 <div class="bg-orbs">
   <div class="orb orb-1"></div>
@@ -1084,13 +916,32 @@ body:not(.dp-authed) .dp-push{display:none}
 
 <div class="shell">
 
+  <div class="dp-bar" role="toolbar" aria-label="Acciones">
+<button type="button" id="dpnFab" class="dp-tool dpn-fab" onclick="dpnToggle(event)" title="Notificaciones" aria-label="Notificaciones">
+  <span class="dpn-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+  <span class="dpn-badge" id="dpnBadge">0</span>
+</button>
+<button id="dpPush" class="dp-tool dp-push" type="button" onclick="dpPushToggle()" title="Activar avisos" aria-label="Activar avisos" aria-pressed="false">
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/><path d="M9.5 8.5h5M9.5 11.5h3"/></svg>
+  <span class="dpp-txt">Activar avisos</span>
+</button>
+<button id="dpThemeBtn" class="dp-tool dp-launch-toggle" onclick="dpToggleTheme()" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema"></button>
+<button type="button" id="dpLogout" class="dp-tool" aria-label="Cerrar sesión" onclick="dpLogout()" title="Cerrar sesión">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+  <span class="dpl-txt">Cerrar sesión</span>
+</button>
+</div>
+
   <header class="header">
     <svg class="hub-mark" viewBox="0 0 64 64" aria-hidden="true">
       <path d="M32 34 L50 43 L32 52 L14 43 Z" fill="#8B7CFF"/><path d="M32 23 L50 32 L32 41 L14 32 Z" fill="#4D9FFF"/><path d="M32 12 L50 21 L32 30 L14 21 Z" fill="#00DDB8"/>
     </svg>
     <div class="logo-text" id="dpTitle" title="Pulsa para cambiar el orden de las apps">3DProject</div>
     <p class="tagline">Suite de herramientas · Impresión 3D</p>
-    <button type="button" id="sortPill" class="sort-pill" title="Cambiar el orden de las apps">Orden: personalizado</button>
+    <div class="hub-tools">
+      <button type="button" id="sortPill" class="sort-pill" title="Cambiar el orden de las apps">Orden: personalizado</button>
+      <button type="button" class="old-switch" id="oldSwitch" role="switch" aria-checked="false" title="Mostrar u ocultar 3DCalc, 3DBilling, 3DTracker y Facturación"><span class="old-track" aria-hidden="true"></span>Apps antiguas</button>
+    </div>
   </header>
 
   <div class="grid">
@@ -1301,11 +1152,23 @@ body:not(.dp-authed) .dp-push{display:none}
 
   <p class="footer" id="dpFooter"></p>
 <script>
-(function(){ var VER="v3.0", el=document.getElementById("dpFooter"); if(!el)return;
-  function set(s){ el.innerHTML=(s?("\u00faltimo cambio: "+s):""); }
-  try{ fetch("https://api.github.com/repos/SILAB3D/WEB/commits?path=3dproject&per_page=1",{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"})
-    .then(function(r){return r.ok?r.json():null;})
-    .then(function(a){ if(a&&a[0]&&a[0].commit&&a[0].commit.committer){ var d=new Date(a[0].commit.committer.date); if(!isNaN(d.getTime())){ set(d.toLocaleString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})); } } })
+/* Fecha del último cambio hecho a mano: se ignoran los commits de los workflows (bots y [skip ci]). */
+(function(){
+  var el=document.getElementById("dpFooter"); if(!el)return;
+  function auto(c){
+    var k=c.commit||{}, who=((k.author&&k.author.name)||"")+" "+((k.committer&&k.committer.name)||"")+" "+((c.author&&c.author.login)||"");
+    return /\[bot\]|-bot\b/i.test(who) || /\[skip ci\]|^chore: (sync|rese)/i.test(k.message||"");
+  }
+  try{ fetch("https://api.github.com/repos/icscodesigns/WEB/commits?path=3dproject&per_page=100",{headers:{"Accept":"application/vnd.github+json"}})
+    .then(function(r){return r.ok?r.json():[];})
+    .then(function(a){
+      var c=(a||[]).filter(function(x){return x&&x.commit&&!auto(x);})[0]; if(!c)return;
+      var d=new Date(c.commit.committer.date); if(isNaN(d.getTime()))return;
+      var t=document.createElement("time"); t.dateTime=d.toISOString();
+      t.textContent=d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"});
+      t.title=d.toLocaleString("es-ES",{dateStyle:"full",timeStyle:"short"});
+      el.textContent="Actualizado "; el.appendChild(t);
+    })
     .catch(function(){}); }catch(e){}
 })();
 </script>
@@ -1313,10 +1176,6 @@ body:not(.dp-authed) .dp-push{display:none}
 </div>
 
 <!-- Notificaciones unificadas (Facturación + 3DTracker) -->
-<div id="dpnFab" class="dpn-fab" onclick="dpnToggle(event)" title="Notificaciones" aria-label="Notificaciones">
-  <span class="dpn-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
-  <span class="dpn-badge" id="dpnBadge">0</span>
-</div>
 <div id="dpnPanel" class="dpn-panel" role="dialog" aria-label="Notificaciones">
   <div class="dpn-head"><span>Notificaciones</span><button class="dpn-x" onclick="dpnToggle(event)" title="Cerrar">&times;</button></div>
   <div class="dpn-body" id="dpnBody"></div>
@@ -1325,25 +1184,14 @@ body:not(.dp-authed) .dp-push{display:none}
 /* Centro de notificaciones unificado: agrupa por app y enlaza al elemento exacto */
 (function(){
   var META={
-    printflow:{ label:'Facturación', color:'#FF7A45',
-      onItem:function(it){ if(typeof openPrintflowSample==='function') openPrintflowSample(it.code,it.pid,it.sid); else if(typeof launchApp==='function') launchApp('flow'); dpnClose(); },
-      /* Verificar el paso en curso sin abrir la app: el panel se queda abierto. */
-      onAction:function(it,btn){
-        if(typeof window.pfVerifyNext!=='function') return;
-        btn.disabled=true; btn.textContent='Verificando…';
-        window.pfVerifyNext(it,function(ok){
-          if(ok){ btn.textContent='\u2713 Hecho'; }
-          else{ btn.disabled=false; btn.textContent='\u2713 Verificar'; }
-        });
-      } },
-    tracker:{ label:'3DTracker', color:'#34D399', onItem:function(it){ if(typeof openTrackerOrder==='function'&&it.code) openTrackerOrder(it.code); else if(typeof launchApp==='function') launchApp('tracker'); dpnClose(); } },
-    /* ephemeral: avisos sin acción propia dentro del panel. Se consideran vistos
-       al abrir el panel y cerrarlo de nuevo, y entonces desaparecen. */
-    web:{ label:'Presupuestos web', color:'#5B8CFF', ephemeral:true, onItem:function(){ if(typeof launchApp==='function') launchApp('pflow'); dpnClose(); } },
-    cobros:{ label:'Contabilidad', color:'#F87171', ephemeral:true, onItem:function(){ if(typeof launchApp==='function') launchApp('cobrosMovs'); dpnClose(); } },
-    stock:{ label:'3DStock', color:'#22D3EE', ephemeral:true, onItem:function(it){ if(typeof launchApp==='function') launchApp('stock'); dpnClose(); } }
+    pedidos:{ label:'PrintFlow', color:'#5B8CFF', onItem:function(){ if(typeof launchApp==='function') launchApp('pflow'); dpnClose(); } },
+    web:{ label:'PrintFlow', color:'#5B8CFF', onItem:function(){ if(typeof launchApp==='function') launchApp('pflow'); dpnClose(); } },
+    cobros:{ label:'Contabilidad · movimientos nuevos', color:'#F87171', ephemeral:true, onItem:function(){ if(typeof launchApp==='function') launchApp('cobrosMovs'); dpnClose(); } },
+    stock:{ label:'3DStock · reposiciones', color:'#22D3EE', ephemeral:true, onItem:function(it){ if(typeof launchApp==='function') launchApp('stock'); dpnClose(); } }
   };
-  var ORDER=['web','cobros','printflow','tracker','stock'], store={};
+  var ORDER=['web','pedidos','cobros','stock'], store={};
+  /* Las solicitudes de la web son pedidos de PrintFlow: van bajo su mismo encabezado. */
+  var GRUPOS=[['web','pedidos'],['cobros'],['stock']];
   var SEEN_KEY='dp3-notif-seen', seen={};
   try{ seen=JSON.parse(localStorage.getItem(SEEN_KEY)||'{}')||{}; }catch(e){ seen={}; }
   function isEph(k){ return !!(META[k]&&META[k].ephemeral); }
@@ -1368,15 +1216,8 @@ body:not(.dp-authed) .dp-push{display:none}
   function _dpnFmtDate(ts){ try{ return new Date(ts).toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'}); }catch(e){ return ''; } }
   function total(){ var n=0; ORDER.forEach(function(k){ n+=visible(k).length; }); return n; }
   function itemHTML(k,it,idx){
-    if(k==='printflow'){
-      return '<div class="dpn-item" data-k="printflow" data-i="'+idx+'" title="Abrir la tarea en Facturación">'
-        +'<div class="dpn-t">'+esc(it.step||'Paso')+'</div>'
-        +'<div class="dpn-row"><div class="dpn-m">'+esc(it.proj||'Proyecto')+' · '+esc(it.code||'—')+'</div>'
-        +(it.stepId?'<button class="dpn-act" data-act="1" title="Dar por hecho «'+esc(it.step||'')+'»">\u2713 Verificar</button>':'')
-        +'</div></div>';
-    }
     if(k==='web'){
-      return '<div class="dpn-item" data-k="web" data-i="'+idx+'" title="Abrir en PrintFlow"><div class="dpn-t">'+esc(it.variant||'Cliente')+'<span class="dpn-pct" style="color:'+META.web.color+'">'+esc(it.importe||'')+'</span></div><div class="dpn-m">'+esc(it.vid||'')+(it.desc?(' · '+esc(it.desc)):'')+(it.ts?(' · '+_dpnFmtDate(it.ts)):'')+'</div></div>';
+      return '<div class="dpn-item" data-k="web" data-i="'+idx+'" title="Abrir en PrintFlow"><div class="dpn-t">'+esc(it.variant||'Cliente')+'<span class="dpn-pct" style="color:'+META.web.color+'">'+esc(it.importe||'')+'</span></div><div class="dpn-m">Pendiente · '+esc(it.vid||'')+(it.desc?(' · '+esc(it.desc)):'')+(it.ts?(' · '+_dpnFmtDate(it.ts)):'')+'</div></div>';
     }
     if(k==='cobros'){
       return '<div class="dpn-item" data-k="cobros" data-i="'+idx+'"><div class="dpn-t">'+esc(it.variant||'')+'<span class="dpn-pct" style="color:'+META.cobros.color+'">'+esc(it.importe||'')+'</span></div><div class="dpn-m">Bizum recibido'+(it.ts?(' · '+_dpnFmtDate(it.ts)):'')+'</div></div>';
@@ -1385,31 +1226,29 @@ body:not(.dp-authed) .dp-push{display:none}
       return '<div class="dpn-item" data-k="stock" data-i="'+idx+'"><div class="dpn-t">'+esc(it.variant||'')+'<span class="dpn-pct" style="color:'+META.stock.color+'">Repuesto</span></div><div class="dpn-m">'+esc(it.product||'')+(it.ts?(' · '+_dpnFmtDate(it.ts)):'')+'</div></div>';
     }
     var pct=it.pct||0;
-    return '<div class="dpn-item" data-k="tracker" data-i="'+idx+'"><div class="dpn-t">'+esc(it.code||'')+'<span class="dpn-pct" style="color:'+META.tracker.color+'">'+pct+'%</span></div>'
-      +'<div class="dpn-bar"><span style="width:'+pct+'%;background:'+META.tracker.color+'"></span></div>'
-      +'<div class="dpn-m">'+esc(it.meta||'')+(it.stage?(' · '+esc(it.stage)):'')+'</div></div>';
+    return '<div class="dpn-item" data-k="pedidos" data-i="'+idx+'" title="Abrir en PrintFlow"><div class="dpn-t">'+esc(it.code||'')+'<span class="dpn-pct" style="color:'+META.pedidos.color+'">'+esc(it.etapa||'Sin etapa')+'</span></div>'
+      +'<div class="dpn-bar"><span style="width:'+pct+'%;background:'+META.pedidos.color+'"></span></div>'
+      +'<div class="dpn-m">'+esc(it.meta||'')+'</div></div>';
   }
   function render(){
     var fab=document.getElementById('dpnFab'), badge=document.getElementById('dpnBadge'), body=document.getElementById('dpnBody');
     var n=total();
     if(badge) badge.textContent=n>99?'99+':String(n);
-    if(fab) fab.style.display=n>0?'flex':'none';
-    if(n===0){ var p=document.getElementById('dpnPanel'); if(p)p.classList.remove('open'); }
+    if(badge) badge.style.display=n>0?'':'none';
+    if(fab) fab.setAttribute('aria-label','Notificaciones'+(n?' ('+n+')':''));
     if(!body) return;
     if(n===0){ body.innerHTML='<div class="dpn-empty">Todo al día ✓</div>'; return; }
     var h='';
-    ORDER.forEach(function(k){
-      var items=visible(k); if(!items.length) return; var m=META[k];
-      h+='<div class="dpn-grp"><div class="dpn-gh"><span class="dpn-dot" style="background:'+m.color+'"></span>'+esc(m.label)+'<span class="dpn-gcount">'+items.length+'</span></div>';
-      items.slice(0,60).forEach(function(it,idx){ h+=itemHTML(k,it,idx); });
-      h+='</div>';
+    GRUPOS.forEach(function(g){
+      var filas='', cuantos=0, m=META[g[0]];
+      g.forEach(function(k){ var items=visible(k); cuantos+=items.length; items.slice(0,60).forEach(function(it,idx){ filas+=itemHTML(k,it,idx); }); });
+      if(!cuantos) return;
+      h+='<div class="dpn-grp"><div class="dpn-gh"><span class="dpn-dot" style="background:'+m.color+'"></span>'+esc(m.label)+'<span class="dpn-gcount">'+cuantos+'</span></div>'+filas+'</div>';
     });
     body.innerHTML=h;
     [].forEach.call(body.querySelectorAll('.dpn-item'),function(el){
       el.addEventListener('click',function(e){
         var k=el.getAttribute('data-k'), i=+el.getAttribute('data-i'); var it=visible(k)[i]; if(!it||!META[k]) return;
-        var btn=e.target&&e.target.closest?e.target.closest('.dpn-act'):null;
-        if(btn&&el.contains(btn)){ e.stopPropagation(); if(META[k].onAction) META[k].onAction(it,btn); return; }
         if(META[k].onItem) META[k].onItem(it);
       });
     });
@@ -1592,7 +1431,7 @@ const APPS = {
 let currentApp = null;
 /* Versión de despliegue: fuerza recarga sin caché de las subapps tras cada cambio.
    Súbela (bump) cuando cambies el código de una subapp. */
-const APP_VER = '20261223-2030';
+const APP_VER = '20261223-2105';
 
 /* La cortina dura lo mismo que el aviso que oculta (~0,5 s) y se va con un
    fundido corto; si la app tarda más, aparecerá su propio aviso al retirarse. */
@@ -1696,8 +1535,6 @@ document.addEventListener('keydown', e => {
 window.dpOnTheme=function(t){var f=document.getElementById('v-frame');if(f&&f.contentWindow){try{f.contentWindow.postMessage({__dp3:true,type:'theme',theme:t},'*');}catch(e){}}};
 window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type==='home'){closeViewer();}});
 function openTrackerOrder(code){ try{ sessionStorage.setItem('dp3-admin-shared', JSON.stringify({orderId:code,orderCode:code})); }catch(e){} var _t=(document.documentElement.getAttribute('data-theme')||'dark'); var frame=document.getElementById('v-frame'); frame.src='apps/3dtracker/admin/order-detail.html?dptheme='+_t+'&v='+APP_VER; document.getElementById('viewer').classList.add('open'); }
-function openPrintflowSample(code,pid,sid){ var a=(typeof APPS!=='undefined')?APPS['flow']:null; var url=a&&a.url?a.url:'apps/facturacion/facturacion.html'; var _t=(document.documentElement.getAttribute('data-theme')||'dark'); document.getElementById('v-title').textContent=(a&&a.name)||'Facturación'; document.getElementById('v-dot').style.background=(a&&a.color)||'#FF7A45'; var ext=document.getElementById('v-ext'); if(ext) ext.href=url+'?v='+APP_VER; var frame=document.getElementById('v-frame'); frame.src=url+'?dptheme='+_t+'&v='+APP_VER+'&pffocus='+encodeURIComponent(code||'')
-    +(pid?'&pfpid='+encodeURIComponent(pid):'')+(sid?'&pfsid='+encodeURIComponent(sid):''); document.getElementById('viewer').classList.add('open'); }
 window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type==='openTrackerOrder'&&d.code){openTrackerOrder(d.code);}});
 window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type==='openBilling'){launchApp('billing');}});
 </script>
@@ -1719,111 +1556,6 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
 })();
 </script>
 
-<script>
-(function(){
-  var KEY='dp3-feedback';
-  var items=[];
-  function localLoad(){try{items=JSON.parse(localStorage.getItem(KEY))||[];}catch(e){items=[];} if(!Array.isArray(items))items=[];}
-  function cloudOn(){return !!(window.DPCloud&&window.DPCloud.configured&&window.DPCloud.currentUser&&window.DPCloud.currentUser());}
-  async function load(){ if(cloudOn()){ try{ items=await window.DPCloud.listFeedback(); return; }catch(e){} } localLoad(); }
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(items));}catch(e){}}
-  function activeCount(){return items.filter(function(i){return i.status!=='done';}).length;}
-  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
-  function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-  function fmt(ts){try{return new Date(ts).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});}catch(e){return '';}}
-  function tlabel(t){return t==='bug'?'Bug':'Mejora';}
-  function updateBadge(){
-    var n=activeCount();
-    var tg=document.getElementById('fbToggle'), b=document.getElementById('fbBadge'), c=document.getElementById('fbCount');
-    if(n>0){tg.classList.add('has-alert'); b.textContent=(n>99?'99+':String(n));}
-    else{tg.classList.remove('has-alert');}
-    if(c)c.textContent='('+items.length+')';
-  }
-  function renderList(){
-    var el=document.getElementById('fbList');
-    if(!items.length){el.innerHTML='<div class="fb-empty">No hay sugerencias todavía.<br>Pulsa <b>“+ Nueva”</b> para registrar un bug o una mejora.</div>';return;}
-    var sorted=items.slice().sort(function(a,b){return ((a.status==='done')-(b.status==='done'))||(b.created-a.created);});
-    var h='';
-    sorted.forEach(function(i){
-      var done=i.status==='done';
-      h+='<div class="fb-item'+(done?' done':'')+'">';
-      h+='<div class="fb-item-top"><span class="fb-chip app">'+esc(i.app)+'</span>';
-      h+='<span class="fb-chip '+i.type+'">'+tlabel(i.type)+'</span>';
-      if(done)h+='<span class="fb-chip status-done">Completada</span>';
-      h+='<span class="fb-date">'+fmt(i.created)+'</span></div>';
-      h+='<h4>'+esc(i.title)+'</h4>';
-      if(i.detail)h+='<p>'+esc(i.detail)+'</p>';
-      h+='<div class="fb-item-actions">';
-      if(done){h+='<button class="fb-mini ok" onclick="fbReopen(\''+i.id+'\')">Reabrir</button>';}
-      else{h+='<button class="fb-mini" onclick="fbEdit(\''+i.id+'\')">Editar</button>';
-           h+='<button class="fb-mini ok" onclick="fbComplete(\''+i.id+'\')">Completar</button>';}
-      h+='<button class="fb-mini danger" onclick="fbDelete(\''+i.id+'\')">Eliminar</button>';
-      h+='</div></div>';
-    });
-    el.innerHTML=h;
-  }
-  function resetForm(){
-    document.getElementById('fbEditId').value='';
-    document.getElementById('fbApp').selectedIndex=0;
-    document.getElementById('fbType').selectedIndex=0;
-    document.getElementById('fbTitle').value='';
-    document.getElementById('fbDetail').value='';
-    document.getElementById('fbSubmitBtn').textContent='Enviar sugerencia';
-  }
-  window.fbShowTab=function(which){
-    document.getElementById('fbList').style.display=(which==='list')?'block':'none';
-    document.getElementById('fbForm').style.display=(which==='form')?'block':'none';
-    document.getElementById('fbTabList').classList.toggle('on',which==='list');
-    document.getElementById('fbTabForm').classList.toggle('on',which==='form');
-    if(which==='list')renderList();
-    if(which==='form')setTimeout(function(){document.getElementById('fbTitle').focus();},60);
-  };
-  window.fbOpen=async function(){
-    await load();updateBadge();
-    document.getElementById('fbVeil').classList.add('open');
-    if(items.length){fbShowTab('list');}else{resetForm();fbShowTab('form');}
-  };
-  window.fbClose=function(){document.getElementById('fbVeil').classList.remove('open');};
-  window.fbEdit=function(id){
-    var i=items.filter(function(x){return x.id===id;})[0]; if(!i)return;
-    document.getElementById('fbEditId').value=i.id;
-    document.getElementById('fbApp').value=i.app;
-    document.getElementById('fbType').value=i.type;
-    document.getElementById('fbTitle').value=i.title;
-    document.getElementById('fbDetail').value=i.detail||'';
-    document.getElementById('fbSubmitBtn').textContent='Guardar cambios';
-    fbShowTab('form');
-  };
-  window.fbSubmit=function(e){
-    e.preventDefault();
-    var id=document.getElementById('fbEditId').value;
-    var app=document.getElementById('fbApp').value;
-    var type=document.getElementById('fbType').value;
-    var title=document.getElementById('fbTitle').value.trim();
-    var detail=document.getElementById('fbDetail').value.trim();
-    if(!title)return false;
-    (async function(){
-      if(cloudOn()){ try{ if(id){await window.DPCloud.updateFeedback(id,{app:app,type:type,title:title,detail:detail});} else {await window.DPCloud.addFeedback({app:app,type:type,title:title,detail:detail});} await load(); updateBadge(); resetForm(); fbShowTab('list'); return; }catch(e){} }
-      if(id){var i=items.filter(function(x){return x.id===id;})[0]; if(i){i.app=app;i.type=type;i.title=title;i.detail=detail;}} else {items.push({id:uid(),app:app,type:type,title:title,detail:detail,status:'active',created:Date.now()});}
-      save();updateBadge();resetForm();fbShowTab('list');
-    })();
-    return false;
-  };
-  window.fbComplete=function(id){ if(cloudOn()){window.DPCloud.updateFeedback(id,{status:'done'}).then(load).then(function(){updateBadge();renderList();}).catch(function(){}); return;} var i=items.filter(function(x){return x.id===id;})[0]; if(i){i.status='done';save();updateBadge();renderList();}};
-  window.fbReopen=function(id){ if(cloudOn()){window.DPCloud.updateFeedback(id,{status:'active'}).then(load).then(function(){updateBadge();renderList();}).catch(function(){}); return;} var i=items.filter(function(x){return x.id===id;})[0]; if(i){i.status='active';save();updateBadge();renderList();}};
-  window.fbDelete=function(id){ if(cloudOn()){window.DPCloud.deleteFeedback(id).then(load).then(function(){updateBadge();renderList();}).catch(function(){}); return;} items=items.filter(function(x){return x.id!==id;});save();updateBadge();renderList();};
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var v=document.getElementById('fbVeil');if(v&&v.classList.contains('open'))fbClose();}});
-  load().then(function(){ updateBadge(); });
-  if(window.DPCloud){ try{ window.DPCloud.ready.then(function(){
-    if(!window.DPCloud.onAuth){ load().then(function(){ updateBadge(); renderList(); }); return; }
-    window.DPCloud.onAuth(function(u){
-      if(!u||!u.email)return;
-      if(window.DPCloud.watchFeedback){ if(window.__fbSub)return; window.__fbSub=true; window.DPCloud.watchFeedback(function(){ load().then(function(){ updateBadge(); renderList(); }); }); }
-      else { load().then(function(){ updateBadge(); renderList(); }); }
-    });
-  }); }catch(e){} }
-})();
-</script>
 
 <script>
 (function(){
@@ -1936,96 +1668,61 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
 </script>
 
 <script>
-/* Widget de etapas pendientes de Facturación (antes PrintFlow; lee appState 'printflow' en vivo desde Firebase) */
+/* Pedidos de PrintFlow en la campana:
+   · solicitudes de la web como «Pendiente» (sin importar todavía o ya importadas) hasta que se activan o rechazan;
+   · pedidos activos con su etapa de seguimiento. */
 (function(){
-  var pending=[], DATA=null;
-  function compute(S){
-    var out=[]; if(!S||!Array.isArray(S.projects))return out;
-    S.projects.forEach(function(p){
-      var steps=[]; (p.steps||[]).forEach(function(s){ steps.push({id:s.id,name:s.name}); (s.branches||[]).forEach(function(b){ steps.push({id:b.id,name:b.name}); }); });
-      (p.samples||[]).forEach(function(sm){ var v=sm.validations||{}; for(var _si=0;_si<steps.length;_si++){ var st=steps[_si]; if(!v[st.id]){ out.push({pid:p.id,sid:sm.id,stepId:st.id,proj:p.name||'Proyecto',code:sm.code||'—',step:st.name||'paso'}); break; } } });
+  var cur=null, subs=[], PF=null, WEB=[];
+  function code(c){ return String(c||'').trim().replace(/^#/,'').toUpperCase(); }
+  /* mismo criterio de estados que PrintFlow */
+  function estado(o){
+    var e=String((o&&o.estado)||'');
+    if(e===''||e==='Pendiente'||e==='Presupuesto enviado')return 'pendiente';
+    if(e==='Finalizado'||e==='Entregado'||/rechaz|cancel|declin|perdid/i.test(e))return 'cerrado';
+    return 'activo';
+  }
+  function item(vid,cliente,desc,precio,creado){
+    var n=(precio==null||precio==='')?NaN:Number(precio);
+    return { vid:vid, variant:cliente||'', desc:desc||'', importe:isFinite(n)?n.toFixed(2).replace('.',',')+' €':'Por revisar', ts:Date.parse(creado)||0 };
+  }
+  function pinta(){
+    if(!window.DPNotif)return;
+    var orders=(PF&&PF.orders)||[], ops=(PF&&PF.seguimiento&&Array.isArray(PF.seguimiento.opciones))?PF.seguimiento.opciones:[];
+    var vistos={}, web=[], activos=[];
+    orders.forEach(function(o){
+      if(!o)return;
+      var loc=code(o.web_localizador), est=estado(o);
+      if(loc)vistos[loc]=1;
+      if(o.archived)return;
+      if(loc&&est==='pendiente') web.push(item(loc,o.cliente,o.descripcion,o.web_precio,o.web_creado));
+      if(est==='activo'){
+        var i=ops.indexOf(o.seguimiento);
+        activos.push({ vid:String(o.order_code||o.number||o.id||''), code:String(o.order_code||o.number||''), etapa:o.seguimiento||'',
+          meta:[o.cliente||'—',o.descripcion||''].filter(Boolean).join(' · '), pct:(i>=0&&ops.length)?Math.round((i+1)/ops.length*100):0 });
+      }
     });
-    return out;
+    WEB.forEach(function(p){
+      var loc=code(p.localizador||p.id); if(!loc||vistos[loc])return; vistos[loc]=1;
+      web.push(item(loc,p.cliente,p.descripcion,p.precio_web,p.creado));
+    });
+    web.sort(function(a,b){ return b.ts-a.ts; });
+    window.DPNotif.set('web', web);
+    window.DPNotif.set('pedidos', activos);
   }
-  function render(){
-    window.__pfPendingCount=pending.length;
-    if(window.DPNotif) window.DPNotif.set('printflow', pending);
-  }
-  /* Da por hecho el paso en curso de una tarea y lo sube a la nube; PrintFlow
-     lo recoge en su propia escucha en vivo. */
-  window.pfVerifyNext=function(it,done){
-    done=done||function(){};
-    if(!DATA||!it||!it.pid||!it.sid||!it.stepId){ done(false); return; }
-    if(!(window.DPCloud&&window.DPCloud.saveState)){ done(false); return; }
-    var p=(DATA.projects||[]).filter(function(x){return x.id===it.pid;})[0];
-    var sm=p&&(p.samples||[]).filter(function(x){return x.id===it.sid;})[0];
-    if(!sm){ done(false); return; }
-    if(!sm.validations||typeof sm.validations!=='object') sm.validations={};
-    if(sm.validations[it.stepId]){ done(true); return; }
-    sm.validations[it.stepId]=new Date().toISOString();
-    pending=compute(DATA); render();
-    try{
-      window.DPCloud.saveState('printflow',{bioflow6:JSON.stringify(DATA)},Date.now())
-        .then(function(){ done(true); })
-        .catch(function(e){ console.warn('[printflow] no se pudo verificar el paso:',e&&(e.message||e)); done(false); });
-    }catch(e){ done(false); }
-  };
   function start(){
     try{ window.DPCloud.onAuth(function(u){
-      if(!u||!u.email)return;
-      if(window.__pfSub)return; window.__pfSub=true;
-      if(!window.DPCloud.watchState)return;
-      window.DPCloud.watchState('printflow', function(d){
-        var S=null; try{ if(d&&d.data&&d.data.bioflow6) S=JSON.parse(d.data.bioflow6); }catch(e){}
-        DATA=S; pending=compute(S); render();
-        if(typeof window.pfOnPending==='function'){ try{ window.pfOnPending(pending); }catch(e){} }
-      });
+      var id=(u&&u.email)?u.uid:null;
+      if(id===cur)return; cur=id;
+      subs.forEach(function(f){ try{ f(); }catch(e){} }); subs=[]; PF=null; WEB=[];
+      if(window.DPNotif){ window.DPNotif.set('web',[]); window.DPNotif.set('pedidos',[]); }
+      if(!id)return;
+      if(window.DPCloud.watchState) subs.push(window.DPCloud.watchState('printflow_app', function(d){ PF=(d&&d.data)||null; pinta(); }));
+      if(window.DPCloud.watchWebOrders) subs.push(window.DPCloud.watchWebOrders(function(l){ WEB=l||[]; pinta(); }));
     }); }catch(e){}
   }
   var w=0;(function c(){ if(window.DPCloud&&window.DPCloud.onAuth){ start(); } else if(w<12000){ w+=200; setTimeout(c,200); } })();
 })();
-</script>
-<script>
-/* Widget de pedidos activos de 3DTracker (lee la coleccion 'orders' en vivo desde Firebase) */
-(function(){
-  var orders=[];
-  function escH(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-  function stageOf(o){
-    var st=Array.isArray(o.order_steps)?o.order_steps.slice():[];
-    st.sort(function(a,b){return (a.order_index||0)-(b.order_index||0);});
-    if(!st.length) return {stage:'Sin etapas',done:0,total:0,pct:0};
-    var done=st.filter(function(x){return x.status==='done';}).length;
-    var cur=st.filter(function(x){return x.status!=='done';})[0];
-    return {stage:cur?(cur.step_name||'Etapa'):'Completado',done:done,total:st.length,pct:Math.round(done/st.length*100)};
-  }
-  function activeList(){
-    return (orders||[]).filter(function(o){
-      /* solo los pedidos activos (misma categoría que en Pedidos de 3DCalc); pendientes, finalizados y rechazados no cuentan */
-      return window.DPOrderStates ? window.DPOrderStates.keyOf(o)==='activo' : o.calc_status==='activo';
-    });
-  }
-  function render(){
-    var act=activeList();
-    window.__tkActiveCount=act.length;
-    if(window.DPNotif) window.DPNotif.set('tracker', act.map(function(o){ var s=stageOf(o); return { code:o.order_code||o.id||'', meta:(o.customer_name||'—')+(o.description?(' · '+o.description):''), stage:'Etapa: '+s.stage+' ('+s.done+'/'+s.total+')', pct:s.pct }; }));
-  }
-  var busy=false;
-  function refresh(){ if(busy)return; if(!(window.DPCloud&&window.DPCloud.listOrders))return; busy=true;
-    window.DPCloud.listOrders().then(function(list){ orders=Array.isArray(list)?list:[]; render(); }).catch(function(){}).then(function(){ busy=false; }); }
-  window.dpTrackerRefresh=refresh;
-  function start(){
-    try{ window.DPCloud.onAuth(function(u){
-      if(!u||!u.email)return;
-      if(window.__tkSub)return; window.__tkSub=true;
-      refresh();
-      if(window.DPCloud.watchOrders){ try{ window.DPCloud.watchOrders(function(){ refresh(); }); }catch(e){} }
-      setInterval(function(){ if(!document.hidden) refresh(); }, 30000);
-    }); }catch(e){}
-  }
-  var w=0;(function c(){ if(window.DPCloud&&window.DPCloud.onAuth){ start(); } else if(w<12000){ w+=200; setTimeout(c,200); } })();
-})();
-/* Presupuestos de la web: los de la última semana, en la campana hasta que se ven; con la portada abierta
-   además sale un aviso emergente al llegar uno. */
+/* Presupuestos de la web: con la portada abierta sale un aviso emergente al llegar uno. */
 (function(){
   var cur=null, sub=null;
   function start(){
@@ -2033,7 +1730,6 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
       var id=(u&&u.email)?u.uid:null;
       if(id===cur)return; cur=id;
       if(sub){ try{ sub(); }catch(e){} sub=null; }
-      if(window.DPNotif) window.DPNotif.set('web',[]);
       if(!id||!window.DPCloud.watchWebRecientes)return;
       var vistos=null;
       sub=window.DPCloud.watchWebRecientes(function(lista){
@@ -2041,7 +1737,6 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
           return { vid:String(p.localizador||p.id||'').replace(/^#/,''), variant:p.cliente||'', desc:p.descripcion||'',
             importe:typeof p.precio_web==='number'?p.precio_web.toFixed(2).replace('.',',')+' €':'Por revisar', ts:Date.parse(p.creado)||0 };
         });
-        if(window.DPNotif) window.DPNotif.set('web', items);
         var nuevos=vistos?items.filter(function(it){ return !vistos[it.vid]; }):[];
         vistos={}; items.forEach(function(it){ vistos[it.vid]=1; });
         if(nuevos.length){
@@ -2067,7 +1762,7 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
       if(!id||!window.DPCloud.watchCobros)return;
       sub=window.DPCloud.watchCobros(function(lista){
         var desde=Date.now()-7*864e5;
-        if(window.DPNotif) window.DPNotif.set('cobros', lista.filter(function(c){ return c.at>desde; }).map(function(c){ return { vid:c.id, variant:c.de, importe:(Number(c.importe)||0).toFixed(2).replace('.',',')+' €', ts:c.at }; }));
+        if(window.DPNotif) window.DPNotif.set('cobros', lista.filter(function(c){ return c.at>desde&&c.visto!==true; }).map(function(c){ return { vid:c.id, variant:c.de, importe:(Number(c.importe)||0).toFixed(2).replace('.',',')+' €', ts:c.at }; }));
       });
     }); }catch(e){}
   }
@@ -2107,17 +1802,21 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
 (function(){
   var LKEY='dp3-launcher', MODES=['custom','alpha','opens'];
   var LABEL={custom:'personalizado',alpha:'A → Z',opens:'más usadas'};
-  var PREF={sortMode:'custom',opens:{},order:[]}, cloudReady=false;
+  var PREF={sortMode:'custom',opens:{},order:[],old:false}, cloudReady=false;
+  var OLD_APPS=['calc','billing','tracker','flow'];
   var grid=document.querySelector('.grid'); if(!grid) return;
   var cards=[].slice.call(grid.querySelectorAll('.card'));
   cards.forEach(function(c){ var m=/launchApp\(['"]([^'"]+)['"]\)/.exec(c.getAttribute('onclick')||''); if(m) c.setAttribute('data-app',m[1]); });
   function nameOf(c){ var id=c.getAttribute('data-app'); var a=(typeof APPS!=='undefined')?APPS[id]:null; return a&&a.name?a.name:(id||''); }
+  cards.forEach(function(c){ if(OLD_APPS.indexOf(c.getAttribute('data-app'))>=0) c.classList.add('is-old'); });
+  function applyOld(){ grid.classList.toggle('hide-old',!PREF.old); var b=document.getElementById('oldSwitch'); if(b)b.setAttribute('aria-checked',PREF.old?'true':'false'); }
   function opensOf(c){ return PREF.opens[c.getAttribute('data-app')]||0; }
-  function loadLocal(){ try{ var r=JSON.parse(localStorage.getItem(LKEY)); if(r&&typeof r==='object'){ if(MODES.indexOf(r.sortMode)>=0)PREF.sortMode=r.sortMode; if(r.opens)PREF.opens=r.opens; if(Array.isArray(r.order))PREF.order=r.order; } }catch(e){} }
+  function loadLocal(){ try{ var r=JSON.parse(localStorage.getItem(LKEY)); if(r&&typeof r==='object'){ if(MODES.indexOf(r.sortMode)>=0)PREF.sortMode=r.sortMode; if(r.opens)PREF.opens=r.opens; if(Array.isArray(r.order))PREF.order=r.order; PREF.old=r.old===true; } }catch(e){} }
   function saveLocal(){ try{ localStorage.setItem(LKEY,JSON.stringify(PREF)); }catch(e){} }
-  function saveCloud(){ try{ if(cloudReady&&window.DPCloud&&window.DPCloud.saveState) window.DPCloud.saveState('launcher',{sortMode:PREF.sortMode,opens:PREF.opens,order:PREF.order}); }catch(e){} }
+  function saveCloud(){ try{ if(cloudReady&&window.DPCloud&&window.DPCloud.saveState) window.DPCloud.saveState('launcher',{sortMode:PREF.sortMode,opens:PREF.opens,order:PREF.order,old:PREF.old}); }catch(e){} }
   function persist(){ saveLocal(); saveCloud(); }
   function apply(){
+    applyOld();
     var arr=cards.slice();
     if(PREF.sortMode==='alpha'){ arr.sort(function(a,b){ return nameOf(a).localeCompare(nameOf(b),'es',{numeric:true}); }); }
     else if(PREF.sortMode==='opens'){ arr.sort(function(a,b){ return (opensOf(b)-opensOf(a)) || nameOf(a).localeCompare(nameOf(b),'es',{numeric:true}); }); }
@@ -2139,7 +1838,7 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
     cards.forEach(function(c){ c.draggable=cust; });
     var pill=document.getElementById('sortPill'); if(pill){ pill.textContent='Orden: '+LABEL[PREF.sortMode]; pill.title=cust?'Arrastra las tarjetas para ordenarlas · pulsa para cambiar de modo':'Pulsa para cambiar el orden de las apps'; }
   }
-  function reveal(){ var cs=[].slice.call(grid.querySelectorAll('.card')); cs.forEach(function(c,idx){ c.style.opacity=''; c.style.animation='none'; void c.offsetWidth; c.style.animation='dpReveal .6s cubic-bezier(.22,.9,.32,1) both'; c.style.animationDelay=(0.05+idx*0.06)+'s'; }); }
+  function reveal(){ var cs=[].slice.call(grid.querySelectorAll('.card')).filter(function(c){ return c.offsetParent; }); cs.forEach(function(c,idx){ c.style.opacity=''; c.style.animation='none'; void c.offsetWidth; c.style.animation='dpReveal .6s cubic-bezier(.22,.9,.32,1) both'; c.style.animationDelay=(0.05+idx*0.06)+'s'; }); }
   window.dpRevealApps=reveal;
   function cycle(){ var i=MODES.indexOf(PREF.sortMode); PREF.sortMode=MODES[(i+1)%MODES.length]; apply(); reveal(); persist(); }
   var orig=window.launchApp;
@@ -2151,6 +1850,7 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
   grid.addEventListener('dragend',function(){ if(!dragEl)return; dragEl.classList.remove('dragging'); dragEl=null; PREF.order=[].slice.call(grid.querySelectorAll('.card')).map(function(c){return c.getAttribute('data-app');}); persist(); });
   var pill=document.getElementById('sortPill'); if(pill) pill.addEventListener('click',cycle);
   var title=document.getElementById('dpTitle'); if(title) title.addEventListener('click',cycle);
+  var sw=document.getElementById('oldSwitch'); if(sw) sw.addEventListener('click',function(){ PREF.old=!PREF.old; applyOld(); reveal(); persist(); });
   loadLocal(); apply();
   function mergeOpens(remote){ var o=remote||{}; Object.keys(PREF.opens||{}).forEach(function(k){ if((PREF.opens[k]||0)>(o[k]||0)) o[k]=PREF.opens[k]; }); return o; }
   function startCloud(){
@@ -2162,6 +1862,7 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
         if(!data){ if(!window.__lnSeeded){ window.__lnSeeded=true; saveCloud(); } return; }
         if(MODES.indexOf(data.sortMode)>=0) PREF.sortMode=data.sortMode;
         if(Array.isArray(data.order)) PREF.order=data.order;
+        if(typeof data.old==='boolean') PREF.old=data.old;
         PREF.opens=mergeOpens(data.opens);
         saveLocal(); apply();
       });
@@ -2169,10 +1870,6 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.__dp3&&d.type
   }
   var w=0;(function c(){ if(window.DPCloud&&window.DPCloud.onAuth){ startCloud(); } else if(w<12000){ w+=200; setTimeout(c,200); } })();
 })();
-</script>
-<script>
-window.dpMobMenuToggle=function(ev){ if(ev&&ev.stopPropagation)ev.stopPropagation(); var open=document.body.classList.toggle('dpmenu-open'); var b=document.getElementById('dpMobMenu'); if(b)b.classList.toggle('on',open); };
-document.addEventListener('click',function(e){ if(!document.body.classList.contains('dpmenu-open'))return; var b=document.getElementById('dpMobMenu'); if(b&&b.contains(e.target))return; document.body.classList.remove('dpmenu-open'); if(b)b.classList.remove('on'); });
 </script>
 <script>
 /* Accesibilidad del hub: las tarjetas son navegables con teclado (Tab, Enter, Espacio) */
