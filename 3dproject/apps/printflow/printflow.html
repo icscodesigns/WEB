@@ -1754,6 +1754,16 @@ function sendToBilling(){
   }
   _doSendToBilling();
 }
+/* Tarifa que se escribe en la línea del documento de Facturación (y sale en su PDF). El importe de la línea no
+   cambia: es el precio guardado del pedido, que con doble tarifa es el de la urgente. */
+function billingTarifa(o){
+  if(o.urgencia_nivel==='Urgente')return 'Tarifa urgente';
+  if(o.urgencia_nivel!=='Ambos')return '';
+  try{ var d=orderDual(o), imp=num(o.precio_final);
+    var inc=function(v){ return Math.abs(v-imp)<0.005?' (importe indicado)':''; };
+    return 'Tarifa estándar: '+eur(d.normal)+(d.normal!==d.urgente?inc(d.normal):'')+'\nTarifa urgente: '+eur(d.urgente)+(d.normal!==d.urgente?inc(d.urgente):'');
+  }catch(e){ return 'Tarifa estándar y urgente'; }
+}
 function _doSendToBilling(){
   var sel=S.orders.filter(function(o){return billingSel[o.id];});
   if(!sel.length)return;
@@ -1761,7 +1771,7 @@ function _doSendToBilling(){
   var single=(Object.keys(names).length===1);
   var client={name:single?Object.keys(names)[0]:'', email:single?(email||''):''};
   var lines=sel.map(function(o){ var cant=Math.max(1,num(o.cantidad)||1); var unit=roundMoney((num(o.precio_final)||0)/cant);
-    return {name:(o.descripcion||('Pedido '+(o.number||''))), desc:(o.number?('Nº '+o.number):''), materials:((o.filamento||'')+((o.filamento_color&&o.filamento_color!=='Multicolor')?(' ('+o.filamento_color+')'):'')), units:cant, amount:unit};
+    return {name:(o.descripcion||('Pedido '+(o.number||''))), desc:[(o.number?('Nº '+o.number):''),billingTarifa(o)].filter(Boolean).join('\n'), materials:((o.filamento||'')+((o.filamento_color&&o.filamento_color!=='Multicolor')?(' ('+o.filamento_color+')'):'')), units:cant, amount:unit};
   });
   /* PrintFlow: el mismo paquete que 3DCalc dejaba en sessionStorage «dp3-billing-import» va a la pestaña Facturación. */
   var n=lines.length; billingSel={};
