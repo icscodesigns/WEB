@@ -1960,6 +1960,9 @@ body.pf *,body.pf *::before,body.pf *::after{transition-property:transform,opaci
 .pf .stp:active{transform:scale(.92)}
 /* Cambios de estado: el icono de estado y las insignias aparecen con un pequeño rebote */
 .pf .sti,.pf .stbadge,.pf .pf-chip,.pf .pf-badge{animation:pfFade var(--d-mid) var(--ease-out) both}
+/* Sin parpadeo al repintar: ni el contenido de una ventana ya abierta ni la lista de detrás repiten su animación. */
+.pf .modal.m-still *,.pf .modal.m-still *::before,.pf .modal.m-still *::after{animation:none!important}
+body.pf:has(#modal.modal-bg) #view *{animation:none!important}
 /* Toasts */
 .pf #toast3{transform:translateX(-50%) translateY(16px) scale(.98)}
 .pf #toast3.show{transform:translateX(-50%) translateY(0) scale(1)}

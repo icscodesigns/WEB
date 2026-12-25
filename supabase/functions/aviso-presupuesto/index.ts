@@ -77,11 +77,19 @@ async function claves() {
   if (!d) throw new Error("Faltan las claves de avisos: actívalos una vez desde 3DProject");
   return campos(d.fields);
 }
+// Para el registro de la función (no se devuelve a quien llama): qué dispositivo es y por qué servicio de avisos va.
+const equipoDe = (d) => {
+  const ua = String(d.equipo ?? "");
+  const so = /Android/i.test(ua) ? "Android" : /iPhone|iPad/i.test(ua) ? "iOS" : /Windows/i.test(ua) ? "Windows" : /Mac OS/i.test(ua) ? "Mac" : "otro";
+  const nav = /Edg\//.test(ua) ? "Edge" : /SamsungBrowser/.test(ua) ? "Samsung" : /Firefox/.test(ua) ? "Firefox" : /Chrome|CriOS/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "?";
+  return so + "/" + nav + " (" + new URL(d.endpoint).hostname + ", alta " + new Date(Number(d.at) || 0).toISOString().slice(0, 16) + ")";
+};
 async function enviar(d, v, aviso) {
   try {
-    await webpush.sendNotification({ endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } }, JSON.stringify(aviso), {
+    const r = await webpush.sendNotification({ endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } }, JSON.stringify(aviso), {
       vapidDetails: { subject: CONTACTO, publicKey: v.publica, privateKey: v.privada }, TTL: 86400, urgency: "high",
     });
+    console.log("aviso entregado al servicio", r.statusCode, equipoDe(d), aviso.tag);
     return true;
   } catch (e) {
     if (e.statusCode === 404 || e.statusCode === 410) await fs(d.nombre, { method: "DELETE" }).catch(() => null);
@@ -146,7 +154,9 @@ Deno.serve(async (req) => {
   try {
     if (req.method === "GET") {
       await claves();
-      return json({ ok: true, dispositivos: (await dispositivos()).length, recientes: (await recientes()).length });
+      const lista = await dispositivos();
+      for (const d of lista) console.log("dispositivo", equipoDe(d));
+      return json({ ok: true, dispositivos: lista.length, recientes: (await recientes()).length });
     }
     if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
     const b = await req.json().catch(() => ({}));
