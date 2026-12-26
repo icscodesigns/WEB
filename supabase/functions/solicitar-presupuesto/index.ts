@@ -5,7 +5,8 @@
 //  1. Genera el localizador (S3D- + 6 caracteres; es también el código de pedido en PrintFlow y de seguimiento) y guarda la solicitud completa
 //     en la tabla solicitudes_presupuesto.
 //  2. Si la tasadora dio una estimación sin revisión manual, calcula el precio con
-//     la fórmula de 3DCalc leyendo sus tarifas de Firebase (nunca salen al navegador).
+//     la fórmula de PrintFlow leyendo SUS tarifas de Firebase (appState printflow_app; nunca salen al navegador),
+//     para que el precio que ve el cliente sea el mismo que PrintFlow calcula al importar la solicitud.
 //     Los gramos, el tiempo y las zonas de soporte NO se toman de lo que envía el navegador: la función
 //     rehace el cálculo con el motor de la tasadora (_shared/presupuesto-motor.js, copia de la web) a partir
 //     de los rasgos geométricos de cada cama, así que el precio no se puede alterar desde el cliente.
@@ -178,18 +179,24 @@ function aFs(v: unknown): any {
   if (Array.isArray(v)) return { arrayValue: { values: v.map(aFs) } };
   return { mapValue: { fields: Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, aFs(x)])) } };
 }
-// Estado de 3DCalc (users/{uid}/appState/3dcalc → data), con caché corta para responder al momento
+// Estado de PrintFlow (users/{uid}/appState/printflow_app → data): sus tarifas, impresoras y filamentos son los que
+// valoran el pedido al importarlo, así que el precio de la web sale de ahí. Caché corta para responder al momento.
 let cacheEstado: { t: number; v: Record<string, unknown> } | null = null;
-async function estado3dcalc(): Promise<Record<string, unknown>> {
-  if (cacheEstado && Date.now() - cacheEstado.t < 120_000) return cacheEstado.v;
-  if (!FIREBASE_UID) throw new Error("Falta FIREBASE_UID");
-  const r = await fetch(fsUrl(`users/${FIREBASE_UID}/appState/3dcalc`), { headers: { Authorization: "Bearer " + await tokenFirebase() } });
+async function leerAppState(clave: string): Promise<Record<string, unknown> | null> {
+  const r = await fetch(fsUrl(`users/${FIREBASE_UID}/appState/${clave}`), { headers: { Authorization: "Bearer " + await tokenFirebase() } });
+  if (r.status === 404) return null;
   if (!r.ok) throw new Error("Firestore " + r.status);
   const doc = await r.json();
   let data = deFs(doc.fields?.data) as Record<string, unknown> | string | null;
   if (typeof data === "string") { try { data = JSON.parse(data); } catch (_) { data = null; } }
-  if (!data || typeof data !== "object") throw new Error("Estado de 3DCalc vacío");
-  cacheEstado = { t: Date.now(), v: data as Record<string, unknown> };
+  return data && typeof data === "object" && Array.isArray((data as { printers?: unknown }).printers) ? data as Record<string, unknown> : null;
+}
+async function estadoPrintFlow(): Promise<Record<string, unknown>> {
+  if (cacheEstado && Date.now() - cacheEstado.t < 120_000) return cacheEstado.v;
+  if (!FIREBASE_UID) throw new Error("Falta FIREBASE_UID");
+  const data = await leerAppState("printflow_app");
+  if (!data) throw new Error("Estado de PrintFlow vacío");
+  cacheEstado = { t: Date.now(), v: data };
   return cacheEstado.v;
 }
 async function guardarPedidoWeb(id: string, pedido: Record<string, unknown>) {
@@ -200,9 +207,9 @@ async function guardarPedidoWeb(id: string, pedido: Record<string, unknown>) {
   if (!r.ok) throw new Error("pedidos_web " + r.status + " " + await r.text());
 }
 
-/* ---------- Precio con la fórmula de 3DCalc (copia de _compute, pedido de 1 unidad, sin accesorios) ----------
-   Si cambia la fórmula en 3dproject/apps/3dcalc/3dcalc.html (compute/_compute, tarifas, cajón),
-   hay que actualizar esta copia. */
+/* ---------- Precio con la fórmula de PrintFlow (copia de _compute, pedido de 1 unidad, sin accesorios) ----------
+   Si cambia la fórmula en 3dproject/apps/printflow/printflow.html (_compute, postprocPartes, tarifas, cajón),
+   hay que actualizar esta copia: PrintFlow compara al importar y avisa si difieren. */
 const num = (v: unknown) => { const n = Number(String(v).replace(",", ".")); return isFinite(n) ? n : 0; };
 const round4 = (v: number) => Math.round(num(v) * 10000) / 10000;
 const roundMoney = (v: number) => Math.round(Math.max(0, num(v)) * 100) / 100;
@@ -210,7 +217,8 @@ const roundUpToNickel = (v: number) => { const a = Math.max(0, num(v)); return M
 const PROBABILIDAD_ERROR: Record<string, number> = { "Exenta (0%)": 0, "Mínima (10%)": 0.1, "Baja (25%)": 0.25, "Media (50%)": 0.5, "Alta (100%)": 1, "Muy Alta (150%)": 1.5, "Crítica (200%)": 2 };
 const MARKUP = 2.3;   // «Normal (230%)»
 const DISENO_BASE = [{ id: "d0", name: "No necesario", price: 0, sin: 1 }, { id: "d1", name: "Búsqueda de modelos", price: 3.75, sin: 1 }, { id: "d2", name: "Básica (solo slicer)", price: 2.25 }, { id: "d3", name: "Media (Fusion <1h)", price: 7.5 }, { id: "d4", name: "Alta (Fusion >1h / Artístico)", price: 15 }];
-const POST_BASE = [{ id: "p0", name: "Limpio (pocos soportes sin lijado)", price: 0 }, { id: "p1", name: "Sencillo (pocos soportes con lijado)", price: 5 }, { id: "p2", name: "Medio (lijado + ensamblado / soportes comprometidos)", price: 10 }, { id: "p3", name: "Avanzado (lijado/ensamblado/soportes comprometidos + pintura)", price: 20 }];
+// pct = % extra sobre el coste del filamento que PrintFlow suma al fondo de error (sin markup) según el nivel de post-procesado
+const POST_BASE = [{ id: "p0", name: "Limpio (pocos soportes sin lijado)", price: 0, pct: 30 }, { id: "p1", name: "Sencillo (pocos soportes con lijado)", price: 4, pct: 60 }, { id: "p2", name: "Medio (lijado + ensamblado / soportes comprometidos)", price: 8, pct: 100 }, { id: "p3", name: "Avanzado (lijado/ensamblado/soportes comprometidos + pintura)", price: 20, pct: 100 }];
 const CAJON_TASA: Record<string, { bajo: number; alto: number }> = { "Técnico": { bajo: 0.05, alto: 0.05 }, "Artístico": { bajo: 0.15, alto: 0.075 } };
 const CAJON_TRAMO = 50, CAJON_TASA_SIN_DISENO = 0.05;
 // deno-lint-ignore no-explicit-any
@@ -219,6 +227,7 @@ function niveles(base: any[], ov: Record<string, any> = {}) {
     const o = ov[b.id] ?? {}, L = { ...b };
     if (o.name != null && String(o.name).trim() !== "") L.name = String(o.name).trim();
     if (o.price != null && o.price !== "" && isFinite(Number(o.price))) L.price = Math.max(0, Number(o.price));
+    if (o.pct != null && o.pct !== "" && isFinite(Number(o.pct))) L.pct = Math.max(0, Number(o.pct));
     return L;
   });
 }
@@ -227,7 +236,7 @@ function calcularPrecio(S: any, c: { impresora: string; filamento: string; peso_
   const g = S.global_config ?? {};
   const printers = S.printers ?? [], tipos = S.filament_types ?? [];
   const printer = printers.find((p: { name: string }) => p.name === c.impresora) ?? printers[0] ?? {};
-  const ft = tipos.find((f: { name: string }) => f.name === c.filamento);
+  const ft = tipos.find((f: { name: string }) => String(f?.name ?? "").toLowerCase() === String(c.filamento).toLowerCase());
   const pricekg = ft ? num(ft.price_per_kg) : 0;
   const errorRate = PROBABILIDAD_ERROR[c.probabilidad_error] ?? 0.25;
   const horas = num(c.tiempo_h), peso = num(c.peso_g);
@@ -238,19 +247,20 @@ function calcularPrecio(S: any, c: { impresora: string; filamento: string; peso_
   const nivelPost = post.find((l) => l.id === c.postproc_id) ?? post[0];
   const diseno = round4(roundMoney(nivelDis.price));
   const postproc = roundMoney(nivelPost.price);   // modo «Total»: sin factor por unidad
+  const extraFil = roundMoney(num(nivelPost.pct) / 100 * filamento);   // % extra de filamento del post-procesado (fondo de error)
   const dh = num(printer.depreciation_time_h);
   const deterioro = round4(horas * (dh > 0 ? (num(printer.price_eur) + num(printer.service_costs_life_eur)) / dh : 0));
   const gastoMisc = round4(Math.max(0, num(c.gasto_misc)));
   const bruto = filamento + electricidad + deterioro;
   const resto = diseno + postproc + gastoMisc;
-  const bloqueA = bruto * MARKUP + bruto * errorRate + resto;
+  const bloqueA = bruto * MARKUP + bruto * errorRate + extraFil + resto;
   const cajonBase = Math.max(0, bloqueA - gastoMisc);
   const tf = CAJON_TASA[c.tipo_proyecto] ?? CAJON_TASA["Técnico"];
   const cajonPct = nivelDis.sin ? CAJON_TASA_SIN_DISENO : (cajonBase < CAJON_TRAMO ? tf.bajo : tf.alto);
   const cajonTasa = roundMoney(cajonBase * cajonPct);
   const total = bloqueA + cajonTasa;   // sin recargo de urgencia ni accesorios
   const precio = roundUpToNickel(Math.max(total, num(g.precio_minimo)));
-  return { precio: Math.round(precio * 100) / 100, impresora: printer.name ?? c.impresora, postprocesado: nivelPost.name, diseno: nivelDis.name, desglose: { filamento, electricidad, deterioro, diseno, postproc, gastoMisc, bloqueA: roundMoney(bloqueA), cajonTasa } };
+  return { precio: Math.round(precio * 100) / 100, impresora: printer.name ?? c.impresora, postprocesado: nivelPost.name, diseno: nivelDis.name, desglose: { filamento, electricidad, deterioro, diseno, postproc, extraFil, gastoMisc, bloqueA: roundMoney(bloqueA), cajonTasa } };
 }
 function nivelPostproc(zonas: number, cfg: Config) {
   const t = cfg.postproc_tramos;
@@ -640,18 +650,18 @@ Deno.serve(async (req) => {
   const conPrecio = !!(cfg.precio_activo && d.archivos?.opcion === "diseno" && t && verif?.ok && !t.revision && verif.gramos > 0 && verif.segundos > 0 && (!urgente || cfg.urgentes_con_precio));
   const tipo3dcalc = d.proyecto?.tipo === "resistentes" ? "Técnico" : "Artístico";
 
-  // Precio de 3DCalc (si falla, se sigue sin precio: lo revisa el equipo)
+  // Precio de PrintFlow (si falla, se sigue sin precio: lo revisa el equipo)
   let calculo: ReturnType<typeof calcularPrecio> | null = null, errorPrecio = "";
   if (conPrecio) {
     try {
-      const S = await estado3dcalc();
+      const S = await estadoPrintFlow();
       calculo = calcularPrecio(S, {
         impresora: cfg.impresora, filamento: cfg.filamento[d.proyecto?.tipo as "resistentes" | "artisticas"] ?? "PLA",
         peso_g: Math.round(verif!.gramos * 100) / 100, tiempo_h: Math.round(verif!.segundos / 36) / 100,
         postproc_id: nivelPostproc(num(t.zonasSoporte), cfg), diseno: cfg.diseno, probabilidad_error: cfg.probabilidad_error,
         gasto_misc: num(cfg.gasto_misc), tipo_proyecto: tipo3dcalc,
       });
-    } catch (e) { errorPrecio = String((e as Error).message ?? e); console.error("Precio 3DCalc:", e); }
+    } catch (e) { errorPrecio = String((e as Error).message ?? e); console.error("Precio PrintFlow:", e); }
   }
   const precio = calculo ? calculo.precio : null;
   const motivo = precio != null ? "" : !t ? "sin archivo de diseño en la tasadora" : t.revision ? "revisión manual (" + (t.motivoRevision ?? "") + ")" : urgente ? "plazo urgente" : errorPrecio ? "no se pudo calcular el precio" : "";
@@ -682,7 +692,10 @@ Deno.serve(async (req) => {
         impresora: calculo?.impresora ?? cfg.impresora, cantidad: cfg.unidades, cant_modo: "div",
         filamento_tipo: cfg.filamento[d.proyecto?.tipo as "resistentes" | "artisticas"] ?? "PLA",
         filamento_color: (d.colores?.colores ?? []).join(", ") || "",
-        is_multimaterial: false, peso_g: t ? Math.round(num(t.gramosExactos) * 100) / 100 : null, tiempo_h: t ? Math.round(num(t.segundos) / 36) / 100 : null,
+        // Peso y tiempo: los mismos con los que se calculó el precio (los verificados por la función), para que PrintFlow llegue al mismo importe
+        is_multimaterial: false,
+        peso_g: verif?.ok && verif.gramos > 0 ? Math.round(verif.gramos * 100) / 100 : t ? Math.round(num(t.gramosExactos) * 100) / 100 : null,
+        tiempo_h: verif?.ok && verif.segundos > 0 ? Math.round(verif.segundos / 36) / 100 : t ? Math.round(num(t.segundos) / 36) / 100 : null,
         diseno_modelado: cfg.diseno, postproc_modo: cfg.postproc_modo,
         // Nivel de post-procesado por zonas aunque no haya precio (3DCalc resuelve el nombre con sus alias)
         postprocesado: calculo?.postprocesado ?? (t ? (POST_BASE.find((l) => l.id === nivelPostproc(num(t.zonasSoporte), cfg)) ?? POST_BASE[0]).name : null),
