@@ -9,7 +9,7 @@
   <link rel="preload" href="/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/fuentes.css">
   <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/admin.css?v=20261213b">
+  <link rel="stylesheet" href="/css/admin.css?v=20261227a">
   <link rel="stylesheet" href="/css/visualizador.css?v=20261018">
   <link rel="stylesheet" href="/css/admin-almacenamiento.css?v=20261014e">
   <!-- three.js para la tasadora y el visualizador: la misma versión que «Configura tu proyecto» -->
@@ -577,6 +577,21 @@
     const COLORES_BASE = ['#BC556D', '#3A7BD5', '#F2C94C', '#27AE60'];
     const normHex = (v) => { let t = String(v || '').trim(); if (t && !t.startsWith('#')) t = '#' + t; return t.toUpperCase(); };
     const esHex = (v) => /^#[0-9A-F]{6}$/.test(v);
+    // RGB y HSL calculados a partir del hex (#RRGGBB)
+    function codigosColor(hex) {
+      const h = normHex(hex);
+      if (!esHex(h)) return null;
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      const [rn, gn, bn] = [r / 255, g / 255, b / 255];
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn), d = max - min;
+      const l = (max + min) / 2;
+      const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+      let tono = 0;
+      if (d) tono = max === rn ? ((gn - bn) / d) % 6 : max === gn ? (bn - rn) / d + 2 : (rn - gn) / d + 4;
+      tono = Math.round(tono * 60); if (tono < 0) tono += 360; if (tono === 360) tono = 0;
+      return { rgb: `rgb(${r}, ${g}, ${b})`, hsl: `hsl(${tono}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)` };
+    }
+    const codigosHtml = (hex) => { const c = codigosColor(hex); return c ? `<span>${c.rgb}</span><span>${c.hsl}</span>` : '<span>Hex no válido</span>'; };
 
     function pintarColores(lista) {
       const n = Number($('filamento-tipo-color').value);
@@ -586,6 +601,7 @@
         <label class="campo-inline" title="Color ${i + 1}">${n > 1 ? i + 1 : 'Color'}
           <input type="color" value="${c}" data-i="${i}">
           <input type="text" class="hex-mini" value="${c}" maxlength="7" pattern="^#?[0-9a-fA-F]{6}$" data-i="${i}" aria-label="Hex del color ${i + 1}">
+          <span class="codigos-color" data-codigos="${i}" aria-live="polite">${codigosHtml(c)}</span>
         </label>`).join('');
     }
     // Cuadro de tonos y hex sincronizados en ambos sentidos
@@ -595,6 +611,8 @@
       const par = $('filamento-colores').querySelectorAll(`[data-i="${i}"]`);
       if (e.target.type === 'color') par[1].value = e.target.value.toUpperCase();
       else if (esHex(normHex(e.target.value))) par[0].value = normHex(e.target.value).toLowerCase();
+      const caja = $('filamento-colores').querySelector(`[data-codigos="${i}"]`);
+      if (caja) caja.innerHTML = codigosHtml(e.target.value);
     });
     $('filamento-tipo-color').addEventListener('change', () => pintarColores());
     function leerColores() {
@@ -633,7 +651,7 @@
           <tr class="${cantidadDe(f) <= STOCK_BAJO ? 'stock-bajo' : ''}">
             <td data-label="Material"><strong>${esc(f.material)}</strong>${f.secundario ? `<br><span class="pista">${esc(f.secundario)}</span>` : ''}</td>
             <td data-label="Nombre">${esc(f.nombre)}</td>
-            <td data-label="Color"><span class="swatch" style="background:${swatchCss(f.hex)}"></span><span class="pista">${esc(f.hex || '—')}</span></td>
+            <td data-label="Color"><div class="color-celda"><span class="swatch" style="background:${swatchCss(f.hex)}"></span>${listaCodigos(f.hex)}</div></td>
             <td data-label="Proveedor">${esc(f.proveedor || '—')}</td>
             <td data-label="Cantidad">
               <input type="number" class="cantidad" value="${cantidadDe(f)}" min="0" step="0.5" inputmode="decimal" onchange="cambiarCantidad('${f.id}', this)" aria-label="Cantidad de ${esc(f.nombre)}">
@@ -683,6 +701,16 @@
     }
 
     $('btn-cancelar-filamento').addEventListener('click', salirEdicionFilamento);
+
+    // Cada color del filamento con su hex, RGB y HSL
+    function listaCodigos(hex) {
+      const partes = String(hex || '').split(',').map(normHex).filter(Boolean);
+      if (!partes.length) return '<span class="pista">—</span>';
+      return `<ul class="codigos-lista">${partes.map((h) => {
+        const c = codigosColor(h);
+        return `<li><b>${esc(h)}</b>${c ? `<span>${c.rgb}</span><span>${c.hsl}</span>` : ''}</li>`;
+      }).join('')}</ul>`;
+    }
 
     // 1 color: sólido · 2: degradado · 4 (o 3 antiguos): multicolor por cuartos
     function swatchCss(hex) {
