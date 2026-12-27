@@ -452,8 +452,11 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('projectEnviadoTexto').textContent = conPrecio
             ? 'Hemos recibido tu solicitud. Guarda tu localizador para cualquier consulta sobre el pedido.'
             : 'Tu proyecto se está evaluando por el equipo técnico y recibirás una respuesta en menos de 24 horas laborables.';
-        // Contacto: una frase con el nombre y el localizador
-        const frase = '¡Hola! Soy ' + datos.cliente.nombre + '. Os escribo por mi presupuesto ' + res.localizador + '.';
+        // Contacto: una frase con el nombre y el localizador. Con precio cerrado,
+        // los botones sirven para iniciar el proyecto.
+        const frase = conPrecio
+            ? '¡Hola! Soy ' + datos.cliente.nombre + '. Quiero iniciar mi proyecto con el presupuesto ' + res.localizador + '.'
+            : '¡Hola! Soy ' + datos.cliente.nombre + '. Os escribo por mi presupuesto ' + res.localizador + '.';
         whatsappLink.href = 'https://wa.me/34644070487?text=' + encodeURIComponent(frase);
         emailLink.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=silab3d@gmail.com&su=' + encodeURIComponent('Presupuesto ' + res.localizador) + '&body=' + encodeURIComponent(frase);
     }

@@ -407,8 +407,11 @@ function textoLaminado(t: any) {
 }
 // deno-lint-ignore no-explicit-any
 function emailCliente(d: any, loc: string, precio: number | null) {
-  const frase = `¡Hola! Soy ${d.cliente?.nombre ?? ""}. Os escribo por mi presupuesto ${loc}.`;
   const t = d.tasadora, conPrecio = precio != null;
+  // Con precio cerrado, el botón de contacto sirve para iniciar el proyecto
+  const frase = conPrecio
+    ? `¡Hola! Soy ${d.cliente?.nombre ?? ""}. Quiero iniciar mi proyecto con el presupuesto ${loc}.`
+    : `¡Hola! Soy ${d.cliente?.nombre ?? ""}. Os escribo por mi presupuesto ${loc}.`;
   const fecha = new Date(d.fecha ?? Date.now()).toLocaleString("es-ES", { timeZone: "Europe/Madrid", dateStyle: "long", timeStyle: "short" });
   const local = esLocal(d.entrega?.tipo);
   // Pasos: el primero hecho; el segundo, el actual
@@ -515,7 +518,7 @@ function emailSilab(d: any, loc: string, precio: number | null, motivo: string) 
     ? `<div style="font-size:28px;font-weight:800;color:#fff">${eur(precio!)}</div><div style="font-size:12px;color:#D9CDD1">${esc(notaEntrega(d))}</div>`
     : `<div style="font-size:20px;font-weight:800;color:#fff">Pendiente</div><div style="font-size:12px;color:#D9CDD1">${esc(motivo || "Sin precio automático")}</div>`}</td></tr></table></td></tr>
 <tr><td style="padding:18px 20px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-${accion("WhatsApp al cliente", `https://wa.me/${telWa}?text=${encodeURIComponent(frase)}`, true)}${accion("Llamar", "tel:" + tel)}${accion("Abrir en el panel", `https://silab3d.com/admin/?solicitud=${encodeURIComponent(loc.replace("#", ""))}`)}
+${accion("WhatsApp al cliente", `https://web.whatsapp.com/send/?phone=${telWa}&text=${encodeURIComponent(frase)}&type=phone_number&app_absent=0`, true)}${accion("Llamar", "tel:" + tel)}${accion("Abrir en el panel", `https://silab3d.com/admin/?solicitud=${encodeURIComponent(loc.replace("#", ""))}`)}
 </tr></table></td></tr>` +
     rejilla("Cliente", [
       ["Nombre", esc(d.cliente?.nombre)],
