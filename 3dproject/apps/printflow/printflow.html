@@ -974,6 +974,8 @@ function _resultHTML(){
   function fmt(n){return (Number(n)||0).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+u;}
   function row(l,v){return '<div class="r"><span>'+l+'</span><b>'+fmt(v)+'</b></div>';}
   var _lvl=c.urgencia_nivel, _dual=(_lvl==='Ambos'||_lvl==='Urgente');
+  /* Modalidad de tarifa: Normal = solo lo normal · Urgente = solo lo urgente · Ambos = las dos, lado a lado. */
+  var _soloU=(_lvl==='Urgente'), _verU=_dual;
   var _dg=null, _su=null, _pN=r.precio;
   if(_dual){
     /* En un pedido ya guardado, las dos tarifas son las del propio pedido. */
@@ -982,30 +984,35 @@ function _resultHTML(){
   }
   var _ru=_su?{precio:_su.total}:null;
   var _noProd=(_dual&&(!c.prod_on||!c.prod));
-  var _ponF=(_dual&&c.prod_on&&c.prod), _fS=_ponF?_simUltimo(c.prod,c.diseno_modelado,r.horas,'Normal'):null, _fU=_ponF?_simUltimo(c.prod,c.diseno_modelado,r.horas,'Urgente'):null;
+  var _ponF=(c.prod_on&&c.prod), _fS=(_ponF&&(_verU||!ed))?_simUltimo(c.prod,c.diseno_modelado,r.horas,'Normal'):null, _fU=(_ponF&&_verU)?_simUltimo(c.prod,c.diseno_modelado,r.horas,'Urgente'):null;
+  /* Beneficio de la tarifa que se muestra: en Urgente, el del precio urgente (mismo coste, más ingreso). */
+  var _benV=r.beneficioTotal+(_soloU&&_ru?(_ru.precio-_pN):0);
   /* Precio que se muestra como total cuando no hay doble tarifa: en un pedido, el guardado. */
   var _pT=(o?num(o.precio_final):r.precio), _pU=(o?roundMoney(_pT/r.cant):r.precioUnit);
   /* Beneficio total junto al total a abonar (con doble tarifa, el de la tarifa normal, en una línea bajo las dos). */
   function _benHTML(w){ var sub='Total a abonar − parámetros básicos'+(r.accesorios>0?' − accesorios':'');
-    return w?('<div class="tot-ben w"><span class="tot-ben-l">Beneficio total</span><span class="tot-ben-v">'+fmt(r.beneficioTotal)+'</span><span class="tot-ben-s" style="flex-basis:100%">'+sub+' · tarifa normal</span></div>')
-            :('<div class="tot-ben"><span class="tot-ben-l">Beneficio total</span><span class="tot-ben-v">'+fmt(r.beneficioTotal)+'</span><span class="tot-ben-s">'+sub+'</span></div>'); }
+    return w?('<div class="tot-ben w"><span class="tot-ben-l">Beneficio total</span><span class="tot-ben-v">'+fmt(_benV)+'</span><span class="tot-ben-s" style="flex-basis:100%">'+sub+(_soloU?' · tarifa urgente':' · tarifa normal')+'</span></div>')
+            :('<div class="tot-ben"><span class="tot-ben-l">Beneficio total'+(_soloU?' · urgente':(_dual?' · normal':''))+'</span><span class="tot-ben-v">'+fmt(_benV)+'</span><span class="tot-ben-s">'+sub+'</span></div>'); }
   /* En la Calculadora los paneles no cambian de alto: la cabecera tiene la misma estructura con una
      tarifa o con dos (rótulo, importes y una línea de detalle) y el desglose muestra siempre todas sus líneas. */
   var _fijo=!ed;
   function _cabFija(){
     var mult=r.K>1?('peso ×'+r.K+' = '+_fmtG(r.peso)+' g · tiempo '+decToHM(r.horas)+' h'):'';
     var val, sub;
+    /* Una tarjeta por tarifa visible (Normal · Urgente · Ambas = las dos lado a lado): rótulo, importe y entrega, siempre con la misma estructura. */
+    var tar=function(cls,l,f,v){ return '<div class="tt'+cls+'"><span class="tt-l">'+l+'</span><b class="tt-v">'+fmt(v)+'</b><em class="tt-d"'+(f?' title="Entrega estimada: '+_fmtEntrega(f)+'"':'')+'>'+(f?'Entrega '+_fmtEntrega(f):'Sin fecha de entrega')+'</em></div>'; };
+    var _tU=tar(' urg','\u26A1 Urgente',_fU,_dual?_ru.precio:0), _tN=tar('','Normal',_fS,_pN);
+    val='<div class="tot-tars'+(_dual&&!_soloU?' dos':'')+'">'+(_soloU?_tU:(_dual?(_tN+_tU):tar('','Normal',_fS,_pT)))+'</div>';
     if(_dual){
-      var linea=function(cls,l,f,v){ return '<div class="'+cls+'"><span>'+l+'</span>'+(f?'<em title="Entrega estimada: '+_fmtEntrega(f)+'">'+_fmtEntrega(f)+'</em>':'')+'<b>'+fmt(v)+'</b></div>'; };
-      val='<div class="tot-2">'+linea('','Normal',_fS,_pN)+linea('urg','\u26A1 Urgente',_fU,_ru.precio)+'</div>';
       sub=_noProd?'Activa «Tiempo de producción» para el recargo urgente'
         :(_dg!=null?('Urgente +'+Math.round(((_su&&_su.rate)||0)*100)+'% · '+(_dg>0?('entrega '+_dg+' día'+(_dg===1?'':'s')+' antes'):'no adelanta la entrega')):'Tarifas normal y urgente');
-    }else{ val='<div class="total">'+fmt(_pT)+'</div>'; sub=fmt(_pU)+' / unidad'; }
+      if(_soloU&&!_noProd&&_dg!=null)sub=sub.replace(/^Urgente /,'Recargo ');
+    }else sub=fmt(_pU)+' / unidad';
     if(mult)sub+=' · '+mult;
     return '<div class="tot-pair"><div class="tot-main"><div class="total-lbl">Total a abonar'+(r.cant>1?' ('+r.cant+' uds)':'')+'</div>'+val+'<div class="total-u" title="'+esc(sub)+'">'+sub+'</div></div>'+_benHTML(false)+'</div>';
   }
   var html=_fijo?(_cabFija()+'<div class="brk brk2">'):((_dual
-    ? '<div class="total-lbl">Total a abonar'+(r.cant>1?' ('+r.cant+' uds)':'')+'</div><div class="dual-tot"><div class="dt-box"><span class="dt-l">Tarifa normal</span><span class="dt-v">'+fmt(_pN)+'</span>'+(_fS?'<span class="dt-d" title="Entrega estimada: día hábil siguiente a la última impresión">'+_fmtEntrega(_fS)+'</span>':'')+'</div><div class="dt-box dt-urg"><span class="dt-l">\u26A1 Urgente'+(_su&&_dg!=null?' (+'+Math.round(_su.rate*100)+'%)':'')+'</span><span class="dt-v">'+fmt(_ru.precio)+'</span>'+(_fU?'<span class="dt-d dt-d-u" title="Entrega estimada: día hábil siguiente a la última impresión">'+_fmtEntrega(_fU)+'</span>':'')+(_dg!=null?(function(){ /* Los días ganados (_dg) son los de la entrega: mismo número en el texto, el % y urg_days. En un pedido guardado manda el urg_days guardado (el precio no cambia solo); si la cola ha cambiado desde entonces, se avisa en el tooltip. */
+    ? '<div class="total-lbl">Total a abonar'+(r.cant>1?' ('+r.cant+' uds)':'')+'</div><div class="dual-tot">'+(_soloU?'':'<div class="dt-box"><span class="dt-l">Tarifa normal</span><span class="dt-v">'+fmt(_pN)+'</span>'+(_fS?'<span class="dt-d" title="Entrega estimada: día hábil siguiente a la última impresión">'+_fmtEntrega(_fS)+'</span>':'')+'</div>')+'<div class="dt-box dt-urg"><span class="dt-l">\u26A1 Urgente'+(_su&&_dg!=null?' (+'+Math.round(_su.rate*100)+'%)':'')+'</span><span class="dt-v">'+fmt(_ru.precio)+'</span>'+(_fU?'<span class="dt-d dt-d-u" title="Entrega estimada: día hábil siguiente a la última impresión">'+_fmtEntrega(_fU)+'</span>':'')+(_dg!=null?(function(){ /* Los días ganados (_dg) son los de la entrega: mismo número en el texto, el % y urg_days. En un pedido guardado manda el urg_days guardado (el precio no cambia solo); si la cola ha cambiado desde entonces, se avisa en el tooltip. */
         var _de=(_fS&&_fU)?diasGanadosEntrega(_fS,_fU):null, n=_dg, tt=' title="Recargo urgente +'+Math.round(((_su&&_su.rate)||0)*100)+' %: 5 % por cada día de entrega ganado ('+_dg+')'+((_de!=null&&_de!==_dg)?'. Con el calendario actual serían '+_de+' día'+(_de===1?'':'s')+'; el precio conserva los '+_dg+' con los que se fijó':'')+'"';
         return '<span class="dt-d dt-d-u"'+tt+'>'+(n>0?('entrega '+n+' día'+(n===1?'':'s')+' antes'):'no adelanta la entrega')+'</span>'; })():'')+'</div></div>'+_benHTML(true)+(_noProd?'<div class="pill" style="display:block;margin:8px 0 2px;color:#F4B740;border-color:rgba(244,183,64,.4)">Activa «Tiempo de producción» para calcular el recargo urgente (5 % por cada día de entrega ganado, máx. 50 %).</div>':'')
       /* En un pedido con doble tarifa el precio guardado es el urgente: se avisa si no coincide con el mostrado. */
