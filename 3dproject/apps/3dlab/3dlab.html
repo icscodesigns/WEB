@@ -190,6 +190,17 @@ body.side-off .side{margin-left:-296px}
 .card.is-full .gwrap{flex:1;min-height:0;display:flex}
 .card.is-full .gx-scroll{max-height:none;flex:1}
 .card.is-full .caret-b{display:none}
+/* ventanas bajas o estrechas: la pantalla completa se desplaza entera y la tabla conserva altura útil */
+@media(max-height:700px),(max-width:760px){
+  #main .card.st.is-full{overflow:auto}
+  #main .card.is-full>*{flex-shrink:0}
+  #main .card.is-full .fold{flex:none}
+  #main .card.is-full .fold-in{flex:none;overflow:visible;width:100%}
+  #main .card.is-full .gwrap{flex:none;height:max(260px,calc(100dvh - 150px));min-width:0}
+}
+/* ventanas apaisadas bajas: la cabecera deja de quedarse fija para no tapar el contenido */
+@media(max-height:700px){ html #main .tv-head{position:static} #main{scroll-padding-top:0} }
+.dph-x{min-width:32px;min-height:32px}
 
 /* ===== rejilla ===== */
 .gx-scroll{overflow:auto;max-height:min(70vh,760px);border:1px solid var(--border);border-radius:12px;background:var(--panel);scroll-padding:46px 56px 20px 112px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;width:100%}
