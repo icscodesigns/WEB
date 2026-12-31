@@ -31,7 +31,7 @@
   /* Logo ajustado a una caja; devuelve el ancho ocupado. */
   function logo(d,l,x,y,maxW,maxH){
     var w=maxW, h=w*l.h/l.w; if(h>maxH){ h=maxH; w=h*l.w/l.h; }
-    d.addImage(l.data,'PNG',x,y+(maxH-h)/2,w,h); return w;
+    d.addImage(l.data,'PNG',x,y+(maxH-h)/2,w,h,'logo','FAST'); return w;
   }
   /* Franjas de capas: el motivo de la impresión 3D en la cabecera. */
   function layers(d){ [1,0.88,0.7,0.46].forEach(function(f,i){ fill(d,0,i*1.6,W*f,1,i?AC2:AC); }); }
