@@ -1768,7 +1768,7 @@ html[data-theme=light] .pf [style^="color:#FF6B8A"],html[data-theme=light] .pf [
 .fac-sheet,#__pdfwrap{line-height:normal;letter-spacing:normal;font-weight:400;font-style:normal;text-align:left;
   overflow-wrap:normal;word-break:normal;font-variant-numeric:normal;text-transform:none;font-family:'Outfit',system-ui,sans-serif}
 #__pdfwrap{font-size:16px}
-.fac-sheet{--ac:#F4B740;--ac2:#E89A2B;width:760px;max-width:100%;background:#fff;color:#1a1a1a;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);padding:42px 46px;font-size:14px}
+.fac-sheet{--ac:#1B65C6;--ac2:#1A5FB4;--tint:#EEF4FD;width:760px;max-width:100%;background:#fff;color:#1a1a1a;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);padding:42px 46px;font-size:14px}
 .fac-sheet button{font-family:inherit;cursor:pointer}
 .fac-sheet input,.fac-sheet textarea{font-family:inherit}
 .fac-sheet .fac-gr{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;overflow:hidden;resize:none;display:block;min-width:0}
@@ -1783,7 +1783,7 @@ html[data-theme=light] .pf [style^="color:#FF6B8A"],html[data-theme=light] .pf [
 .fac-dh-name{font-size:13px;font-weight:600;color:#444;margin-top:2px}
 .fac-doc-notes{margin-top:26px;border-top:1px solid #eee;padding-top:14px;display:flex;flex-direction:column;gap:7px}
 .fac-dn-row{display:flex;align-items:flex-start;gap:9px}
-.fac-dn-chk{margin-top:3px;flex-shrink:0;accent-color:#F4B740;width:15px;height:15px;cursor:pointer}
+.fac-dn-chk{margin-top:3px;flex-shrink:0;accent-color:#1B65C6;width:15px;height:15px;cursor:pointer}
 .fac-dn-ta{flex:1;font-size:12px;color:#555;line-height:1.55;border:none;background:transparent;resize:none;outline:none;font-family:'Outfit',sans-serif;padding:0}
 .fac-dn-antres{flex:1;font-size:12px;color:#555;line-height:1.55;align-self:center}
 .fac-dn-off .fac-dn-antres{color:#bbb;text-decoration:line-through}
@@ -1853,6 +1853,58 @@ table.fac-lines td.fac-imp{font-weight:700;color:#111;text-align:right;font-size
   .fac-add-line{width:100%;justify-content:center;margin-top:6px}
   .fac-dt-value{font-size:clamp(24px,8cqw,34px);overflow-wrap:anywhere}
 }
+/* Documentos (presupuesto, recibo, ticket): la hoja sigue al PDF, con la paleta de PrintFlow */
+.fac-sheet{position:relative;overflow:hidden}
+.fac-layers{position:absolute;top:0;left:0;right:0;display:grid;gap:3px;pointer-events:none}
+.fac-layers i{display:block;height:4px;background:var(--ac)}
+.fac-layers i+i{background:var(--ac2)}
+.fac-layers i:nth-child(2){width:88%}.fac-layers i:nth-child(3){width:70%}.fac-layers i:nth-child(4){width:46%}
+.fac-dh-brand{min-width:0}.fac-dh-brand>div{min-width:0;overflow-wrap:anywhere}
+.fac-dh-word{width:min(230px,100%);height:auto;display:block}
+.fac-dh-meta{min-width:170px;max-width:100%}
+.fac-status{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:99px;font-size:12px;font-weight:700;border:1.5px solid var(--ac);color:var(--ac)}
+.fac-status.is-done{background:var(--ac);color:#fff}
+.fac-doc-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px 18px;padding:14px 0;border-bottom:1px solid #E2E2E2}
+.fac-doc-meta:empty{display:none}
+.fac-doc-meta>*,.fac-doc-client>*{min-width:0}
+.fac-sheet .fac-doc-meta input,.fac-sheet .fac-doc-meta select{width:100%;min-width:0;height:34px;border:none;border-bottom:1px solid #E2E2E2;border-radius:0;background:#fff;color:#12151C;font:600 14px 'Outfit',sans-serif;padding:0}
+.fac-pbox{display:flex;flex-direction:column;gap:6px;margin-top:22px;padding:16px 18px;background:var(--tint);border-left:4px solid var(--ac);font-size:13px;color:#4A5163;min-width:0}
+.fac-pbox-t{font-size:15px;font-weight:700;color:#12151C}
+.fac-pbox-big{font-size:28px;font-weight:800;color:var(--ac)}
+.fac-pay-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1.6fr) minmax(0,1fr) 28px;gap:6px;align-items:center}
+.fac-sheet .fac-pay-row input,.fac-sheet .fac-pay-row select{width:100%;min-width:0;height:36px;padding:0 8px;border:1px solid rgba(18,22,34,.2);border-radius:8px;background:#fff;color:#12151C;font:500 13px 'Outfit',sans-serif}
+.fac-sheet .fac-pay-amt{text-align:right}
+.fac-pay-pend{display:flex;justify-content:space-between;gap:12px;margin-top:4px;padding-top:8px;border-top:1px solid rgba(27,101,198,.35);font-size:15px;font-weight:700;color:var(--ac2)}
+.fac-pays .fac-add-line{margin-top:4px;background:#fff}
+.fac[data-type=R] .fac-quote-only,.fac[data-type=T] .fac-quote-only{display:none}
+/* Ticket de 80 mm: columna estrecha, en negro */
+.fac-sheet.fac-sheet--t{--ac:#000;--ac2:#000;width:380px;padding:24px 20px;align-self:flex-start}
+.fac-sheet--t .fac-layers{display:none}
+.fac-sheet--t .fac-doc-head{flex-direction:column;align-items:center;text-align:center;gap:10px}
+.fac-sheet--t .fac-dh-meta{text-align:center;width:100%;min-width:0}
+.fac-sheet--t .fac-dh-title{font-size:17px}
+.fac-sheet--t .fac-dh-num textarea,.fac-sheet--t .fac-dh-date input{text-align:center}
+.fac-sheet--t .fac-doc-client{flex-direction:column;gap:10px}
+.fac-sheet--t table.fac-lines,.fac-sheet--t table.fac-lines tbody{display:block;width:100%}
+.fac-sheet--t table.fac-lines thead,.fac-sheet--t table.fac-lines td.fac-cell-sub{display:none!important}
+.fac-sheet--t table.fac-lines tr{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 26px;grid-template-areas:"n n n x" "u p i i";align-items:center;gap:0 6px;padding:6px 0;border:0;border-bottom:1px dashed #000;border-radius:0;margin:0;position:static}
+.fac-sheet--t table.fac-lines td:not(.fac-cell-sub){display:block!important;width:auto!important;padding:2px 0;border:0;text-align:left}
+.fac-sheet--t table.fac-lines td::before{display:none!important}
+.fac-sheet--t td.fac-cell-name{grid-area:n;padding:0!important}
+.fac-sheet--t td.fac-u{grid-area:u}.fac-sheet--t td.fac-num:not(.fac-imp){grid-area:p}.fac-sheet--t td.fac-imp{grid-area:i;text-align:right!important}
+.fac-sheet--t td.fac-x{grid-area:x;position:static!important}
+.fac-sheet--t table.fac-lines td.fac-u textarea,.fac-sheet--t table.fac-lines td.fac-num textarea{text-align:left!important}
+.fac-sheet--t .fac-add-line{width:100%;justify-content:center}
+.fac-sheet--t .fac-dt-value{font-size:28px}
+@container facstage (max-width:600px){
+  .fac-pay-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 28px}
+  .fac-pay-row>input,.fac-pay-row>select{grid-column:1/3}
+  .fac-pay-row>.fac-row-del{grid-column:3;grid-row:1}
+  .fac-sheet .fac-pay-row input,.fac-sheet .fac-pay-row select,.fac-sheet .fac-doc-meta input,.fac-sheet .fac-doc-meta select{font-size:16px}
+  .fac-dh-meta{width:100%}
+  .fac-dh-num textarea,.fac-dh-date input{text-align:left}
+}
+
 /* Ajustes de Facturación en Configuración */
 .fac-set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--pf-gap);align-items:stretch;min-width:0}
 .fac-set-card{min-width:0}

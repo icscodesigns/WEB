@@ -1,15 +1,12 @@
 /* ============================================================================
    PrintFlow · pestaña «Facturación»
    ----------------------------------------------------------------------------
-   Porte completo de 3DBilling (apps/3dbilling/3dbilling.html) como módulo:
-   recibos y presupuestos, numeración SL-AAAA-NNN, líneas con importe, frases
-   (50 % automático y anticipo/entrega), presets de cabecera (empresa, lema,
-   logo) y de frases, panel propio, duplicar y PDF. La lógica, la numeración y
-   el PDF son los de 3DBilling sin cambios: el PDF se obtiene capturando la hoja
-   (.fac-sheet) con html2canvas y colocándola en un A4 con jsPDF, con las mismas
-   reglas, márgenes, escala y nombre de archivo. Solo cambian los nombres de
-   clase (prefijo fac-) y que los botones usan delegación de eventos en lugar
-   de funciones globales.
+   Nacido del porte de 3DBilling (apps/3dbilling/3dbilling.html). Tres tipos
+   de documento: Presupuesto (una sola tarifa, con validez, entrega, anticipo y
+   QR para aceptarlo), Recibo (pagos, estado y QR de seguimiento) y Ticket de
+   recibo de venta (80 mm). Numeración P-, R- y T-AAAA-NNN; los documentos
+   antiguos «SL-…» conservan su número. El PDF lo dibuja js/pf-doc-pdf.js con
+   texto real. Cabeceras, frases y presets funcionan como en 3DBilling.
 
    Interfaz (contrato con printflow.html):
      window.PFFacturacion = {
@@ -33,10 +30,11 @@
   var root=null;           /* contenedor de la pestaña montada */
   var setRoot=null;        /* contenedor de los ajustes montados */
   var pending=[];          /* importaciones recibidas antes de tener api */
-  var billView='dash', billExp={r:true,p:true};
+  var billView='dash', billExp={r:true,p:true,t:true};
   var dockSecOpen={modalidad:true,nombre:true,cabecera:true,frases:true};
   var pfLogo='', setLogo='';
   var saveT=null;
+  var SITE_JS=(document.currentScript&&document.currentScript.src)||new URL('js/pf-facturacion.js',location.href).href;
   var BOUND='_facBound'+Math.random().toString(36).slice(2,8);
 
   var DEFAULT_TERMS='Nuestros términos y condiciones generales están disponibles en silab3d.com y se aplican a este documento.';
@@ -81,29 +79,79 @@
   function lineImporte(l){ return lnAmount(l)*lnUnits(l); }
   function total(r){ var t=0; (r.lines||[]).forEach(function(l){ t+=lineImporte(l); }); return t; }
   function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-  function nextNumber(){ S.seq=(S.seq||0)+1; var y=new Date().getFullYear(); return 'SL-'+y+'-'+String(S.seq).padStart(3,'0'); }
+  var PREFIX={Presupuesto:'P',Recibo:'R',Ticket:'T'};
+  var METHODS=['Bizum','Efectivo','Transferencia','Tarjeta'];
+  var VALID_DAYS=15, ADVANCE_FROM=15; /* términos: anticipo en pedidos de más de 15 € */
+  function typeOf(r){ return PREFIX[r&&r.docType]?r.docType:'Recibo'; }
+  /* Una serie por tipo y año: sigue al mayor número emitido (o al contador, si se borró el último). */
+  function nextNumber(type){
+    var pre=(PREFIX[type]||'R')+'-'+new Date().getFullYear()+'-', mx=0;
+    if(!S.series||typeof S.series!=='object') S.series={};
+    S.receipts.forEach(function(r){ var n=String(r.number||''); if(n.indexOf(pre)===0){ var v=parseInt(n.slice(pre.length),10); if(v>mx)mx=v; } });
+    var k=pre.slice(0,-1), v=Math.max(mx,S.series[k]||0)+1; S.series[k]=v;
+    return pre+String(v).padStart(3,'0');
+  }
+  function addDays(iso,n){ var p=String(iso||todayISO()).split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function dmy(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||'')); return m?m[3]+'/'+m[2]+'/'+m[1]:''; }
+  function cents(n){ return Math.round((Number(n)||0)*100)/100; }
+  function money(v){ var t=String(v==null?'':v).trim(); if(t==='')return ''; var n=Number(t.replace(',','.')); return isNaN(n)?t:n.toFixed(2).replace('.',','); }
+  function payments(r){ return Array.isArray(r.payments)?r.payments:[]; }
+  function paid(r){ return cents(payments(r).reduce(function(a,p){ return a+lnAmount(p); },0)); }
+  function owed(r){ return cents(total(r)-paid(r)); }
+  function hasAdvance(r){ var t=total(r); if(r.advance===true) return t>0; return r.advance==='auto'&&t>ADVANCE_FROM; }
+  function status(r){ if(!payments(r).length)return null; var q=owed(r); return q>0.004?{text:'Pago parcial',done:false}:{text:'Pagado',done:true}; }
+  /* Crea un documento con los campos propios de su tipo. */
+  function makeDoc(type,extra){
+    var date=todayISO();
+    var r={id:uid(),number:nextNumber(type),date:date,docType:type,presetId:(S.presets[0]&&S.presets[0].id)||'',
+      notes:type==='Ticket'?[]:[{id:uid(),text:DEFAULT_TERMS,on:true}],client:{name:'',email:''},
+      lines:[{name:'',desc:'',materials:'',units:1,amount:0}],created:Date.now()};
+    for(var k in (extra||{})) r[k]=extra[k];
+    initType(r);
+    return r;
+  }
+  function initType(r){
+    var t=typeOf(r);
+    if(t==='Presupuesto'){ if(r.validUntil==null)r.validUntil=addDays(r.date,VALID_DAYS); if(r.delivery==null)r.delivery=''; if(r.advance==null)r.advance='auto'; }
+    else { if(!Array.isArray(r.payments))r.payments=[]; if(t==='Ticket'&&!r.method)r.method='Bizum'; }
+  }
   function q(sel){ return root?root.querySelector(sel):null; }
   function qa(sel){ return root?root.querySelectorAll(sel):[]; }
   function isNarrow(){ return !!(window.matchMedia&&window.matchMedia('(max-width:899px)').matches); }
   function mounted(){ return !!(root&&root.isConnected&&root.querySelector('.fac')); }
 
   /* ── documentos ─────────────────────────────────────────────────────── */
-  function newReceipt(){
-    if(!S) return; billView=null;
-    var num=nextNumber();
-    var r={id:uid(),number:num,date:todayISO(),docType:'Recibo',presetId:(S.presets[0]&&S.presets[0].id)||'',notes:[{id:uid(),text:DEFAULT_TERMS,on:true}],client:{name:'',email:''},
-      lines:[{name:'',desc:'',materials:'',units:1,amount:0}],created:Date.now()};
-    S.receipts.unshift(r); S.cur=r.id; save(); renderAll(); afterPick();
-  }
+  function open(r){ S.receipts.unshift(r); S.cur=r.id; billView=null; save(); renderAll(); afterPick(); }
+  function newReceipt(){ if(!S) return; billView=null; open(makeDoc('Recibo')); }
   function selectReceipt(id){ billView=null; S.cur=id; renderAll(); afterPick(); }
-  function deleteReceipt(id){ if(!confirm('¿Eliminar este recibo?'))return; S.receipts=S.receipts.filter(function(r){return r.id!==id;}); if(S.cur===id)S.cur=(S.receipts[0]&&S.receipts[0].id)||null; save(); renderAll(); }
-  function duplicateReceipt(){ var r=cur(); if(!r)return; var num=nextNumber(); var c=JSON.parse(JSON.stringify(r)); c.id=uid(); c.number=num; c.date=todayISO(); c.created=Date.now(); S.receipts.unshift(c); S.cur=c.id; save(); renderAll(); toast('Documento duplicado: '+c.number,'#34D399'); }
+  function deleteReceipt(id){ if(!confirm('¿Eliminar este documento?'))return; S.receipts=S.receipts.filter(function(r){return r.id!==id;}); if(S.cur===id)S.cur=(S.receipts[0]&&S.receipts[0].id)||null; save(); renderAll(); }
+  function duplicateReceipt(){ var r=cur(); if(!r)return; var t=typeOf(r); var c=JSON.parse(JSON.stringify(r)); c.id=uid(); c.number=nextNumber(t); c.date=todayISO(); c.created=Date.now();
+    if(t==='Presupuesto'){ c.validUntil=addDays(c.date,VALID_DAYS); c.delivery=''; } else { c.payments=[]; delete c.ref; }
+    initType(c); open(c); toast('Documento duplicado: '+c.number,'#34D399'); }
+  /* Presupuesto → recibo con las mismas líneas. Si ya existe, se abre (no se duplica el importe). */
+  function receiptFromQuote(){
+    var r=cur(); if(!r||typeOf(r)!=='Presupuesto')return;
+    var ex=S.receipts.filter(function(x){ return x.docType!=='Presupuesto'&&x.ref===r.number; })[0];
+    if(ex){ selectReceipt(ex.id); toast('Ya existe el recibo '+ex.number,'#34D399'); return; }
+    var c=JSON.parse(JSON.stringify(r));
+    var n=makeDoc('Recibo',{ref:r.number,client:c.client,lines:c.lines,title:c.title,tracking:c.tracking,presetId:c.presetId});
+    open(n); toast('Recibo '+n.number+' creado: añade el pago recibido','#34D399');
+  }
+  /* Pedidos con doble tarifa: el importe de la línea es el de la urgente; el documento nombra solo esa. */
+  function oneTariff(desc){
+    var t=String(desc||'');
+    if(!/Tarifa estándar:/.test(t)) return t;
+    var m=/Tarifa estándar: ([^\n(]+)[^\n]*\nTarifa urgente: ([^\n(]+)[^\n]*/.exec(t);
+    var same=m&&m[1].trim()===m[2].trim();
+    return t.replace(/\n?Tarifa estándar:[^\n]*(\nTarifa urgente:[^\n]*)?/,same?'':'\nTarifa urgente').trim();
+  }
   /* Igual que importFromCalc() de 3DBilling, pero recibiendo los datos directamente. */
   function doImport(p){
     if(!p||!Array.isArray(p.lines)||!p.lines.length) return null;
-    var num=nextNumber();
-    var r={id:uid(),number:num,date:todayISO(),docType:(p.docType==='Recibo'?'Recibo':'Presupuesto'),presetId:(S.presets[0]&&S.presets[0].id)||'',notes:[{id:uid(),text:DEFAULT_TERMS,on:true}],client:{name:(p.client&&p.client.name)||'',email:(p.client&&p.client.email)||''},
-      lines:p.lines.map(function(l){ return {name:String(l.name||''),desc:String(l.desc||''),materials:String(l.materials||''),units:(l.units==null?1:l.units),amount:(Number(l.amount)||0)}; }),created:Date.now()};
+    var track='';
+    var lines=p.lines.map(function(l){ var d=oneTariff(l.desc); var m=/(3DP-[A-Z0-9]{6,})/.exec(d); if(m&&!track&&p.lines.length===1){ track=m[1]; d=d.replace(/Nº 3DP-[A-Z0-9]+\n?/,'').trim(); }
+      return {name:String(l.name||''),desc:d,materials:String(l.materials||''),units:(l.units==null?1:l.units),amount:(Number(l.amount)||0)}; });
+    var r=makeDoc(p.docType==='Recibo'?'Recibo':'Presupuesto',{client:{name:(p.client&&p.client.name)||'',email:(p.client&&p.client.email)||''},lines:lines,tracking:track});
     S.receipts.unshift(r); S.cur=r.id; billView=null; save();
     return r;
   }
@@ -131,11 +179,32 @@
   }
 
   /* ── edición ────────────────────────────────────────────────────────── */
-  function upd(field,val){ var r=cur(); if(!r)return; if(field==='client.name')r.client.name=val; else if(field==='client.email')r.client.email=val; else if(field==='date')r.date=val; else if(field==='number')r.number=val; else if(field==='title')r.title=val; save(); renderSidebar(); if(field==='title') renderSheet(); }
-  function updLine(i,field,val){ var r=cur(); if(!r||!r.lines[i])return; r.lines[i][field]=val; if(field==='amount'||field==='units'){ var ic=q('[data-imp="'+i+'"]'); if(ic)ic.textContent=eur(lineImporte(r.lines[i])); var tv=q('.fac-dt-value'); if(tv)tv.textContent=eur(total(r)); var _h=eur(total(r)*0.5); qa('.fac-dn-auto').forEach(function(el){ el.textContent=_h; }); qa('.fac-dn-antres').forEach(function(el){ el.textContent=antResText(r); }); renderSidebar(); } save(); }
+  function upd(field,val){ var r=cur(); if(!r)return; if(field==='client.name')r.client.name=val; else if(field==='client.email')r.client.email=val; else r[field]=val; save(); renderSidebar(); if(field==='title'||field==='method') renderSheet(true); }
+  /* Cifras que dependen de las líneas y los pagos: se actualizan sin repintar la hoja. */
+  function liveTotals(r){
+    var tv=q('.fac-dt-value'); if(tv)tv.textContent=eur(total(r));
+    var box=q('.fac-adv'); if(box)box.innerHTML=advanceHTML(r);
+    var st=q('.fac-status-w'); if(st)st.innerHTML=statusHTML(r);
+    var pd=q('.fac-pend'); if(pd)pd.textContent=eur(owed(r));
+    var tk=q('.fac-tk-paid'); if(tk)tk.textContent=eur(total(r));
+    var h=eur(total(r)*0.5); qa('.fac-dn-auto').forEach(function(el){ el.textContent=h; }); qa('.fac-dn-antres').forEach(function(el){ el.textContent=antResText(r); });
+  }
+  function updLine(i,field,val){ var r=cur(); if(!r||!r.lines[i])return; r.lines[i][field]=val; if(field==='amount'||field==='units'){ var ic=q('[data-imp="'+i+'"]'); if(ic)ic.textContent=eur(lineImporte(r.lines[i])); liveTotals(r); renderSidebar(); } save(); }
   function addLine(){ var r=cur(); if(!r)return; r.lines.push({name:'',desc:'',materials:'',units:1,amount:0}); save(); renderSheet(); }
   function removeLine(i){ var r=cur(); if(!r)return; r.lines.splice(i,1); if(!r.lines.length)r.lines.push({name:'',desc:'',materials:'',units:1,amount:0}); save(); renderSheet(); renderSidebar(); }
-  function setDocType(v){ var r=cur(); if(!r)return; r.docType=(v==='Presupuesto')?'Presupuesto':'Recibo'; save(); renderAll(); }
+  /* Al cambiar de tipo, un número automático (P-, R-, T-) pasa a la serie nueva; los demás se respetan. */
+  function setDocType(v){ var r=cur(); if(!r||!PREFIX[v]||v===typeOf(r))return; var old=typeOf(r);
+    var m=new RegExp('^('+PREFIX[old]+')-(\\d{4})-(\\d+)$').exec(String(r.number||''));
+    r.docType=v; if(m){ var k=m[1]+'-'+m[2]; if(S.series&&S.series[k]===+m[3])S.series[k]--; r.number=''; r.number=nextNumber(v); }
+    initType(r);
+    (r.notes||[]).forEach(function(n){ if(n.text===DEFAULT_TERMS&&(v==='Ticket'||old==='Ticket')) n.on=v!=='Ticket'; });
+    save(); renderAll(); }
+  function addPayment(kind){ var r=cur(); if(!r)return; initType(r); var left=owed(r), amt=left, label=payments(r).length?'Resto':'Pago completo';
+    if(kind==='advance'){ amt=billAntRes(total(r)).anticipo; label='Anticipo'; }
+    if(!(amt>0)){ toast(total(r)>0?'No queda nada pendiente':'Añade primero el importe de las líneas','#FF6B8A'); return; }
+    r.payments.push({id:uid(),date:todayISO(),method:'Bizum',label:label,amount:cents(amt)}); save(); renderSheet(); renderSidebar(); }
+  function updPayment(i,k,v){ var r=cur(); if(!r||!payments(r)[i])return; r.payments[i][k]=v; save(); if(k==='amount')liveTotals(r); }
+  function removePayment(i){ var r=cur(); if(!r)return; r.payments.splice(i,1); save(); renderSheet(); }
   function addPhrase(){ var r=cur(); if(!r)return; if(!Array.isArray(r.notes))r.notes=[]; r.notes.push({id:uid(),text:'',on:true}); save(); renderSheet(); }
   function setPhraseText(id,v){ var r=cur(); if(!r||!Array.isArray(r.notes))return; var n=r.notes.filter(function(x){return x.id===id;})[0]; if(n){ n.text=v; save(); } }
   function togglePhrase(id){ var r=cur(); if(!r||!Array.isArray(r.notes))return; var n=r.notes.filter(function(x){return x.id===id;})[0]; if(n){ n.on=!n.on; save(); renderSheet(); } }
@@ -176,8 +245,9 @@
       : '<aside class="fac-side pf-card" aria-label="Documentos"><div class="fac-btree"></div><div class="fac-side-chart"></div></aside>';
     return '<div class="fac">'
       +'<div class="fac-bar">'
-        +'<div class="fac-bar-t"><h1 class="pf-h1">Facturación</h1><p class="pf-sub">Recibos y presupuestos con su PDF.</p></div>'
+        +'<div class="fac-bar-t"><h1 class="pf-h1">Facturación</h1><p class="pf-sub">Presupuestos, recibos y tickets con su PDF.</p></div>'
         +'<div class="fac-bar-a">'
+          +'<button type="button" class="pf-btn pf-btn--ghost fac-doc-only fac-quote-only" data-act="to-receipt" title="Crear el recibo de este presupuesto">'+IC_DOC+'<span>Crear recibo</span></button>'
           +'<button type="button" class="pf-btn pf-btn--ghost fac-doc-only" data-act="dup" title="Duplicar">'+IC_DUP+'<span>Duplicar</span></button>'
           +'<button type="button" class="pf-btn pf-btn--ghost fac-doc-only" data-act="pdf" title="Abrir el documento en PDF">'+IC_PDF+'<span>PDF</span></button>'
           +'<button type="button" class="pf-btn pf-btn--primary" data-act="new">'+IC_PLUS+'<span>Nuevo recibo</span></button>'
@@ -198,7 +268,7 @@
   }
   function dockHTML(){
     return '<div class="fac-dock-top">Ajustes del documento</div>'
-      +dockSec('modalidad','Modalidad','<p class="fac-dock-sub">Elige si este documento es un recibo o un presupuesto.</p><select class="pf-select fac-dt-toggle" data-f="docType" aria-label="Modalidad"><option value="Recibo">Recibo</option><option value="Presupuesto">Presupuesto</option></select>')
+      +dockSec('modalidad','Modalidad','<p class="fac-dock-sub">Presupuesto, recibo en A4 o ticket de venta de 80 mm.</p><select class="pf-select fac-dt-toggle" data-f="docType" aria-label="Modalidad"><option value="Presupuesto">Presupuesto</option><option value="Recibo">Recibo</option><option value="Ticket">Ticket de venta</option></select>')
       +dockSec('nombre','Nombre del documento','<p class="fac-dock-sub">Un título propio para identificarlo; se muestra junto a su número.</p><input class="pf-input" data-f="title" placeholder="Ej: Maqueta casa Javier" aria-label="Nombre del documento">')
       +dockSec('cabecera','Cabecera del documento','<p class="fac-dock-sub">Elige una cabecera para este documento o crea una nueva.</p><div class="fac-preset-list"></div>'
         +'<div class="fac-dock-form" data-form="dock">'
@@ -213,12 +283,13 @@
   function renderAll(){ if(!mounted())return; renderSidebar(); renderSheet(); }
   function renderSidebar(){
     var el=q('.fac-btree'); if(!el)return;
-    var recs=S.receipts.filter(function(r){return (r.docType||'Recibo')!=='Presupuesto';});
-    var pres=S.receipts.filter(function(r){return (r.docType||'Recibo')==='Presupuesto';});
+    var recs=S.receipts.filter(function(r){return typeOf(r)==='Recibo';});
+    var tks=S.receipts.filter(function(r){return typeOf(r)==='Ticket';});
+    var pres=S.receipts.filter(function(r){return typeOf(r)==='Presupuesto';});
     function leaf(r){ var on=(billView!=='dash'&&r.id===S.cur); return '<div class="fac-bitem fac-bitem--doc'+(on?' on':'')+'" role="button" tabindex="0" data-act="sel" data-id="'+esc(r.id)+'"'+(on?' aria-current="true"':'')+'><span class="fac-bic">'+IC_DOC+'</span><span class="fac-bi-main"><span class="fac-bi-l1"><span class="fac-bi-num">'+esc(r.number)+'</span>'+(String(r.title||'').trim()?('<span class="fac-bi-tt"> · '+esc(r.title)+'</span>'):'')+'</span><span class="fac-bi-l2"><span class="fac-bi-sub">'+esc(r.client&&r.client.name?r.client.name:'Sin cliente')+'</span><span class="fac-bi-tot">'+eur(total(r))+'</span></span></span><button type="button" class="fac-bi-del" data-act="del" data-id="'+esc(r.id)+'" title="Eliminar" aria-label="Eliminar '+esc(r.number)+'">✕</button></div>'; }
     function grp(title,key,arr){ var op=billExp[key]; var x='<button type="button" class="fac-bgrp'+(op?' op':'')+'" data-act="grp" data-k="'+key+'" aria-expanded="'+(op?'true':'false')+'">'+IC_CAR+'<span>'+title+'</span><span class="fac-bg-n">'+arr.length+'</span></button>'; if(op){ x+='<div class="fac-bgrp-list">'+(arr.length?arr.map(leaf).join(''):'<div class="fac-bgrp-empty">Ninguno</div>')+'</div>'; } return x; }
     var html='<div class="fac-bitem fac-bitem--dash'+(billView==='dash'?' on':'')+'" role="button" tabindex="0" data-act="dash"><span class="fac-bic">'+IC_DASH+'</span><span class="fac-bi-main"><span class="fac-bi-num">Panel</span></span></div>';
-    html+=grp('Recibos','r',recs)+grp('Presupuestos','p',pres);
+    html+=grp('Recibos','r',recs)+grp('Presupuestos','p',pres)+grp('Tickets','t',tks);
     var st=el.scrollTop; el.innerHTML=html; if(st) el.scrollTop=st;
     var n=q('.fac-side-n'); if(n) n.textContent=String(S.receipts.length);
     var fac=q('.fac'); if(fac) fac.toggleAttribute('data-nodocs',!S.receipts.length);
@@ -275,7 +346,7 @@
       /* Sin documentos: un solo bloque centrado (icono, rótulo, pasos y botón) que ocupa el alto libre. */
       h+='<section class="pf-card fac-bd-recent fac-bd-hero"><div class="fac-bd-how">'
         +'<p class="fac-bd-how-t">Aún no hay documentos</p><p class="fac-bd-how-h">Cómo se hace un documento</p><ol class="pf-how">'
-        +'<li><b>Nuevo recibo</b> o presupuesto: se numera solo, con el formato <span class="fac-nw">SL-año-número</span>.</li>'
+        +'<li><b>Nuevo recibo</b>, y en los ajustes elige si es presupuesto o ticket. Se numera solo: <span class="fac-nw">R-, P- o T-año-número</span>.</li>'
         +'<li>Rellena el <b>cliente</b> y las <b>líneas</b>, o envíalas desde Pedidos con <b>Facturar</b>.</li>'
         +'<li>Elige la <b>cabecera</b> y las <b>frases</b> en los ajustes y descarga el <b>PDF</b>.</li></ol>'
         +'<div class="fac-bd-how-a"><button type="button" class="pf-btn pf-btn--primary" data-act="new">'+IC_PLUS+'<span>Crear el primer documento</span></button></div>'
@@ -290,12 +361,18 @@
     h+='</div>';
     main.innerHTML=h;
   }
-  function logoHTML(p){
-    if(p&&p.logo){ return '<img src="'+p.logo+'" alt="logo">'; }
-    /* 3DBilling pide logo.png (no existe en el repositorio) y, al fallar, muestra este mismo SVG:
-       aquí se pinta directamente el SVG, sin petición, con el mismo resultado en pantalla y en el PDF. */
-    return '<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#bbb">'
-      +'<svg width="58" height="58" viewBox="0 0 64 64" fill="none" stroke="#1a1a1a" stroke-width="2"><path d="M8 16H24M40 16h16M8 16v32M56 16v32M20 28h12M36 28h8M22 22h20v12l-6 6h-8l-6-6zM30 12h4v10h-4zM28 44h8M30 44l2 4 2-4M8 48h22l-6-6M56 48H40l-6 6"/></svg></span>';
+  var SITE_LOGO=new URL('../../../../img/logo-silab3d.png',SITE_JS).href;
+  /* Sin logo propio, SILAB 3D usa su logotipo horizontal (que ya lleva el nombre). */
+  function brandOf(p){
+    var company=(p&&p.company)||'SILAB3D', own=(p&&p.logo)||'';
+    var site=!own&&/^\s*silab\s*3d\s*$/i.test(company);
+    return {company:company,slogan:(p&&p.slogan)||'',logo:own||(site?SITE_LOGO:''),wordmark:site};
+  }
+  function brandHTML(p){
+    var b=brandOf(p);
+    if(b.wordmark) return '<img class="fac-dh-word" src="'+esc(b.logo)+'" alt="SILAB 3D">';
+    return (b.logo?'<div class="fac-dh-logo"><img src="'+esc(b.logo)+'" alt="logo"></div>':'')
+      +'<div><div class="fac-dh-company">'+esc(b.company)+'</div><div class="fac-dh-slogan">'+esc(b.slogan)+'</div></div>';
   }
   function phrasesHTML(r){
     var notes=Array.isArray(r.notes)?r.notes:[];
@@ -307,38 +384,72 @@
     }).join('');
     return '<div class="fac-doc-notes"><div class="fac-dn-head fac-no-print">Frases del documento — marca la casilla para incluir cada frase</div>'+rows+'<div class="fac-dn-addrow fac-no-print"><button type="button" class="fac-add-line" data-act="phrase-add">'+IC_PLUS_S+' Añadir frase</button><button type="button" class="fac-add-line" data-act="phrase-pct" title="Frase con el 50% del total, automático">'+IC_PLUS_S+' 50% del total</button><button type="button" class="fac-add-line" data-act="phrase-antres" title="Frase de anticipo y resto (como en 3DCalc)">'+IC_PLUS_S+' Anticipo / entrega</button></div></div>';
   }
+  function statusHTML(r){ var st=typeOf(r)==='Recibo'&&status(r); return st?'<span class="fac-status'+(st.done?' is-done':'')+'">'+st.text+'</span>':''; }
+  function advanceHTML(r){
+    if(!hasAdvance(r)) return '';
+    var a=billAntRes(total(r));
+    return '<div class="fac-pbox"><span class="fac-pbox-t">Para empezar</span><b class="fac-pbox-big">'+eur(a.anticipo)+'</b><span>Anticipo por Bizum, transferencia o efectivo. Los '+eur(a.resto)+' restantes se pagan a la entrega.</span></div>';
+  }
+  function metaField(label,field,value,type){ return '<div class="fac-dc-field"><label>'+label+'</label><input type="'+(type||'date')+'" value="'+esc(value||'')+'" data-f="'+field+'" aria-label="'+label+'"'+(type==='text'?' placeholder="(opcional)"':'')+'></div>'; }
+  function methodSelect(sel,attrs){ return '<select '+attrs+'>'+METHODS.map(function(m){ return '<option'+(m===sel?' selected':'')+'>'+m+'</option>'; }).join('')+'</select>'; }
+  function paymentsHTML(r){
+    var rows=payments(r).map(function(p,i){
+      return '<div class="fac-pay-row">'
+        +'<input type="date" value="'+esc(p.date)+'" data-f="pay" data-i="'+i+'" data-k="date" aria-label="Fecha del pago">'
+        +methodSelect(p.method,'data-f="pay" data-i="'+i+'" data-k="method" aria-label="Forma de pago"')
+        +'<input type="text" value="'+esc(p.label)+'" data-f="pay" data-i="'+i+'" data-k="label" aria-label="Concepto del pago" placeholder="Concepto">'
+        +'<input type="text" inputmode="decimal" class="fac-pay-amt" value="'+esc(money(p.amount))+'" data-f="pay" data-i="'+i+'" data-k="amount" aria-label="Importe pagado en euros">'
+        +'<button type="button" class="fac-row-del fac-no-print" data-act="pay-del" data-i="'+i+'" title="Quitar pago" aria-label="Quitar pago">✕</button></div>';
+    }).join('');
+    return '<div class="fac-pbox fac-pays"><span class="fac-pbox-t">Pagos recibidos</span>'+rows
+      +(rows?'<div class="fac-pay-pend"><span>Pendiente</span><b class="fac-pend">'+eur(owed(r))+'</b></div>':'<span>Sin pagos anotados: el PDF no mostrará estado ni pagos.</span>')
+      +'<div class="fac-dn-addrow"><button type="button" class="fac-add-line" data-act="pay-advance">'+IC_PLUS_S+' Anticipo</button><button type="button" class="fac-add-line" data-act="pay-rest">'+IC_PLUS_S+(rows?' Resto pendiente':' Pago completo')+'</button></div></div>';
+  }
   function renderSheet(keepFocus){
     var main=q('.fac-main'); if(!main)return; var r=cur();
     try{ renderPresetList(); renderPhrasePresetList(); }catch(e){}
     try{ syncDockControls(); }catch(e){}
     var fac=q('.fac');
     if(billView==='dash'||!r){ if(fac)fac.setAttribute('data-mode','dash'); renderBillDash(main); return; }
-    if(fac)fac.setAttribute('data-mode','doc');
+    var t=typeOf(r);
+    if(fac){ fac.setAttribute('data-mode','doc'); fac.setAttribute('data-type',PREFIX[t]); }
     var p=preset(r.presetId);
     if(!Array.isArray(r.notes)){ r.notes=[{id:uid(),text:DEFAULT_TERMS,on:true}]; save(); }
     var rows=r.lines.map(function(l,i){
       return '<tr>'
-        +'<td class="fac-cell-name" data-label="Pedido"><textarea rows="1" class="fac-gr" placeholder="Nombre del pedido" data-f="line" data-i="'+i+'" data-k="name">'+esc(l.name)+'</textarea></td>'
+        +'<td class="fac-cell-name" data-label="Concepto"><textarea rows="1" class="fac-gr" placeholder="Concepto" data-f="line" data-i="'+i+'" data-k="name">'+esc(l.name)+'</textarea></td>'
         +'<td class="fac-cell-sub" data-label="Descripción"><textarea rows="1" class="fac-gr" placeholder="Descripción" data-f="line" data-i="'+i+'" data-k="desc">'+esc(l.desc)+'</textarea></td>'
         +'<td class="fac-cell-sub" data-label="Material / color"><textarea rows="1" class="fac-gr" placeholder="Material / color" data-f="line" data-i="'+i+'" data-k="materials">'+esc(l.materials)+'</textarea></td>'
-        +'<td class="fac-u" data-label="Uds."><textarea rows="1" class="fac-gr" data-f="line" data-i="'+i+'" data-k="units">'+esc(l.units)+'</textarea></td>'
-        +'<td class="fac-num" data-label="P. unit."><textarea rows="1" class="fac-gr" inputmode="decimal" placeholder="0,00" data-f="line" data-i="'+i+'" data-k="amount">'+esc(l.amount)+'</textarea></td>'
+        +'<td class="fac-u" data-label="Uds."><textarea rows="1" class="fac-gr" data-f="line" data-i="'+i+'" data-k="units" aria-label="Unidades">'+esc(l.units)+'</textarea></td>'
+        +'<td class="fac-num" data-label="Precio €"><textarea rows="1" class="fac-gr fac-money" inputmode="decimal" placeholder="0,00" data-f="line" data-i="'+i+'" data-k="amount" aria-label="Precio unitario en euros">'+esc(lnAmount(l)?money(l.amount):'')+'</textarea></td>'
         +'<td class="fac-num fac-imp" data-imp="'+i+'" data-label="Importe">'+eur(lineImporte(l))+'</td>'
-        +'<td class="fac-x"><button type="button" class="fac-row-del" data-act="line-del" data-i="'+i+'" title="Quitar">✕</button></td></tr>';
+        +'<td class="fac-x"><button type="button" class="fac-row-del" data-act="line-del" data-i="'+i+'" title="Quitar" aria-label="Quitar línea">✕</button></td></tr>';
     }).join('');
     var focusSel=null, caret=null;
     if(keepFocus&&document.activeElement&&main.contains(document.activeElement)){ var a=document.activeElement; focusSel=a.getAttribute('data-f')+'|'+(a.getAttribute('data-i')||'')+'|'+(a.getAttribute('data-k')||'')+'|'+(a.getAttribute('data-id')||''); try{ caret=a.selectionStart; }catch(e){} }
-    main.innerHTML='<div class="fac-stage"><div class="fac-sheet">'
-      +'<div class="fac-doc-head"><div class="fac-dh-brand"><div class="fac-dh-logo">'+logoHTML(p)+'</div>'
-        +'<div><div class="fac-dh-company">'+esc(p.company||'SILAB3D')+'</div><div class="fac-dh-slogan">'+esc(p.slogan||'')+'</div></div></div>'
-        +'<div class="fac-dh-meta"><div class="fac-dh-title">'+((r.docType||'Recibo').toUpperCase())+'</div>'+(String(r.title||'').trim()?('<div class="fac-dh-name">'+esc(r.title)+'</div>'):'')
+    var meta='';
+    if(t==='Presupuesto'){
+      meta=metaField('Válido hasta','validUntil',r.validUntil)+metaField('Entrega estimada','delivery',r.delivery)+metaField('Pedido (seguimiento)','tracking',r.tracking,'text')
+        +'<div class="fac-dc-field"><label>Anticipo</label><select data-f="advance" aria-label="Anticipo"><option value="auto"'+(r.advance==='auto'?' selected':'')+'>Si supera 15 €</option><option value="yes"'+(r.advance===true?' selected':'')+'>Pedir siempre</option><option value="no"'+(r.advance!==true&&r.advance!=='auto'?' selected':'')+'>No pedir</option></select></div>';
+    } else if(t==='Recibo'){
+      meta=metaField('Según presupuesto','ref',r.ref,'text')+metaField('Pedido (seguimiento)','tracking',r.tracking,'text');
+    } else {
+      meta='<div class="fac-dc-field"><label>Pagado con</label>'+methodSelect(r.method,'data-f="method" aria-label="Forma de pago"')+'</div>';
+    }
+    main.innerHTML='<div class="fac-stage"><div class="fac-sheet'+(t==='Ticket'?' fac-sheet--t':'')+'">'
+      +'<div class="fac-layers" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'
+      +'<div class="fac-doc-head"><div class="fac-dh-brand">'+brandHTML(p)+'</div>'
+        +'<div class="fac-dh-meta"><div class="fac-dh-title">'+(t==='Ticket'?'Recibo de venta':t)+'</div>'+(String(r.title||'').trim()?('<div class="fac-dh-name">'+esc(r.title)+'</div>'):'')
         +'<div class="fac-dh-num"><textarea rows="1" class="fac-gr" data-f="number" aria-label="Número">'+esc(r.number)+'</textarea></div>'
-        +'<div class="fac-dh-date"><input type="date" value="'+esc(r.date)+'" data-f="date" aria-label="Fecha"></div></div></div>'
-      +'<div class="fac-doc-client"><div class="fac-dc-field"><label>Cliente</label><textarea rows="1" class="fac-gr" placeholder="Nombre del cliente" data-f="client.name">'+esc(r.client.name)+'</textarea></div>'
-        +'<div class="fac-dc-field"><label>Email / referencia</label><textarea rows="1" class="fac-gr" placeholder="(opcional)" data-f="client.email">'+esc(r.client.email)+'</textarea></div></div>'
-      +'<table class="fac-lines"><thead><tr><th>Pedido</th><th>Descripción</th><th>Material / color</th><th class="fac-u">Uds.</th><th class="fac-num">P. unit.</th><th class="fac-num">Importe</th><th class="fac-x"></th></tr></thead><tbody>'+rows+'</tbody></table>'
-      +'<button type="button" class="fac-add-line" data-act="line-add">'+IC_PLUS_S+' Añadir pedido</button>'
+        +'<div class="fac-dh-date"><input type="date" value="'+esc(r.date)+'" data-f="date" aria-label="Fecha"></div>'
+        +'<div class="fac-status-w">'+statusHTML(r)+'</div></div></div>'
+      +'<div class="fac-doc-meta">'+meta+'</div>'
+      +'<div class="fac-doc-client"><div class="fac-dc-field"><label>'+(t==='Recibo'?'Recibido de':'Cliente')+'</label><textarea rows="1" class="fac-gr" placeholder="'+(t==='Ticket'?'(opcional)':'Nombre del cliente')+'" data-f="client.name">'+esc(r.client.name)+'</textarea></div>'
+        +(t==='Ticket'?'':'<div class="fac-dc-field"><label>Email / referencia</label><textarea rows="1" class="fac-gr" placeholder="(opcional)" data-f="client.email">'+esc(r.client.email)+'</textarea></div>')+'</div>'
+      +'<table class="fac-lines"><thead><tr><th>Concepto</th><th>Descripción</th><th>Material / color</th><th class="fac-u">Uds.</th><th class="fac-num">Precio €</th><th class="fac-num">Importe</th><th class="fac-x"></th></tr></thead><tbody>'+rows+'</tbody></table>'
+      +'<button type="button" class="fac-add-line" data-act="line-add">'+IC_PLUS_S+' Añadir línea</button>'
       +'<div class="fac-doc-total"><span class="fac-dt-label">Total</span><span class="fac-dt-value">'+eur(total(r))+'</span></div>'
+      +(t==='Presupuesto'?'<div class="fac-adv">'+advanceHTML(r)+'</div>':t==='Recibo'?paymentsHTML(r):'<div class="fac-pay-pend"><span>Pagado</span><b class="fac-tk-paid">'+eur(total(r))+'</b></div>')
       +phrasesHTML(r)
       +'</div></div>';
     if(focusSel){ var pr=focusSel.split('|'); var s='[data-f="'+pr[0]+'"]'+(pr[1]?'[data-i="'+pr[1]+'"]':'')+(pr[2]?'[data-k="'+pr[2]+'"]':'')+(pr[3]?'[data-id="'+pr[3]+'"]':''); var el=main.querySelector(s); if(el){ el.focus(); try{ if(caret!=null)el.setSelectionRange(caret,caret); }catch(e){} } }
@@ -358,7 +469,7 @@
   }
   function renderPhrasePresetList(){ var el=q('.fac-phrase-list'); if(!el)return; var pr=S.phrasePresets||[]; el.innerHTML = pr.length ? pr.map(function(p){ return '<div class="fac-preset-row" role="button" tabindex="0" data-act="phrase-apply" data-id="'+esc(p.id)+'"><div class="fac-pr-info"><div class="fac-pr-name">'+esc(p.name)+'</div><div class="fac-pr-meta">'+((p.notes&&p.notes.length)||0)+' frases</div></div><button type="button" class="fac-pr-del" data-act="phrase-pdel" data-id="'+esc(p.id)+'" title="Eliminar" aria-label="Eliminar preset '+esc(p.name)+'">✕</button></div>'; }).join('') : '<div class="fac-dock-empty">Aún no hay presets de frases.</div>'; }
   function syncDockControls(){ var r=cur(); if(!r)return;
-    var dt=q('[data-f="docType"]'); if(dt)dt.value=(r.docType==='Presupuesto')?'Presupuesto':'Recibo';
+    var dt=q('[data-f="docType"]'); if(dt)dt.value=typeOf(r);
     var ti=q('.fac-dock [data-f="title"]'); if(ti&&document.activeElement!==ti)ti.value=(r.title||'');
   }
 
@@ -370,6 +481,10 @@
       case 'new': newReceipt(); break;
       case 'dup': duplicateReceipt(); break;
       case 'pdf': printPDF(); break;
+      case 'to-receipt': receiptFromQuote(); break;
+      case 'pay-advance': addPayment('advance'); break;
+      case 'pay-rest': addPayment('rest'); break;
+      case 'pay-del': removePayment(i); break;
       case 'dash': goDash(); break;
       case 'sel': selectReceipt(id); break;
       case 'del': e.stopPropagation(); deleteReceipt(id); break;
@@ -399,13 +514,17 @@
     var t=e.target, f=t.getAttribute&&t.getAttribute('data-f'); if(!f)return;
     if(t.classList.contains('fac-gr')) grow(t);
     if(f==='line'){ var v=t.value; var k=t.getAttribute('data-k'); if(k==='amount')v=v.replace(',','.'); updLine(+t.getAttribute('data-i'),k,v); }
-    else if(f==='number'||f==='client.name'||f==='client.email'||f==='date') upd(f,t.value);
+    else if(f==='number'||f==='client.name'||f==='client.email'||f==='date'||f==='validUntil'||f==='delivery'||f==='ref'||f==='tracking') upd(f,t.value);
+    else if(f==='pay'){ var pk=t.getAttribute('data-k'); updPayment(+t.getAttribute('data-i'),pk,pk==='amount'?t.value.replace(',','.'):t.value); }
     else if(f==='title'&&t.closest('.fac-dock')) upd('title',t.value);
     else if(f==='phrase') setPhraseText(t.getAttribute('data-id'),t.value);
   }
   function onChange(e){
     var t=e.target, f=t.getAttribute&&t.getAttribute('data-f'); if(!f)return;
     if(f==='docType') setDocType(t.value);
+    else if(f==='method') upd('method',t.value);
+    else if(f==='advance'){ var r=cur(); if(r){ r.advance=t.value==='yes'?true:t.value==='no'?false:'auto'; save(); liveTotals(r); } }
+    else if((f==='line'&&t.getAttribute('data-k')==='amount')||(f==='pay'&&t.getAttribute('data-k')==='amount')) t.value=money(t.value);
     else if(f==='phrase-on') togglePhrase(t.getAttribute('data-id'));
     else if(f==='logo') readLogo(t,function(d){ pfLogo=d; var pv=t.parentNode.querySelector('.fac-prev'); if(pv)pv.innerHTML='<img src="'+d+'" alt="">'; });
   }
@@ -457,7 +576,7 @@
   function renderSettingsBody(){
     var el=setRoot; if(!el||!el.isConnected||!S)return;
     var keep={}; el.querySelectorAll('.fac-set-form [data-pf]').forEach(function(i){ keep[i.getAttribute('data-pf')]=i.value; });
-    var y=new Date().getFullYear(), next='SL-'+y+'-'+String((S.seq||0)+1).padStart(3,'0');
+    var y=new Date().getFullYear(), next=['P','R','T'].map(function(k){ var pre=k+'-'+y+'-', mx=(S.series&&S.series[k+'-'+y])||0; S.receipts.forEach(function(r){ var n=String(r.number||''); if(n.indexOf(pre)===0)mx=Math.max(mx,parseInt(n.slice(pre.length),10)||0); }); return pre+String(mx+1).padStart(3,'0'); }).join(' · ');
     var pres=S.presets.length?S.presets.map(function(p,k){
       var lg=p.logo?'<img src="'+p.logo+'" alt="">':'<span class="fac-pr-noimg">🏷️</span>';
       return '<div class="fac-set-row"><div class="fac-pr-logo">'+lg+'</div><div class="fac-pr-info"><div class="fac-pr-name">'+esc(p.name)+(k===0?' <span class="pf-chip pf-chip--activo">Predeterminada</span>':'')+'</div><div class="fac-pr-meta">'+esc(p.company)+(p.slogan?' · '+esc(p.slogan):'')+'</div></div>'
@@ -465,7 +584,7 @@
     }).join(''):'<div class="fac-dock-empty">Aún no hay cabeceras. Sin cabecera, los documentos usan «SILAB3D».</div>';
     var phr=(S.phrasePresets||[]).length?S.phrasePresets.map(function(p){ return '<div class="fac-set-row"><div class="fac-pr-info"><div class="fac-pr-name">'+esc(p.name)+'</div><div class="fac-pr-meta">'+((p.notes&&p.notes.length)||0)+' frases</div></div><div class="fac-set-acts"><button type="button" class="fac-pr-del" data-sact="phdel" data-id="'+esc(p.id)+'" title="Eliminar" aria-label="Eliminar preset '+esc(p.name)+'">✕</button></div></div>'; }).join(''):'<div class="fac-dock-empty">Aún no hay presets de frases. Se guardan desde un documento, en el panel «Frases».</div>';
     el.innerHTML='<div class="fac-set">'
-      +'<section class="pf-card fac-set-card"><div class="pf-card-h"><span>Cabeceras de documento</span><span class="fac-set-n">'+S.presets.length+'</span></div><p class="fac-dock-sub">Empresa, lema y logo que encabezan recibos y presupuestos. La predeterminada se aplica a los documentos nuevos.</p><div class="fac-set-list">'+pres+'</div></section>'
+      +'<section class="pf-card fac-set-card"><div class="pf-card-h"><span>Cabeceras de documento</span><span class="fac-set-n">'+S.presets.length+'</span></div><p class="fac-dock-sub">Empresa, lema y logo que encabezan presupuestos, recibos y tickets. La predeterminada se aplica a los documentos nuevos.</p><div class="fac-set-list">'+pres+'</div></section>'
       +'<section class="pf-card fac-set-card"><div class="pf-card-h"><span>Nueva cabecera</span></div><div class="fac-set-form">'
         +'<label class="pf-field">Nombre del preset<input class="pf-input" data-pf="name" placeholder="Ej: SILAB3D"></label>'
         +'<label class="pf-field">Empresa<input class="pf-input" data-pf="company" placeholder="SILAB3D"></label>'
@@ -474,19 +593,15 @@
         +'<button type="button" class="pf-btn pf-btn--primary" data-sact="psave">Guardar cabecera</button></div></section>'
       +'<section class="pf-card fac-set-card"><div class="pf-card-h"><span>Presets de frases</span><span class="fac-set-n">'+(S.phrasePresets||[]).length+'</span></div><div class="fac-set-list">'+phr+'</div></section>'
       +'<section class="pf-card fac-set-card"><div class="pf-card-h"><span>Numeración y textos</span></div>'
-        +'<div class="fac-kv"><span>Formato</span><b>SL-año-número</b></div>'
-        +'<div class="fac-kv"><span>Próximo número</span><b>'+esc(next)+'</b></div>'
+        +'<div class="fac-kv"><span>Formato</span><b>P, R o T-año-número</b></div>'
+        +'<div class="fac-kv"><span>Próximos números</span><b>'+esc(next)+'</b></div>'
         +'<div class="fac-kv"><span>Documentos</span><b>'+S.receipts.length+'</b></div>'
         +'<p class="fac-dock-sub fac-terms">Frase legal de los documentos nuevos: «'+esc(DEFAULT_TERMS)+'»</p></section>'
     +'</div>';
     el.querySelectorAll('.fac-set-form [data-pf]').forEach(function(i){ var v=keep[i.getAttribute('data-pf')]; if(v)i.value=v; });
   }
 
-  /* ── PDF del documento (idéntico a 3DBilling) ──────────────────────────
-     El PDF debe verse EXACTAMENTE igual que el editor. Para lograrlo se captura
-     el propio documento (.fac-sheet) como imagen y se coloca en un PDF A4, en
-     lugar de redibujarlo a mano. Antes de capturar se clona y se convierten los
-     campos editables (textarea/input) en texto plano y se ocultan los controles. */
+  /* ── PDF del documento (texto real, lo dibuja js/pf-doc-pdf.js) ─────── */
   function _docPdfBase(r){
     var f=String((r&&r.date)||'').slice(0,10).replace(/-/g,'');
     if(!/^[0-9]{8}$/.test(f))f=todayISO().replace(/-/g,'');
@@ -532,130 +647,83 @@
       });
     }else descargar();
   }
-  function _staticFromField(el){
-    var d=document.createElement('div');
-    d.className=el.className;
-    var _v=(el.value!=null?el.value:el.textContent)||'';
-    if(el.type==='date' && /^\d{4}-\d{2}-\d{2}$/.test(_v)){ var _p=_v.split('-'); _v=_p[2]+'/'+_p[1]+'/'+_p[0]; }
-    d.textContent=_v;
-    var cs=getComputedStyle(el);
-    d.style.whiteSpace='pre-wrap';
-    d.style.font=cs.font;
-    d.style.textAlign=cs.textAlign;
-    d.style.color=cs.color;
-    d.style.lineHeight=cs.lineHeight;
-    d.style.width='100%';
-    d.style.minHeight='1em';
-    d.style.padding='0';
-    return d;
-  }
-  function _sanitizeSheet(sheet){
-    sheet.querySelectorAll('.fac-no-print,.fac-add-line,.fac-dt-toggle,.fac-dn-chk,.fac-row-del,td.fac-x,th.fac-x').forEach(function(n){ n.remove(); });
-    sheet.querySelectorAll('.fac-dn-row.fac-dn-off').forEach(function(n){ n.remove(); });
-    sheet.querySelectorAll('textarea,input').forEach(function(el){
-      if(el.type==='checkbox'||el.type==='radio'){ el.remove(); return; }
-      el.parentNode.replaceChild(_staticFromField(el), el);
-    });
-    return sheet;
-  }
-  /* PrintFlow carga jsPDF (como 3DCalc); html2canvas solo lo usaba 3DBilling: se carga al pedir el primer PDF. */
-  var LIBS={html2canvas:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'};
-  var _libP={};
+  var LIB={ jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    qr:new URL('qrcode.js',SITE_JS).href, doc:new URL('pf-doc-pdf.js',SITE_JS).href };
+  var libP={};
   function loadLib(k){
-    if(_libP[k]) return _libP[k];
-    _libP[k]=new Promise(function(res,rej){ var s=document.createElement('script'); s.src=LIBS[k]; s.async=true; s.onload=function(){ res(); }; s.onerror=function(){ _libP[k]=null; rej(new Error('No se pudo cargar '+k)); }; document.head.appendChild(s); });
-    return _libP[k];
+    if(!libP[k]) libP[k]=new Promise(function(ok,ko){ var s=document.createElement('script'); s.src=LIB[k]; s.onload=ok; s.onerror=function(){ libP[k]=null; s.remove(); ko(new Error('No se ha podido cargar '+k)); }; document.head.appendChild(s); });
+    return libP[k];
   }
   function ensureLibs(){
     var ps=[];
-    if(!window.html2canvas) ps.push(loadLib('html2canvas'));
     if(!(window.jspdf&&window.jspdf.jsPDF)) ps.push(loadLib('jspdf'));
+    if(!window.qrcode) ps.push(loadLib('qr'));
+    if(!window.PFDocPDF) ps.push(loadLib('doc'));
     return Promise.all(ps);
   }
-  function printPDF(){
-    var r=cur(); if(!r||billView==='dash'){ alert('Crea o selecciona un documento primero.'); return; }
-    if(!window.html2canvas||!(window.jspdf&&window.jspdf.jsPDF)){
-      toast('Preparando el generador de PDF…','#4D9FFF');
-      ensureLibs().then(function(){ _printPDF(r); }).catch(function(){ alert('El generador de PDF aún se está cargando. Inténtalo de nuevo en unos segundos.'); });
-      return;
-    }
-    _printPDF(r);
-  }
-  function _printPDF(r){
-    var live=q('.fac-main .fac-sheet');
-    var JS=window.jspdf&&window.jspdf.jsPDF;
-    if(!live||!window.html2canvas||!JS){ alert('El generador de PDF aún se está cargando. Inténtalo de nuevo en unos segundos.'); return; }
-
-    // contenedor a tamaño de documento, fuera de pantalla, tema claro
-    var wrap=document.createElement('div');
-    wrap.id='__pdfwrap';
-    wrap.style.cssText='position:fixed;left:-10000px;top:0;width:760px;background:#fff;padding:42px 46px;z-index:-1';
-    wrap.setAttribute('data-theme','light');
-    // Override: fuerza SIEMPRE el diseño de tabla de escritorio, sin depender de la
-    // ventana. Neutraliza las reglas móviles (data-label repetidos, filas apiladas).
-    var ovStyle=document.createElement('style');
-    ovStyle.textContent=''
-      +'#__pdfwrap .fac-sheet{width:100%!important;max-width:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important}'
-      +'#__pdfwrap table.fac-lines{table-layout:fixed!important;width:100%!important;margin-top:18px!important}'
-      +'#__pdfwrap table.fac-lines thead{display:table-header-group!important}'
-      +'#__pdfwrap table.fac-lines tbody{display:table-row-group!important}'
-      +'#__pdfwrap table.fac-lines tr{display:table-row!important;border:none!important;border-radius:0!important;padding:0!important;margin:0!important;background:transparent!important;position:static!important}'
-      +'#__pdfwrap table.fac-lines th,#__pdfwrap table.fac-lines td{display:table-cell!important;text-align:left;vertical-align:top;padding:6px 8px!important}'
-      +'#__pdfwrap table.fac-lines th{border-bottom:1.5px solid #E8E8E8!important;padding:8px!important}'
-      +'#__pdfwrap table.fac-lines td{border-bottom:1px solid #F0F0F0!important}'
-      +'#__pdfwrap table.fac-lines td::before,#__pdfwrap table.fac-lines th::before{content:none!important;display:none!important}'
-      +'#__pdfwrap table.fac-lines th.fac-num,#__pdfwrap table.fac-lines td.fac-num{width:92px;text-align:right!important}'
-      +'#__pdfwrap table.fac-lines td.fac-num .fac-num,#__pdfwrap table.fac-lines td.fac-imp{text-align:right!important;font-weight:600}'
-      +'#__pdfwrap table.fac-lines th.fac-u,#__pdfwrap table.fac-lines td.fac-u{width:56px;text-align:center!important}'
-      +'#__pdfwrap table.fac-lines td.fac-cell-name,#__pdfwrap table.fac-lines td.fac-cell-sub{flex-direction:column}'
-      +'#__pdfwrap .fac-doc-head{flex-direction:row!important}'
-      +'#__pdfwrap .fac-dh-meta{text-align:right!important;min-width:170px!important}'
-      +'#__pdfwrap .fac-doc-client{flex-direction:row!important;gap:24px!important}';
-    wrap.appendChild(ovStyle);
-    var clone=live.cloneNode(true);
-    clone.style.width='100%'; clone.style.maxWidth='none'; clone.style.boxShadow='none';
-    clone.style.borderRadius='0'; clone.style.padding='0'; clone.style.background='#fff';
-    _sanitizeSheet(clone);
-    wrap.appendChild(clone);
-    document.body.appendChild(wrap);
-
-    // El PDF NO debe depender del tamaño de la ventana: se fuerza a html2canvas a
-    // renderizar con un viewport de escritorio fijo.
-    var _wh=Math.max(wrap.scrollHeight+120,1600);
-    window.html2canvas(wrap,{scale:3,backgroundColor:'#ffffff',useCORS:true,logging:false,
-      windowWidth:1280,windowHeight:_wh}).then(function(canvas){
-      document.body.removeChild(wrap);
-      var doc=new JS({unit:'mm',format:'a4'});
-      var pw=doc.internal.pageSize.getWidth(), ph=doc.internal.pageSize.getHeight();
-      var margin=10, iw=pw-margin*2;
-      var ih=canvas.height*iw/canvas.width;
-      var img=canvas.toDataURL('image/jpeg',0.95);
-      if(ih<=ph-margin*2){
-        doc.addImage(img,'JPEG',margin,margin,iw,ih);
-      } else {
-        var pageH=ph-margin*2;
-        var pxPerMm=canvas.width/iw;
-        var sliceH=Math.floor(pageH*pxPerMm);
-        var y=0, first=true;
-        while(y<canvas.height){
-          var h=Math.min(sliceH,canvas.height-y);
-          var c2=document.createElement('canvas'); c2.width=canvas.width; c2.height=h;
-          c2.getContext('2d').drawImage(canvas,0,y,canvas.width,h,0,0,canvas.width,h);
-          if(!first)doc.addPage();
-          doc.addImage(c2.toDataURL('image/jpeg',0.95),'JPEG',margin,margin,iw,h/pxPerMm);
-          first=false; y+=h;
-        }
-      }
-      try{ doc.setProperties({title:_docPdfName(r)}); }catch(e){}
-      try{
-        var b=doc.output('blob');
-        if(_esMovil()){ _pdfMovil(b,_docPdfName(r)); }
-        else{ var w=_pdfOpenNamed(b,_docPdfName(r)); if(!w) doc.save(_docPdfName(r)); }
-      }catch(e){ doc.save(_docPdfName(r)); }
-    }).catch(function(e){
-      try{ document.body.removeChild(wrap); }catch(_){}
-      alert('No se pudo generar el PDF: '+(e&&e.message||e));
+  /* Cualquier logo (PNG, JPG, SVG) se pasa a PNG sobre blanco; si no carga, el documento sale sin él. */
+  function logoData(src){
+    if(!src) return Promise.resolve(null);
+    return new Promise(function(ok){
+      var im=new Image();
+      im.onload=function(){ try{ var w=im.naturalWidth||300, h=im.naturalHeight||300, k=Math.min(1,900/Math.max(w,h)); var c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k); var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); ok({data:c.toDataURL('image/png'),w:c.width,h:c.height}); }catch(e){ ok(null); } };
+      im.onerror=function(){ ok(null); };
+      im.src=src;
     });
+  }
+  function trackCode(v){ return String(v||'').trim().replace(/^#/,'').toUpperCase(); }
+  /* Datos que dibuja el PDF. */
+  function pdfModel(r){
+    var t=typeOf(r), b=brandOf(preset(r.presetId)), tt=total(r);
+    var notes=(r.notes||[]).filter(function(n){ return n.on; }).map(function(n){
+      if(n.auto==='antres') return antResText(r);
+      return n.auto==='pct50'?String(n.text||'')+' '+eur(tt*0.5):String(n.text||''); }).filter(function(x){ return x.trim(); });
+    var m={ kind:t==='Ticket'?'ticket':t.toLowerCase(), type:t, number:r.number||'', title:String(r.title||'').trim(), company:b.company, slogan:b.slogan, brandText:!b.wordmark,
+      client:(r.client&&r.client.name)||'', email:(r.client&&r.client.email)||'', total:eur(tt), status:null, meta:[], box:null, notes:notes,
+      lines:r.lines.filter(function(l){ return String(l.name||l.desc||l.materials||'').trim()||lnAmount(l); }).map(function(l){ var u=lnUnits(l);
+        return {name:l.name,desc:l.desc,materials:l.materials,n:u,units:u.toLocaleString('es-ES'),price:eur(lnAmount(l)),amount:eur(lineImporte(l))}; }) };
+    var code=trackCode(r.tracking);
+    if(t==='Ticket'){
+      var h=new Date(r.created||Date.now());
+      m.date=dmy(r.date)+' '+String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0');
+      m.method=r.method||'Bizum';
+      return m;
+    }
+    m.meta.push(['Fecha',dmy(r.date)]);
+    if(t==='Presupuesto'){
+      if(r.validUntil) m.meta.push(['Válido hasta',dmy(r.validUntil)]);
+      if(r.delivery) m.meta.push(['Entrega estimada',dmy(r.delivery)]);
+      if(code) m.meta.push(['Pedido',code]);
+      var accept='https://wa.me/34644070487?text='+encodeURIComponent('Hola, acepto el presupuesto '+(r.number||''));
+      var adv=hasAdvance(r), a=billAntRes(tt);
+      m.box={ title:adv?'Para empezar':'¿Te encaja?', big:adv?eur(a.anticipo):'',
+        body:adv?'Anticipo por Bizum, transferencia o efectivo. Los '+eur(a.resto)+' restantes se pagan a la entrega.':'Escanea el código y envía el mensaje para aceptar el presupuesto.',
+        qr:accept, qrText:'Aceptar por WhatsApp' };
+      if(adv&&r.delivery) m.notes=['La entrega estimada puede variar si el anticipo llega más tarde.'].concat(m.notes);
+    } else {
+      if(r.ref) m.meta.push(['Según presupuesto',String(r.ref)]);
+      if(code) m.meta.push(['Pedido',code]);
+      var pays=payments(r), url=/^(3DP|S3D)-[A-Z0-9]{6,}$/.test(code)?'https://silab3d.com/pedidos/?code='+code:'';
+      m.status=status(r);
+      if(pays.length){ var left=owed(r);
+        m.box={ title:'Pagos recibidos', rows:pays.map(function(p){ return [[dmy(p.date),p.label,p.method].filter(function(x){ return String(x||'').trim(); }).join('  ·  '),eur(lnAmount(p))]; }),
+          foot:[left>0.004?'Pendiente a la entrega':'Pendiente',eur(left)], qr:url, qrText:'Sigue tu pedido' };
+      } else if(url) m.box={ title:'Sigue tu pedido', body:'Escanea el código para ver en qué punto está.', qr:url, qrText:'Seguimiento' };
+      m.notes=[pays.length?'Este recibo acredita los pagos indicados. No sustituye a una factura.':'Este documento no sustituye a una factura.'].concat(m.notes);
+    }
+    return m;
+  }
+  function printPDF(){
+    var r=cur(); if(!r) return;
+    var b=brandOf(preset(r.presetId));
+    Promise.all([ensureLibs(),logoData(b.logo)]).then(function(res){
+      var m=pdfModel(r); m.logo=res[1]; if(!m.logo) m.brandText=true;
+      var doc=window.PFDocPDF.build(m,window.jspdf.jsPDF);
+      try{ doc.setProperties({title:_docPdfName(r)}); }catch(e){}
+      var blob=doc.output('blob');
+      if(_esMovil()){ _pdfMovil(blob,_docPdfName(r)); }
+      else { var w=_pdfOpenNamed(blob,_docPdfName(r)); if(!w) doc.save(_docPdfName(r)); }
+    }).catch(function(e){ console.error('[Facturación] PDF:',e); alert('No se pudo generar el PDF: '+((e&&e.message)||e)); });
   }
 
   window.PFFacturacion={ mount:mount, renderSettings:renderSettings, importLines:importLines, setApi:setApi, refresh:refresh, printPDF:printPDF };
