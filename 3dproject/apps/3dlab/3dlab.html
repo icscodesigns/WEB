@@ -253,8 +253,15 @@ td.k-res.pop .rs i{animation:popDot .3s var(--ease)}
 .pg-chip{display:inline-flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--border);border-radius:99px;padding:3px 4px 3px 11px;font-size:13px}
 .view .pg-chip{animation:rowIn .2s var(--ease) both}
 .pg-chip{max-width:100%;overflow-wrap:anywhere}
-.pg-chip button{width:22px;height:22px;border:none;background:transparent;color:var(--t3);border-radius:50%;display:flex;align-items:center;justify-content:center}
-.pg-chip button:hover{background:rgba(255,107,107,.16);color:var(--bad)}
+.pg-chip{padding-left:4px}
+.pg-chip.on{border-color:var(--ac);background:var(--ac-soft)}
+.pg-chip button.pg-pick{display:inline-flex;align-items:center;gap:6px;min-width:0;min-height:24px;border:none;background:transparent;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;border-radius:99px;padding:0 4px 0 7px;cursor:pointer}
+.pg-pick .pg-dot{flex:none}
+.pg-chip.on .pg-pick{font-weight:700}
+.pg-chip button.pg-del{width:22px;height:22px;flex:none;border:none;background:transparent;color:var(--t3);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.pg-chip button.pg-del:hover{background:rgba(255,107,107,.16);color:var(--bad)}
+.pg-tot{margin-top:10px;font-size:13px;color:var(--t2)}
+.pg-tot b{color:var(--t1);font-variant-numeric:tabular-nums}
 .pg-add{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .fld{height:34px;background:var(--glass);border:1px solid var(--border);border-radius:9px;color:var(--t1);font:400 13.5px 'Outfit',sans-serif;padding:0 11px;outline:none;min-width:0;transition:border-color .15s}
 .fld:focus{border-color:var(--ac)}
@@ -362,7 +369,7 @@ td.k-res.pop .rs i{animation:popDot .3s var(--ease)}
 .dcard-h .tact,.dproj-h .tact{flex:0 0 auto}
 .dempty{padding:4px 0}
 .sec-h h2,.dlg-b .btn,.btn{min-width:0}
-.pg-chip button{width:24px;height:24px}
+.pg-chip button.pg-del{width:24px;height:24px}
 .dlg .btn.danger{color:var(--bad-t);border-color:var(--bad)}
 .toast button{color:var(--ac-t)}
 .dash,.body{max-width:none}
@@ -1194,24 +1201,48 @@ function paramsTableHTML(s,t){
 }
 
 var LAB_COLORS={Negro:'#111827',Blanco:'#F9FAFB',Gris:'#6B7280',Rojo:'#EF4444',Azul:'#3B82F6',Verde:'#10B981',Amarillo:'#FACC15',Naranja:'#F97316',Morado:'#8B5CF6',Rosa:'#EC4899',Transparente:'#D1D5DB','Marrón':'#92400E',Cian:'#22D3EE',Dorado:'#D4AF37',Plata:'#C0C0C0'};
-function labColorHex(n){ return LAB_COLORS[n]||'#9CA3AF'; }
+/* nombres de filamento en inglés (p. ej. «PLA+ SKY BLUE»): el primero que aparezca decide el punto de color */
+var LAB_WORDS=[['SKY BLUE','#38BDF8'],['CYAN','#22D3EE'],['BLUE','#3B82F6'],['OLIV','#708238'],['GRASS','#65A30D'],['ORANGE GREEN','#C7A317'],['GREEN','#10B981'],['BLACK','#111827'],['WHITE','#F9FAFB'],['BROWN','#92400E'],['BEIGE','#E8D9B5'],['OAK','#B08968'],['SAKURA','#F9A8D4'],['PINK','#EC4899'],['CHERRY','#BE123C'],['RED','#EF4444'],['YELLOW','#FACC15'],['ORANGE','#F97316'],['LAVENDER','#A78BFA'],['PURPLE','#8B5CF6'],['SILVER','#C0C0C0'],['GOLD','#D4AF37'],['GRAY','#6B7280'],['GREY','#6B7280']];
+function labColorHex(n){ if(LAB_COLORS[n])return LAB_COLORS[n]; var u=String(n).toUpperCase(); var w=LAB_WORDS.filter(function(x){ return u.indexOf(x[0])>=0; })[0]; return w?w[1]:'#9CA3AF'; }
 var PGSEP='␟';
 function purgeKey(a,b){ return a+PGSEP+b; }
+var PG_EXTRA=1.25;                 /* purga que se apunta: dato introducido + 25 % */
+var PGSEL=[];                      /* colores marcados para comparar (solo en esta sesión) */
+function pgPicked(){ return S.purge.colors.filter(function(c){ return PGSEL.indexOf(c)>=0; }); }
+function pgShown(){ var p=pgPicked(); return p.length>1?p:S.purge.colors; }
+function pgVal(a,b,k){ var v=S.purge.grid[purgeKey(a,b)]; return v==null?'':String(Math.round(v*k*100)/100).replace('.',','); }
+function pgTotal(cs,k){ var t=0; cs.forEach(function(a){ cs.forEach(function(b){ var v=S.purge.grid[purgeKey(a,b)]; if(a!==b&&v!=null)t+=v*k; }); }); return String(Math.round(t*100)/100).replace('.',','); }
+function togglePurgePick(i){ var c=S.purge.colors[i]; if(c==null)return; var at=PGSEL.indexOf(c); if(at<0)PGSEL.push(c); else PGSEL.splice(at,1); GSEL=null; renderMain(); var b=document.querySelector('[data-pgpick="'+i+'"]'); if(b)b.focus({preventScroll:true}); }
+function clearPurgePick(){ PGSEL=[]; GSEL=null; renderMain(); }
+/* rehace la tabla con el +25 % y los totales tras editar, sin redibujar toda la vista */
+function pgRefresh(){
+  var cs=pgShown(); var w=document.getElementById('pg25-wrap'); if(w&&GR.pg25)w.innerHTML=purgeTableHTML(GR.pg25,cs);
+  var a=document.getElementById('pg-total'); if(a)a.textContent=pgTotal(cs,1);
+  var b=document.getElementById('pg25-total'); if(b)b.textContent=pgTotal(cs,PG_EXTRA);
+}
+function purge25Schema(cs){
+  return {id:'pg25',kind:'purge',
+    nRows:function(){return cs.length;},nCols:function(){return cs.length;},
+    type:function(){return 'num';},editable:function(){return false;},
+    header:function(c){return cs[c]||'';},label:function(r,c){ return 'De '+cs[r]+' a '+cs[c]+' con 25 % extra'; },
+    get:function(r,c){ return r===c?'':pgVal(cs[r],cs[c],PG_EXTRA); },set:function(){ return false; }
+  };
+}
 function purgeSchema(){
-  var cs=S.purge.colors;
-  return {id:'pg',kind:'purge',
+  var cs=pgShown();
+  return {id:'pg',kind:'purge',after:pgRefresh,
     nRows:function(){return cs.length;},nCols:function(){return cs.length;},
     type:function(){return 'num';},editable:function(r,c){return r!==c;},
     header:function(c){return cs[c]||'';},label:function(r,c){ return 'De '+cs[r]+' a '+cs[c]; },
     get:function(r,c){ if(r===c)return ''; var v=S.purge.grid[purgeKey(cs[r],cs[c])]; return v==null?'':String(v).replace('.',','); },
     set:function(r,c,v){ if(r===c)return false; var k=purgeKey(cs[r],cs[c]); v=String(v).trim(); if(v===''){ delete S.purge.grid[k]; return true; } var n=num(v); if(isNaN(n)||n<0)return false; S.purge.grid[k]=n; return true; },
-    colMenu:function(c){ return [{label:'Quitar «'+cs[c]+'»',icon:'trash',danger:true,fn:function(){ delPurgeColorAt(c); }}]; },
-    rowMenu:function(r){ return [{sep:true},{label:'Quitar «'+cs[r]+'»',icon:'trash',danger:true,fn:function(){ delPurgeColorAt(r); }}]; }
+    colMenu:function(c){ return [{label:'Quitar «'+cs[c]+'»',icon:'trash',danger:true,fn:function(){ delPurgeColorAt(S.purge.colors.indexOf(cs[c])); }}]; },
+    rowMenu:function(r){ return [{sep:true},{label:'Quitar «'+cs[r]+'»',icon:'trash',danger:true,fn:function(){ delPurgeColorAt(S.purge.colors.indexOf(cs[r])); }}]; }
   };
 }
-function purgeTableHTML(s){
-  var cs=S.purge.colors,n=cs.length;
-  var h='<table class="gx pgm" role="grid" data-g="pg" aria-label="Matriz de purga" aria-rowcount="'+(n+1)+'" aria-colcount="'+(n+1)+'"><thead><tr><th class="rn k-rh" scope="col" style="min-width:150px;width:auto;max-width:none;position:sticky"><div class="th-in" style="justify-content:flex-start;padding:0 12px;text-transform:none;font-weight:500;font-style:italic">origen \\ destino</div></th>';
+function purgeTableHTML(s,cs){
+  var n=cs.length;
+  var h='<table class="gx pgm" role="grid" data-g="'+s.id+'" aria-label="'+(s.id==='pg'?'Matriz de purga':'Purga a apuntar, con 25 % extra')+'" aria-rowcount="'+(n+1)+'" aria-colcount="'+(n+1)+'"><thead><tr><th class="rn k-rh" scope="col" style="min-width:150px;width:auto;max-width:none;position:sticky"><div class="th-in" style="justify-content:flex-start;padding:0 12px;text-transform:none;font-weight:500;font-style:italic">origen \\ destino</div></th>';
   cs.forEach(function(c,i){ h+='<th scope="col" data-c="'+i+'"><div class="th-in"><span class="th-t"><span class="pg-dot" style="background:'+labColorHex(c)+'"></span>'+esc(c)+'</span></div></th>'; });
   h+='</tr></thead><tbody>';
   cs.forEach(function(r,ri){ h+='<tr><td class="rn k-rh" role="rowheader" data-r="'+ri+'"><span class="pg-dot" style="background:'+labColorHex(r)+'"></span>'+esc(r)+'</td>';
@@ -1223,15 +1254,17 @@ function addPurgeColor(){ var inp=document.getElementById('pg-newc'); if(!inp)re
 function delPurgeColorAt(i){ var c=S.purge.colors[i]; if(c==null)return; mut(function(){ S.purge.colors.splice(i,1); Object.keys(S.purge.grid).forEach(function(k){ var pr=k.split(PGSEP); if(pr[0]===c||pr[1]===c)delete S.purge.grid[k]; }); }); GSEL=null; renderMain(); undoToast('Color «'+c+'» quitado'); }
 function openPurge(){ S.sel.purge=true; S.sel.t=null; GSEL=null; renderTree(); renderMain(); closeSideMobile(); }
 function purgeHTML(){
-  var s=purgeSchema(); GR[s.id]=s; var cs=S.purge.colors;
-  var chips=cs.map(function(c,i){ return '<span class="pg-chip"><span class="pg-dot" style="background:'+labColorHex(c)+';margin:0"></span>'+esc(c)+'<button title="Quitar color" aria-label="Quitar '+esc(c)+'" onclick="delPurgeColorAt('+i+')">'+I('x',13)+'</button></span>'; }).join('');
+  var s=purgeSchema(); GR[s.id]=s; var cs=S.purge.colors,shown=pgShown(),picked=pgPicked(),s25=purge25Schema(shown); GR[s25.id]=s25;
+  var chips=cs.map(function(c,i){ var on=picked.indexOf(c)>=0; return '<span class="pg-chip'+(on?' on':'')+'"><button class="pg-pick" data-pgpick="'+i+'" aria-pressed="'+on+'" title="Comparar este color" onclick="togglePurgePick('+i+')"><span class="pg-dot" style="background:'+labColorHex(c)+';margin:0"></span><span>'+esc(c)+'</span></button><button class="pg-del" title="Quitar color" aria-label="Quitar '+esc(c)+'" onclick="delPurgeColorAt('+i+')">'+I('x',13)+'</button></span>'; }).join('');
   var opts=Object.keys(LAB_COLORS).map(function(k){ return '<option value="'+esc(k)+'">'; }).join('');
   return '<div class="tv-head"><div class="tv-bc"><button onclick="goDashboard()">Panel</button> <span aria-hidden="true">›</span> <span>Matriz de purga</span></div><div class="tv-row"><h1 class="tname" style="border-color:transparent;pointer-events:none">Matriz de purga</h1><div class="tv-acts"><button class="btn" onclick="toolCopy(\'pg\')" title="Copiar selección o toda la tabla">'+I('copy')+'<span class="lbl">Copiar</span></button><button class="btn" onclick="toolPaste(\'pg\')" title="Pegar desde Excel">'+I('paste')+'<span class="lbl">Pegar</span></button></div></div></div>'
     +'<div class="body"><p class="hint">Volumen de purga (g o mm³) entre colores para impresión multicolor (AMS/MMU). La <b>fila</b> es el color de origen y la <b>columna</b> el color de destino. Puedes copiar y pegar rangos completos desde Excel.</p>'
-    +'<section class="card pad"><div class="sec-h" style="margin-bottom:14px"><h2>Colores <small>'+cs.length+'</small></h2></div><div class="pg-chips">'+chips+'<span class="pg-add"><input class="fld" id="pg-newc" list="pg-list" placeholder="Añadir color…" aria-label="Nombre del color" onkeydown="if(event.key===\'Enter\')addPurgeColor()"><datalist id="pg-list">'+opts+'</datalist><button class="btn pri" onclick="addPurgeColor()">'+I('plus')+' Añadir</button></span></div></section>'
-    +'<section class="card pad"><div class="sec-h" style="margin-bottom:14px"><h2>Matriz</h2><span class="stat hint" data-stat="pg"></span></div>'
-    +(cs.length?'<div class="gx-scroll" data-g="pg">'+purgeTableHTML(s)+'</div><p class="hint" style="margin-top:10px">Teclado: flechas, <kbd>Tab</kbd>, <kbd>Enter</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd>. Los decimales admiten coma o punto.</p>':'<div class="dempty" style="padding:10px 2px">Añade colores para construir la matriz.</div>')
-    +'</section></div>';
+    +'<section class="card pad"><div class="sec-h" style="margin-bottom:14px"><h2>Colores <small>'+cs.length+'</small></h2>'+(picked.length?'<button class="btn" onclick="clearPurgePick()">Ver todos</button>':'')+'</div>'+(cs.length>1?'<p class="hint" style="margin-bottom:12px" aria-live="polite">'+(picked.length>1?'Comparando '+picked.length+' colores.':picked.length?'Marca al menos un color más para comparar.':'Marca dos o más colores para ver solo su comparación.')+'</p>':'')+'<div class="pg-chips">'+chips+'<span class="pg-add"><input class="fld" id="pg-newc" list="pg-list" placeholder="Añadir color…" aria-label="Nombre del color" onkeydown="if(event.key===\'Enter\')addPurgeColor()"><datalist id="pg-list">'+opts+'</datalist><button class="btn pri" onclick="addPurgeColor()">'+I('plus')+' Añadir</button></span></div></section>'
+    +'<section class="card pad"><div class="sec-h" style="margin-bottom:14px"><h2>'+(picked.length>1?'Matriz reducida':'Matriz')+' <small>datos introducidos</small></h2><span class="stat hint" data-stat="pg"></span></div>'
+    +(cs.length?'<div class="gx-scroll" data-g="pg">'+purgeTableHTML(s,shown)+'</div><p class="pg-tot">Tasa de cambio: <b id="pg-total">'+pgTotal(shown,1)+'</b></p><p class="hint" style="margin-top:6px">Teclado: flechas, <kbd>Tab</kbd>, <kbd>Enter</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd>. Los decimales admiten coma o punto.</p>':'<div class="dempty" style="padding:10px 2px">Añade colores para construir la matriz.</div>')
+    +'</section>'
+    +(cs.length>1?'<section class="card pad"><div class="sec-h" style="margin-bottom:14px"><h2>Purga a apuntar <small>+25 %</small></h2><span class="stat hint" data-stat="pg25"></span><button class="btn" onclick="toolCopy(\'pg25\')" title="Copiar la tabla con el 25 % extra">'+I('copy')+'<span class="lbl">Copiar</span></button></div><div class="gx-scroll" data-g="pg25" id="pg25-wrap">'+purgeTableHTML(s25,shown)+'</div><p class="pg-tot">Tasa de cambio: <b id="pg25-total">'+pgTotal(shown,PG_EXTRA)+'</b></p></section>':'')
+    +'</div>';
 }
 
 /* ============================================================
