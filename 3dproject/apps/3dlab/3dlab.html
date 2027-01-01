@@ -275,6 +275,24 @@ td.k-res.pop .rs i{animation:popDot .3s var(--ease)}
 .pg-lbl{display:block;font-size:12.5px;color:var(--t2);margin-bottom:5px}
 .dlg .pg-err{color:var(--bad-t);font-size:12.5px;min-height:19px;margin-bottom:8px}
 form.dlg{max-height:100%;overflow:auto}
+.pt-study{border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:10px;min-width:0}
+.pt-head,.pt-row,.pt-acts,.pt-slots{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+.pt-head{flex-wrap:nowrap;margin-bottom:10px}
+.pt-name{flex:1;min-width:0;font-weight:700}
+.pt-head .ib,.pt-x{flex:none}
+.pt-row{margin-bottom:8px}
+.pt-pair{display:flex;gap:6px;align-items:center;flex:1 1 250px;min-width:0}
+.pt-pair select{flex:1 1 0;width:0;min-width:0;text-overflow:ellipsis}
+.pt-end{display:flex;gap:8px;align-items:center;margin-left:auto}
+.pt-row select.pt-len{width:112px}
+.pt-to{color:var(--t3)}
+.pt-row option{background:var(--panel);color:var(--t1)}
+.pt-err{color:var(--bad-t);font-size:12.5px;margin-top:8px}
+.pt-study>.hint{margin-top:12px}
+.pt-list{list-style:none;margin:6px 0 10px;padding:0;font-size:13px;line-height:1.9;overflow-wrap:anywhere}
+.pt-list .pg-dot,.pt-slots .pg-dot{margin-right:5px}
+.pt-list b{display:inline-block;min-width:22px;margin-right:6px}
+.pt-slots{font-size:12.5px;gap:4px 14px;overflow-wrap:anywhere}
 .pg-tot{margin-top:10px;font-size:13px;color:var(--t2)}
 .pg-tot b{color:var(--t1);font-variant-numeric:tabular-nums}
 .pg-add{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -395,6 +413,7 @@ form.dlg{max-height:100%;overflow:auto}
 </style>
 <link rel="stylesheet" href="../comun/pf-skin.css">
 <script src="../comun/pf-skin.js" data-app="3dlab"></script>
+<script src="purga3mf.js"></script>
 </head>
 <body>
 <div class="appbar" role="banner">
@@ -500,7 +519,8 @@ function norm(){ if(!S||typeof S!=='object')S={}; if(!Array.isArray(S.mods))S.mo
   if(!Array.isArray(S.paramPresets))S.paramPresets=[]; if(!Array.isArray(S.colPresets))S.colPresets=[];
   S.paramPresets=S.paramPresets.filter(function(x){ return x&&typeof x==='object'; }); S.paramPresets.forEach(function(x){ if(!x.id)x.id=uid(); if(!Array.isArray(x.params))x.params=[]; });
   S.colPresets=S.colPresets.filter(function(x){ return x&&typeof x==='object'; }); S.colPresets.forEach(function(x){ if(!x.id)x.id=uid(); if(!Array.isArray(x.cols))x.cols=[]; });
-  if(!S.purge||typeof S.purge!=='object')S.purge={colors:[],grid:{}}; if(!Array.isArray(S.purge.colors))S.purge.colors=[]; if(!S.purge.grid||typeof S.purge.grid!=='object')S.purge.grid={}; if(typeof S.purge.extra!=='number'||!(S.purge.extra>=0))S.purge.extra=25; if(typeof S.sel.purge!=='boolean')S.sel.purge=false;
+  if(!S.purge||typeof S.purge!=='object')S.purge={colors:[],grid:{}}; if(!Array.isArray(S.purge.colors))S.purge.colors=[]; if(!S.purge.grid||typeof S.purge.grid!=='object')S.purge.grid={}; if(typeof S.purge.extra!=='number'||!(S.purge.extra>=0))S.purge.extra=25;
+  if(!Array.isArray(S.purge.tests))S.purge.tests=[]; S.purge.tests=S.purge.tests.filter(function(x){ return x&&typeof x==='object'; }); S.purge.tests.forEach(function(x){ if(!x.id)x.id=uid(); if(typeof x.name!=='string')x.name='Estudio'; x.items=(Array.isArray(x.items)?x.items:[]).filter(function(e){ return e&&typeof e.from==='string'&&typeof e.to==='string'&&e.from!==e.to; }); x.items.forEach(function(e){ if([200,500,1000].indexOf(e.len)<0)e.len=500; }); }); if(typeof S.sel.purge!=='boolean')S.sel.purge=false;
   function isO(x){ return !!x&&typeof x==='object'; }
   S.mods=S.mods.filter(isO); S.mods.forEach(function(m){ if(!m.id)m.id=uid(); if(!Array.isArray(m.projs))m.projs=[]; m.projs=m.projs.filter(isO); m.projs.forEach(function(p){ if(!p.id)p.id=uid(); if(!Array.isArray(p.tests))p.tests=[]; p.tests=p.tests.filter(isO); p.tests.forEach(function(t){ if(!t.id)t.id=uid(); normTest(t); }); }); });
 }
@@ -1270,7 +1290,7 @@ function purgeTableHTML(s,cs){
   return h+'</tbody></table>';
 }
 function addPurgeColor(){ var inp=document.getElementById('pg-newc'); if(!inp)return; var name=(inp.value||'').trim(); if(!name)return; if(S.purge.colors.indexOf(name)>=0){ toast('Ese color ya está en la matriz'); return; } mut(function(){ S.purge.colors.push(name); }); GSEL=null; renderMain(); var n=document.getElementById('pg-newc'); if(n)n.focus(); }
-function delPurgeColorAt(i){ var c=S.purge.colors[i]; if(c==null)return; mut(function(){ S.purge.colors.splice(i,1); Object.keys(S.purge.grid).forEach(function(k){ var pr=k.split(PGSEP); if(pr[0]===c||pr[1]===c)delete S.purge.grid[k]; }); }); GSEL=null; renderMain(); undoToast('Color «'+c+'» quitado'); }
+function delPurgeColorAt(i){ var c=S.purge.colors[i]; if(c==null)return; mut(function(){ S.purge.colors.splice(i,1); S.purge.tests.forEach(function(x){ x.items=x.items.filter(function(e){ return e.from!==c&&e.to!==c; }); }); Object.keys(S.purge.grid).forEach(function(k){ var pr=k.split(PGSEP); if(pr[0]===c||pr[1]===c)delete S.purge.grid[k]; }); }); GSEL=null; renderMain(); undoToast('Color «'+c+'» quitado'); }
 /* cambios protegidos: un campo y la contraseña de la cuenta. check(valor) devuelve {error} o {apply} */
 function pgAsk(o){
   var C=window.DPCloud,u=C&&C.currentUser&&C.currentUser();
@@ -1317,9 +1337,57 @@ function pgRename(i){
     if(S.purge.colors.indexOf(old)<0)return {error:'Ese color ya no está en la matriz.'};
     if(n!==old&&S.purge.colors.indexOf(n)>=0)return {error:'Ese color ya está en la matriz.'};
     return {apply:function(){ if(n===old)return; mut(function(){
-        S.purge.colors[S.purge.colors.indexOf(old)]=n; var g={}; Object.keys(S.purge.grid).forEach(function(k){ g[k.split(PGSEP).map(function(x){ return x===old?n:x; }).join(PGSEP)]=S.purge.grid[k]; }); S.purge.grid=g;
+        S.purge.colors[S.purge.colors.indexOf(old)]=n; S.purge.tests.forEach(function(x){ x.items.forEach(function(e){ if(e.from===old)e.from=n; if(e.to===old)e.to=n; }); }); var g={}; Object.keys(S.purge.grid).forEach(function(k){ g[k.split(PGSEP).map(function(x){ return x===old?n:x; }).join(PGSEP)]=S.purge.grid[k]; }); S.purge.grid=g;
       }); var at=PGSEL.indexOf(old); if(at>=0)PGSEL[at]=n; GSEL=null; renderMain(); toast('Nombre del filamento cambiado'); }};
   }});
+}
+/* ===== tests de purga: cada estudio es una placa ===== */
+function ptFind(id){ return S.purge.tests.filter(function(x){ return x.id===id; })[0]; }
+function ptDo(fn){ mut(fn); renderMain(); }
+function ptAddStudy(){ ptDo(function(){ var cs=S.purge.colors; S.purge.tests.push({id:uid(),name:'Estudio '+(S.purge.tests.length+1),items:[{from:cs[0],to:cs[1],len:500}]}); }); }
+function ptDelStudy(id){ var x=ptFind(id); if(!x)return; ptDo(function(){ S.purge.tests.splice(S.purge.tests.indexOf(x),1); }); undoToast('«'+x.name+'» eliminado'); }
+function ptName(id,v){ var x=ptFind(id); v=v.trim(); if(!x||!v||v===x.name)return; ptDo(function(){ x.name=v; }); }
+/* el nuevo cambio continúa donde acabó el anterior, para no gastar en tiras de limpieza */
+function ptAddItem(id){ var x=ptFind(id); if(!x)return; ptDo(function(){ var cs=S.purge.colors,last=x.items[x.items.length-1],from=last?last.to:cs[0],to=last?last.from:cs[1]; x.items.push({from:from,to:to,len:500}); }); }
+function ptDelItem(id,i){ var x=ptFind(id); if(x)ptDo(function(){ x.items.splice(i,1); }); }
+function ptSet(id,i,k,v){
+  var x=ptFind(id),e=x&&x.items[i]; if(!e)return;
+  ptDo(function(){ if(k==='len')e.len=+v; else { var nv=S.purge.colors[+v],other=k==='from'?'to':'from'; if(e[other]===nv)e[other]=e[k]; e[k]=nv; } });
+  var el=document.getElementById('pt-'+id+'-'+i+'-'+k); if(el)el.focus({preventScroll:true});
+}
+function ptDot(c){ return '<span class="pg-dot" style="background:'+labColorHex(c)+'"></span>'; }
+function ptStudyHTML(x){
+  var P=window.Purga3mf,cs=S.purge.colors,id=x.id;
+  function sel(i,k,cur,label){ return '<select class="fld" id="pt-'+id+'-'+i+'-'+k+'" aria-label="'+label+'" onchange="ptSet(\''+id+'\','+i+',\''+k+'\',this.value)">'+cs.map(function(c,n){ return '<option value="'+n+'"'+(c===cur?' selected':'')+'>'+esc(c)+'</option>'; }).join('')+'</select>'; }
+  var rows=x.items.map(function(e,i){ return '<div class="pt-row"><span class="pt-pair">'+sel(i,'from',e.from,'Color de origen')+'<span class="pt-to" aria-hidden="true">→</span>'+sel(i,'to',e.to,'Color de destino')
+    +'</span><span class="pt-end"><select class="fld pt-len" id="pt-'+id+'-'+i+'-len" aria-label="Largo de la tira" onchange="ptSet(\''+id+'\','+i+',\'len\',this.value)">'+[200,500,1000].map(function(v){ return '<option value="'+v+'"'+(v===e.len?' selected':'')+'>'+v+' mm³</option>'; }).join('')+'</select>'
+    +'<button class="ib pt-x" title="Quitar cambio" aria-label="Quitar cambio" onclick="ptDelItem(\''+id+'\','+i+')">'+I('x',14)+'</button></span></div>'; }).join('');
+  var tiras=P?P.planificar(x.items):[],ncol=P?P.colores(x.items).length:0,err='';
+  if(!P)err='No se ha podido cargar el generador. Recarga la página.';
+  else if(!x.items.length)err='Añade al menos un cambio de color.';
+  else if(ncol>P.MAX_COLORES)err='Usa como máximo '+P.MAX_COLORES+' colores por estudio.';
+  else if(tiras.length>P.MAX_TIRAS)err='No caben en una placa: quita cambios o crea otro estudio.';
+  var list=tiras.map(function(t){ return '<li>'+(t.tipo==='test'?'<b>'+t.n+'</b> '+ptDot(t.from)+esc(t.from)+' → '+ptDot(t.color)+esc(t.color)+' · '+t.len+' mm³':'<b>USELESS</b> '+ptDot(t.color)+esc(t.color)+' · limpieza')+'</li>'; }).join('');
+  var slots=P?P.colores(x.items).map(function(c,i){ return '<span>'+(i+1)+': '+ptDot(c)+esc(c)+'</span>'; }).join(''):'';
+  return '<div class="pt-study"><div class="pt-head"><input class="fld pt-name" value="'+esc(x.name)+'" aria-label="Nombre del estudio" onchange="ptName(\''+id+'\',this.value)"><button class="ib" title="Eliminar estudio" aria-label="Eliminar estudio" onclick="ptDelStudy(\''+id+'\')">'+I('trash',14)+'</button></div>'
+    +rows+'<div class="pt-acts"><button class="btn" onclick="ptAddItem(\''+id+'\')">'+I('plus')+' Añadir cambio</button><button class="btn pri" onclick="ptDownload(\''+id+'\')"'+(err?' disabled':'')+'>'+I('dl')+' Descargar 3MF</button></div>'
+    +(err?'<p class="pt-err">'+err+'</p>':'')
+    +(tiras.length?'<p class="hint">Orden de impresión · '+tiras.length+' de '+P.MAX_TIRAS+' tiras</p><ol class="pt-list">'+list+'</ol><p class="pt-slots"><span class="hint">Ranuras del AMS</span>'+slots+'</p>':'')+'</div>';
+}
+function ptHTML(){
+  if(S.purge.colors.length<2)return '';
+  var t=S.purge.tests;
+  return '<section class="card pad"><div class="sec-h" style="margin-bottom:14px"><h2>Tests de purga <small>A1 · 0,4</small></h2><button class="btn solid" onclick="ptAddStudy()">'+I('plus')+' Nuevo estudio</button></div>'
+    +'<p class="hint" style="margin-bottom:12px">Cada estudio es una placa. Imprímelo y anota en la matriz el volumen donde el color ya sale limpio.</p>'
+    +t.map(ptStudyHTML).join('')+'</section>';
+}
+var ptAjustes=null;
+function ptDownload(id){
+  var x=ptFind(id); if(!x)return;
+  var p=ptAjustes?Promise.resolve(ptAjustes):fetch('purga-a1.json').then(function(r){ if(!r.ok)throw new Error('faltan los ajustes de impresión'); return r.json(); });
+  p.then(function(a){ ptAjustes=a; var data=window.Purga3mf.generar({nombre:x.name,items:x.items,hex:labColorHex,ajustes:a});
+    if(saveBlob('Test de purga - '+x.name.replace(/[\\\/:*?"<>|]+/g,' ').trim()+'.3mf',new Blob([data],{type:'model/3mf'})))toast('3MF descargado');
+  }).catch(function(e){ toast('No se pudo generar el 3MF: '+(e&&e.message||e),{err:true}); });
 }
 function openPurge(){ S.sel.purge=true; S.sel.t=null; GSEL=null; renderTree(); renderMain(); closeSideMobile(); }
 function purgeHTML(){
@@ -1333,6 +1401,7 @@ function purgeHTML(){
     +(cs.length?'<div class="gx-scroll" data-g="pg">'+purgeTableHTML(s,shown)+'</div><p class="pg-tot">Tasa de cambio: <b id="pg-total">'+pgTotal(shown,1)+'</b></p><p class="hint" style="margin-top:6px">Teclado: flechas, <kbd>Tab</kbd>, <kbd>Enter</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd>. Los decimales admiten coma o punto.</p>':'<div class="dempty" style="padding:10px 2px">Añade colores para construir la matriz.</div>')
     +'</section>'
     +(cs.length>1?'<section class="card pad"><div class="sec-h" style="margin-bottom:14px"><h2>Purga a apuntar <small>+'+pgPct()+' %</small></h2><span class="stat hint" data-stat="pg25"></span><button class="btn" onclick="pgEditExtra()" title="Cambiar el % extra">'+I('edit')+'<span class="lbl">Cambiar %</span></button><button class="btn" onclick="toolCopy(\'pg25\')" title="Copiar la tabla con el '+pgPct()+' % extra">'+I('copy')+'<span class="lbl">Copiar</span></button></div><div class="gx-scroll" data-g="pg25" id="pg25-wrap">'+purgeTableHTML(s25,shown)+'</div><p class="pg-tot">Tasa de cambio: <b id="pg25-total">'+pgTotal(shown,pgK())+'</b></p></section>':'')
+    +ptHTML()
     +'</div>';
 }
 
@@ -1793,7 +1862,7 @@ function importData(d){
         (Array.isArray(m.projs)?m.projs:[]).forEach(function(p){ if(!p||typeof p!=='object')return; var np={id:uid(),name:p.name||'Proyecto',tests:[]}; (Array.isArray(p.tests)?p.tests:[]).forEach(function(t){ if(!t||typeof t!=='object')return; var c=cloneIds(t); normTest(c); np.tests.push(c); }); nm.projs.push(np); }); S.mods.push(nm); });
       (src.paramPresets||[]).forEach(function(pp){ S.paramPresets.push({id:uid(),name:pp.name,params:(pp.params||[]).map(function(x){return {name:x.name,val:x.val};})}); });
       (src.colPresets||[]).forEach(function(pp){ S.colPresets.push({id:uid(),name:pp.name,cols:(pp.cols||[]).map(function(x){return {name:x.name};})}); });
-      if(src.purge&&Array.isArray(src.purge.colors)){ src.purge.colors.forEach(function(c){ if(S.purge.colors.indexOf(c)<0)S.purge.colors.push(c); }); Object.keys(src.purge.grid||{}).forEach(function(k){ if(S.purge.grid[k]==null)S.purge.grid[k]=src.purge.grid[k]; }); }
+      if(src.purge&&Array.isArray(src.purge.colors)){ src.purge.colors.forEach(function(c){ if(S.purge.colors.indexOf(c)<0)S.purge.colors.push(c); }); Object.keys(src.purge.grid||{}).forEach(function(k){ if(S.purge.grid[k]==null)S.purge.grid[k]=src.purge.grid[k]; }); (Array.isArray(src.purge.tests)?src.purge.tests:[]).forEach(function(x){ if(x&&typeof x==='object')S.purge.tests.push({id:uid(),name:x.name,items:x.items}); }); norm(); }
     });
     renderTree(); renderMain(); toast('Copia importada'); });
 }
