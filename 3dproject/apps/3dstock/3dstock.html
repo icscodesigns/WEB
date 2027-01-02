@@ -101,6 +101,11 @@ select.selx{color:var(--t1)}option{background:#161922;color:#E8EBF4}
 .cat-toggle.open .cat-car{transform:rotate(90deg)}
 .sub-h{font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:8px 14px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
 .sub-h.ok{color:var(--okc)}.sub-h.ko{color:var(--koc)}
+/* icono de color del filamento; punteado = color sin verificar */
+.sw{display:inline-block;width:20px;height:20px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 0 0 1px var(--border),0 0 0 1px var(--border)}
+.sw.nv{border:1.5px dashed var(--t3);box-shadow:none}
+.mprod-in{display:flex;align-items:center;gap:10px;min-width:0}
+.mprod-in>div{min-width:0}
 /* monitor */
 .mtable{width:100%;border-collapse:collapse;font-size:12.5px;min-width:880px}
 .mtable .mdur{font-size:12px;color:var(--t1);white-space:nowrap;text-align:center}
@@ -291,6 +296,18 @@ function updChip(){ var el=document.getElementById('updChip'); if(el)el.textCont
 function unseenWatched(){ return CH.filter(function(c){ return S.watch[String(c.vid)] && c.ts>S.lastSeen; }); }
 function aviBadge(){ var el=document.getElementById('aviBadge'); if(!el)return; var n=unseenWatched().length; el.innerHTML=n?'<span class="badge">'+(n>99?'99+':n)+'</span>':''; }
 
+/* ===== color del filamento =====
+   Solo se pinta lo anotado en data/sunlu/colores.json (sacado de la web de Sunlu); no se deduce del nombre. */
+var COL={};
+function loadColors(){ return jsonData('colores.json').then(function(d){ if(d&&typeof d==='object'){ COL=d; if(loaded)render(); } }); }
+loadColors();
+function colorKey(v){ return String(v.sku||'').trim().toLowerCase()||String(v.vid); }
+function swatch(v){ var e=COL[colorKey(v)], c=((e&&e.c)||[]).filter(function(x){return /^#[0-9a-f]{6}$/i.test(x);});
+  if(!c.length)return '<span class="sw nv" role="img" aria-label="Color sin verificar" title="Color sin verificar"></span>';
+  var bg=c.length===1?c[0]:'conic-gradient('+c.map(function(x,i){return x+' '+(i*360/c.length)+'deg '+((i+1)*360/c.length)+'deg';}).join(',')+')';
+  var t='Color según la web de Sunlu: '+c.join(' + ');
+  return '<span class="sw" role="img" aria-label="'+t+'" title="'+t+'" style="background:'+bg+'"></span>'; }
+
 /* ===== categorización (analizada de la web de Sunlu) ===== */
 function _firstIdx(t,res){ var best=-1,cat=null; for(var i=0;i<res.length;i++){ var m=res[i][1].exec(t); if(m&&(best<0||m.index<best)){ best=m.index; cat=res[i][0]; } } return cat; }
 function matCat(txt){ var t=String(txt||'').toLowerCase();
@@ -356,6 +373,7 @@ function prodRow(v,withStar){
   var price=eurF(v.price); var avgHtml=(v.avg&&Number(v.avg)>0)?('<span class="ravg">prom. '+eurF(v.avg)+'</span>'):'';
   return '<div class="row"><span class="dot '+(v.av?'av':'no')+'" title="'+(v.av?'Disponible':'Agotado')+'"></span>'
     +(v.img?'<img class="thumb" src="'+esc(v.img)+'" loading="lazy" alt="">':'')
+    +swatch(v)
     +'<div class="rmain"><div class="rname">'+esc(v.vt)+'</div><div class="rsub">'+esc(v.ptitle)+(v.sku?(' · '+esc(v.sku)):'')+'</div></div>'
     +'<span class="rprice">'+esc(price)+avgHtml+'</span>'
     +(withStar?starBtn(v.vid):'')
@@ -509,7 +527,7 @@ function monRowHTML(v){
   var rep=lastEv(v.vid,'repuesto'), out=lastEv(v.vid,'agotado'), sp=spells(v.vid);
   var avgHtml=(v.avg&&Number(v.avg)>0)?('<span class="ravg">prom. '+eurF(v.avg)+'</span>'):'';
   var _pr=parseFloat(v.price), _av=parseFloat(v.avg), pcls=(_av>0&&isFinite(_pr))?(_pr<_av-0.005?'p-lo':(_pr>_av+0.005?'p-hi':'p-eq')):'p-eq';
-  return '<tr><td class="mprod"><div class="rname">'+esc(v.vt)+'</div><div class="rsub">'+esc(v.ptitle)+'</div></td>'
+  return '<tr><td class="mprod"><div class="mprod-in">'+swatch(v)+'<div><div class="rname">'+esc(v.vt)+'</div><div class="rsub">'+esc(v.ptitle)+'</div></div></div></td>'
     +'<td class="mav">'+(v.av?'<span class="av-ic av-ok" title="Disponible"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>':'<span class="av-ic av-no" title="Agotado"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>')+'</td>'
     +'<td class="mprice"><span class="'+pcls+'">'+eurF(v.price)+'</span>'+avgHtml+'</td>'
     +'<td class="macts"><a class="mbtn mbtn-shop" href="'+esc(shopLink(v))+'" target="_blank" rel="noopener" title="Comprar en shop.app"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></a>'

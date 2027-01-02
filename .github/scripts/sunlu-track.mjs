@@ -71,7 +71,9 @@ function snapshot(products) {
       variants: vs.map(v => ({
         id: v.id, sku: v.sku || '', vt: cleanVt(v.title),
         price: String(v.price || ''), cap: String(v.compare_at_price || ''),
-        av: !!v.available
+        av: !!v.available,
+        // foto oficial de la variante: base para el icono de color de 3DStock
+        vimg: (v.featured_image && v.featured_image.src) || ''
       }))
     });
   }
