@@ -102,10 +102,27 @@ select.selx{color:var(--t1)}option{background:#161922;color:#E8EBF4}
 .sub-h{font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:8px 14px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
 .sub-h.ok{color:var(--okc)}.sub-h.ko{color:var(--koc)}
 /* icono de color del filamento; punteado = color sin verificar */
-.sw{display:inline-block;width:20px;height:20px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 0 0 1px var(--border),0 0 0 1px var(--border)}
+.sw{display:inline-block;width:24px;height:24px;border:none;padding:0;background:transparent;cursor:pointer;border-radius:50%;flex-shrink:0;box-shadow:inset 0 0 0 1px var(--border),0 0 0 1px var(--border)}
 .sw.nv{border:1.5px dashed var(--t3);box-shadow:none}
 .mprod-in{display:flex;align-items:center;gap:10px;min-width:0}
 .mprod-in>div{min-width:0}
+button.sw:hover{transform:scale(1.12)}
+#colorDlg{margin:auto;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px;border-radius:16px;border:1px solid var(--border);background:#12141d;color:var(--t1);font-family:'Outfit',system-ui,sans-serif;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+[data-theme=light] #colorDlg{background:#fff}
+#colorDlg::backdrop{background:rgba(6,8,15,.66);backdrop-filter:blur(6px)}
+.cd-hd{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;overflow-wrap:anywhere}
+.cd-name{font-weight:700;font-size:15px}.cd-prod{font-size:11.5px;color:var(--t2)}
+.cd-x{border:none;background:transparent;color:var(--t2);font-size:24px;line-height:1;cursor:pointer;padding:0 4px;flex-shrink:0}
+.cd-big{height:clamp(110px,34dvh,220px);border-radius:12px;margin:12px 0;box-shadow:inset 0 0 0 1px var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--t2)}
+.cd-big.nv{border:1.5px dashed var(--t3)}
+.cd-code{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--border)}
+.cd-code .sw{cursor:default}
+.cd-code dl{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin:0}
+.cd-code dt{font-size:10px;font-weight:800;color:var(--t2)}
+.cd-code dd{margin:0;font:600 13px ui-monospace,Consolas,monospace;user-select:all}
+.cd-copy{border:1px solid var(--border);background:transparent;color:var(--t1);border-radius:8px;padding:4px 9px;font:600 11px 'Outfit',sans-serif;cursor:pointer}
+.cd-src{font-size:11.5px;color:var(--t3);margin-top:8px;line-height:1.5}
+@media(max-width:360px){.cd-code .sw{display:none}}
 /* monitor */
 .mtable{width:100%;border-collapse:collapse;font-size:12.5px;min-width:880px}
 .mtable .mdur{font-size:12px;color:var(--t1);white-space:nowrap;text-align:center}
@@ -183,6 +200,7 @@ select.selx{color:var(--t1)}option{background:#161922;color:#E8EBF4}
 <script src="../comun/pf-skin.js" data-app="3dstock"></script>
 </head>
 <body>
+<dialog id="colorDlg" aria-labelledby="cdName"></dialog>
 <div class="appbar">
   <button class="ab-ic-btn" onclick="document.body.classList.toggle('side-off')" title="Mostrar u ocultar el menú"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <span class="ab-app"><span class="ab-appic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.7"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.1"/><path d="M20.6 12c0 4.6-8.6 4.6-8.6 0" stroke-linecap="round"/></svg></span><span class="ab-name">3DStock</span></span>
@@ -302,11 +320,29 @@ var COL={};
 function loadColors(){ return jsonData('colores.json').then(function(d){ if(d&&typeof d==='object'){ COL=d; if(loaded)render(); } }); }
 loadColors();
 function colorKey(v){ return String(v.sku||'').trim().toLowerCase()||String(v.vid); }
-function swatch(v){ var e=COL[colorKey(v)], c=((e&&e.c)||[]).filter(function(x){return /^#[0-9a-f]{6}$/i.test(x);});
-  if(!c.length)return '<span class="sw nv" role="img" aria-label="Color sin verificar" title="Color sin verificar"></span>';
-  var bg=c.length===1?c[0]:'conic-gradient('+c.map(function(x,i){return x+' '+(i*360/c.length)+'deg '+((i+1)*360/c.length)+'deg';}).join(',')+')';
-  var t='Color según la web de Sunlu: '+c.join(' + ');
-  return '<span class="sw" role="img" aria-label="'+t+'" title="'+t+'" style="background:'+bg+'"></span>'; }
+function colorsOf(k){ var e=COL[k]; return ((e&&e.c)||[]).filter(function(x){return /^#[0-9a-f]{6}$/i.test(x);}); }
+function swBg(c){ return c.length===1?c[0]:'conic-gradient('+c.map(function(x,i){return x+' '+(i*360/c.length)+'deg '+((i+1)*360/c.length)+'deg';}).join(',')+')'; }
+/* origen: «oficial» = código publicado por Sunlu; cualquier otro = medido en su foto */
+function colorSrc(k){ return (COL[k]&&COL[k].o==='oficial')?'Código publicado por Sunlu':'Aproximado, medido en la foto de Sunlu'; }
+function swatch(v){ var k=colorKey(v), c=colorsOf(k), t=c.length?c.join(' + ').toUpperCase():'Color sin verificar';
+  return '<button type="button" class="sw'+(c.length?'':' nv')+'" data-col="'+esc(k)+'" data-name="'+esc(v.vt)+'" data-prod="'+esc(v.ptitle)+'" title="'+esc(t)+' · ampliar" aria-label="Ampliar color: '+esc(t)+'"'+(c.length?' style="background:'+swBg(c)+'"':'')+'></button>'; }
+function rgbOf(h){ return 'rgb('+[1,3,5].map(function(i){return parseInt(h.substr(i,2),16);}).join(', ')+')'; }
+function colorDialogHTML(k,name,prod){ var c=colorsOf(k);
+  var codes=c.map(function(x,i){ var H=x.toUpperCase(), R=rgbOf(x);
+    return '<div class="cd-code"><span class="sw" style="background:'+x+'"></span><dl>'
+      +'<dt>HEX</dt><dd>'+H+'</dd><button type="button" class="cd-copy" data-copy="'+H+'">Copiar</button>'
+      +'<dt>RGB</dt><dd>'+R+'</dd><button type="button" class="cd-copy" data-copy="'+R+'">Copiar</button></dl></div>'; }).join('');
+  return '<div class="cd-hd"><div><div class="cd-name" id="cdName">'+esc(name)+'</div><div class="cd-prod">'+esc(prod)+'</div></div><button type="button" class="cd-x" aria-label="Cerrar">&times;</button></div>'
+    +'<div class="cd-big'+(c.length?'':' nv')+'"'+(c.length?' style="background:'+swBg(c)+'"':'')+'>'+(c.length?'':'Color sin verificar')+'</div>'
+    +(c.length?codes+'<div class="cd-src">'+colorSrc(k)+'</div>':'<div class="cd-src">Todavía no hay un color comprobado para este filamento, así que no se muestran códigos.</div>'); }
+document.addEventListener('click',function(ev){
+  var d=document.getElementById('colorDlg'), t=ev.target;
+  var b=t.closest('button[data-col]');
+  if(b){ d.innerHTML=colorDialogHTML(b.getAttribute('data-col'),b.getAttribute('data-name'),b.getAttribute('data-prod')); d.showModal(); return; }
+  if(t===d||t.closest('.cd-x')){ d.close(); return; }
+  var cp=t.closest('[data-copy]');
+  if(cp&&navigator.clipboard){ navigator.clipboard.writeText(cp.getAttribute('data-copy')).then(function(){ cp.textContent='Copiado'; setTimeout(function(){ cp.textContent='Copiar'; },1500); },function(){}); }
+});
 
 /* ===== categorización (analizada de la web de Sunlu) ===== */
 function _firstIdx(t,res){ var best=-1,cat=null; for(var i=0;i<res.length;i++){ var m=res[i][1].exec(t); if(m&&(best<0||m.index<best)){ best=m.index; cat=res[i][0]; } } return cat; }
