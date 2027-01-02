@@ -279,12 +279,12 @@ function load(){ try{var d=JSON.parse(localStorage.getItem(SK)); if(d&&typeof d=
   if(d.purge&&typeof d.purge==='object')S.purge=Object.assign({values:[],active:{},colors:[]},d.purge);
   S.oseq=Number(d.oseq)||0; if(Array.isArray(d.calDays))S.calDays=d.calDays;
 } }catch(e){} }
-var saveT=null, myTs=0, loaded=false;
+var saveT=null, myTs=0, loaded=false, myStamps={};
 /* Mientras haya cambios de Configuración sin confirmar (_cfgDirty) NADA se guarda en la nube:
    save()/cloudPush() quedan en espera (_saveHeld) hasta confirmar con la contraseña. */
 var _cfgDirty=false, _saveHeld=false;
 function save(){ if(!loaded)return; if(_cfgDirty){ _saveHeld=true; return; } clearTimeout(saveT); saveT=setTimeout(cloudPush,700); }
-function cloudPush(){ if(_cfgDirty){ _saveHeld=true; return; } try{ if(window.DPCloud&&window.DPCloud.configured&&window.DPCloud.currentUser&&window.DPCloud.currentUser()){ myTs=Date.now(); return window.DPCloud.saveState(PF_KEY,S,myTs).then(function(){ return true; },function(e){console.warn('[PrintFlow] guardado en nube falló:',e&&(e.message||e)); return false; }); } else if(window.DPCloud&&window.DPCloud.configured){ console.warn('[PrintFlow] sin sesión de Firebase: se guarda solo en este navegador.'); } }catch(e){} }
+function cloudPush(){ if(_cfgDirty){ _saveHeld=true; return; } try{ if(window.DPCloud&&window.DPCloud.configured&&window.DPCloud.currentUser&&window.DPCloud.currentUser()){ myTs=Date.now(); myStamps[myTs]=1; return window.DPCloud.saveState(PF_KEY,S,myTs).then(function(){ return true; },function(e){console.warn('[PrintFlow] guardado en nube falló:',e&&(e.message||e)); try{ toast3('No se ha guardado en la nube. No cierres la app: '+((e&&(e.code||e.message))||e),'#FF6B8A'); }catch(x){} return false; }); } else if(window.DPCloud&&window.DPCloud.configured){ console.warn('[PrintFlow] sin sesión de Firebase: se guarda solo en este navegador.'); } }catch(e){} }
 
 /* ===== contexto de edición ====================================================
    Los formularios de la Calculadora (información, parámetros, utilitarios,
@@ -3813,7 +3813,11 @@ function _purge(){ try{localStorage.removeItem(SK);localStorage.removeItem(SK+'_
   function applyRemote(d){
     if(_first){
       _first=false;
-      if(d && d.data && typeof d.data==='object'){ _boot(d.data); _purge(); webWatchSync(); return; }
+      if(d && d.data && typeof d.data==='object'){
+        /* Documentos creados sin sesión en este navegador: se unen a la nube antes de borrar la copia local. */
+        var n=0; try{ var old=JSON.parse(localStorage.getItem(SK)); if(old&&old.billing){ if(!d.data.billing)d.data.billing={}; n=pfMergeDocs(d.data.billing,old.billing); } }catch(e){}
+        _boot(d.data); if(n){ Promise.resolve(cloudPush()).then(function(ok){ if(ok)_purge(); }); toast3(n+(n===1?' documento recuperado':' documentos recuperados')+' de este navegador','#34D399'); } else _purge();
+        webWatchSync(); return; }
       /* Aún no hay estado propio de PrintFlow en la nube: se comprueba en el servidor y, solo si de verdad
          no existe, se clona UNA vez desde 3DCalc y 3DBilling (después las apps son independientes). */
       pfFirstCloudState().then(function(r){
@@ -3828,9 +3832,16 @@ function _purge(){ try{localStorage.removeItem(SK);localStorage.removeItem(SK+'_
     }
     if(!loaded)return;
     if(!d||!d.data||typeof d.data!=='object')return;
-    if((d.updated||0)<=myTs)return;
+    if(myStamps[d.updated])return;
+    if((d.updated||0)<=myTs){
+      /* Guardado por otro dispositivo con el reloj atrasado: se recuperan al menos sus documentos. */
+      if(!_cfgDirty&&d.data.billing){ if(!S.billing)S.billing={}; var m=pfMergeDocs(S.billing,d.data.billing); if(m){ save(); if(view==='fac')render(); } }
+      return;
+    }
     if(_cfgDirty){ _cfgHeldRemote=d; return; }   /* hay cambios de Configuración sin confirmar: se aplica al terminar */
-    S=d.data; migNames(S); applyBrand(); render(); _migFlush();
+    /* Una copia antigua de otro dispositivo no debe llevarse por delante documentos que aquí existen. */
+    var mine=S.billing, back=0; if(mine){ if(!d.data.billing)d.data.billing={}; back=pfMergeDocs(d.data.billing,mine); }
+    S=d.data; migNames(S); applyBrand(); render(); _migFlush(); if(back)save();
     trackerPull(_trkDocs);   /* repara la ficha pública de los pedidos si el estado recibido la deja atrás */
   }
   /* Sin sesión de Firebase (o sin conexión con Firebase): la app funciona con los datos de este navegador. */

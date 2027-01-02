@@ -83,13 +83,13 @@
   var METHODS=['Bizum','Efectivo','Transferencia','Tarjeta'];
   var VALID_DAYS=15, ADVANCE_FROM=15; /* términos: anticipo en pedidos de más de 15 € */
   function typeOf(r){ return PREFIX[r&&r.docType]?r.docType:'Recibo'; }
-  /* Una serie por tipo y año: sigue al mayor número emitido (o al contador, si se borró el último). */
+  /* Igual que los pedidos de la Calculadora (S3D-XXXXXX): letra del tipo y 6 caracteres al azar, sin 0/O ni 1/I. */
+  var ID_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   function nextNumber(type){
-    var pre=(PREFIX[type]||'R')+'-'+new Date().getFullYear()+'-', mx=0;
-    if(!S.series||typeof S.series!=='object') S.series={};
-    S.receipts.forEach(function(r){ var n=String(r.number||''); if(n.indexOf(pre)===0){ var v=parseInt(n.slice(pre.length),10); if(v>mx)mx=v; } });
-    var k=pre.slice(0,-1), v=Math.max(mx,S.series[k]||0)+1; S.series[k]=v;
-    return pre+String(v).padStart(3,'0');
+    var pre=(PREFIX[type]||'R')+'-', n;
+    do{ n=pre; for(var i=0;i<6;i++) n+=ID_CHARS.charAt(Math.floor(Math.random()*ID_CHARS.length)); }
+    while(S.receipts.some(function(r){ return r.number===n; }));
+    return n;
   }
   function addDays(iso,n){ var p=String(iso||todayISO()).split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   function dmy(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||'')); return m?m[3]+'/'+m[2]+'/'+m[1]:''; }
@@ -124,7 +124,7 @@
   function open(r){ S.receipts.unshift(r); S.cur=r.id; billView=null; save(); renderAll(); afterPick(); }
   function newReceipt(){ if(!S) return; billView=null; open(makeDoc('Recibo')); }
   function selectReceipt(id){ billView=null; S.cur=id; renderAll(); afterPick(); }
-  function deleteReceipt(id){ if(!confirm('¿Eliminar este documento?'))return; S.receipts=S.receipts.filter(function(r){return r.id!==id;}); if(S.cur===id)S.cur=(S.receipts[0]&&S.receipts[0].id)||null; save(); renderAll(); }
+  function deleteReceipt(id){ if(!confirm('¿Eliminar este documento?'))return; S.receipts=S.receipts.filter(function(r){return r.id!==id;}); if(!S.deleted||typeof S.deleted!=='object')S.deleted={}; S.deleted[id]=Date.now(); if(S.cur===id)S.cur=(S.receipts[0]&&S.receipts[0].id)||null; save(); renderAll(); }
   function duplicateReceipt(){ var r=cur(); if(!r)return; var t=typeOf(r); var c=JSON.parse(JSON.stringify(r)); c.id=uid(); c.number=nextNumber(t); c.date=todayISO(); c.created=Date.now();
     if(t==='Presupuesto'){ c.validUntil=addDays(c.date,VALID_DAYS); c.delivery=''; } else { c.payments=[]; delete c.ref; }
     initType(c); open(c); toast('Documento duplicado: '+c.number,'#34D399'); }
@@ -194,8 +194,8 @@
   function removeLine(i){ var r=cur(); if(!r)return; r.lines.splice(i,1); if(!r.lines.length)r.lines.push({name:'',desc:'',materials:'',units:1,amount:0}); save(); renderSheet(); renderSidebar(); }
   /* Al cambiar de tipo, un número automático (P-, R-, T-) pasa a la serie nueva; los demás se respetan. */
   function setDocType(v){ var r=cur(); if(!r||!PREFIX[v]||v===typeOf(r))return; var old=typeOf(r);
-    var m=new RegExp('^('+PREFIX[old]+')-(\\d{4})-(\\d+)$').exec(String(r.number||''));
-    r.docType=v; if(m){ var k=m[1]+'-'+m[2]; if(S.series&&S.series[k]===+m[3])S.series[k]--; r.number=''; r.number=nextNumber(v); }
+    var auto=new RegExp('^'+PREFIX[old]+'-([A-HJ-NP-Z2-9]{6}|\\d{4}-\\d+)$').test(String(r.number||''));
+    r.docType=v; if(auto) r.number=nextNumber(v);
     initType(r);
     (r.notes||[]).forEach(function(n){ if(n.text===DEFAULT_TERMS&&(v==='Ticket'||old==='Ticket')) n.on=v!=='Ticket'; });
     save(); renderAll(); }
@@ -235,7 +235,9 @@
   function delPhrasePreset(id){ if(!Array.isArray(S.phrasePresets))return; var pr=S.phrasePresets.filter(function(x){return x.id===id;})[0]; if(!pr)return; if(!confirm('¿Eliminar el preset "'+pr.name+'"?'))return; S.phrasePresets=S.phrasePresets.filter(function(x){return x.id!==id;}); save(); renderPhrasePresetList(); renderSettingsBody(); }
   function openDockSec(k){ dockSecOpen[k]=true; var s=q('.fac-dock-sec[data-sec="'+k+'"]'); if(s){ s.classList.add('open'); var h=s.querySelector('.fac-dock-h'); if(h)h.setAttribute('aria-expanded','true'); } }
   function toggleDockSec(k){ dockSecOpen[k]=!dockSecOpen[k]; var s=q('.fac-dock-sec[data-sec="'+k+'"]'); if(s){ s.classList.toggle('open',!!dockSecOpen[k]); var h=s.querySelector('.fac-dock-h'); if(h)h.setAttribute('aria-expanded',dockSecOpen[k]?'true':'false'); } }
-  function readLogo(input,cb){ var f=input.files&&input.files[0]; if(!f)return; var rd=new FileReader(); rd.onload=function(){ cb(rd.result); }; rd.readAsDataURL(f); }
+  function readLogo(input,cb){ var f=input.files&&input.files[0]; if(!f)return; var rd=new FileReader(); rd.onload=function(){ var raw=rd.result, im=new Image();
+      im.onload=function(){ var k=Math.min(1,480/Math.max(im.naturalWidth,im.naturalHeight)); if(k>=1&&raw.length<120000){ cb(raw); return; } try{ var c=document.createElement('canvas'); c.width=Math.max(1,Math.round(im.naturalWidth*k)); c.height=Math.max(1,Math.round(im.naturalHeight*k)); c.getContext('2d').drawImage(im,0,0,c.width,c.height); var out=c.toDataURL('image/png'); cb(out.length<raw.length?out:raw); }catch(e){ cb(raw); } };
+      im.onerror=function(){ cb(raw); }; im.src=raw; }; rd.readAsDataURL(f); }
 
   /* ── pintado ────────────────────────────────────────────────────────── */
   function shellHTML(){
@@ -346,7 +348,7 @@
       /* Sin documentos: un solo bloque centrado (icono, rótulo, pasos y botón) que ocupa el alto libre. */
       h+='<section class="pf-card fac-bd-recent fac-bd-hero"><div class="fac-bd-how">'
         +'<p class="fac-bd-how-t">Aún no hay documentos</p><p class="fac-bd-how-h">Cómo se hace un documento</p><ol class="pf-how">'
-        +'<li><b>Nuevo recibo</b>, y en los ajustes elige si es presupuesto o ticket. Se numera solo: <span class="fac-nw">R-, P- o T-año-número</span>.</li>'
+        +'<li><b>Nuevo recibo</b>, y en los ajustes elige si es presupuesto o ticket. Se numera solo: <span class="fac-nw">R-, P- o T- y 6 caracteres</span>.</li>'
         +'<li>Rellena el <b>cliente</b> y las <b>líneas</b>, o envíalas desde Pedidos con <b>Facturar</b>.</li>'
         +'<li>Elige la <b>cabecera</b> y las <b>frases</b> en los ajustes y descarga el <b>PDF</b>.</li></ol>'
         +'<div class="fac-bd-how-a"><button type="button" class="pf-btn pf-btn--primary" data-act="new">'+IC_PLUS+'<span>Crear el primer documento</span></button></div>'
@@ -559,6 +561,7 @@
         var b=e.target.closest('[data-sact]'); if(!b)return;
         var a=b.getAttribute('data-sact'), id=b.getAttribute('data-id');
         if(a==='pdel') delPreset(id);
+        else if(a==='recover') recoverFromBilling(b);
         else if(a==='pdef') presetDefault(id);
         else if(a==='phdel') delPhrasePreset(id);
         else if(a==='logo-pick'){ var f=el.querySelector('.fac-set-file'); if(f)f.click(); }
@@ -573,10 +576,26 @@
     }
     renderSettingsBody();
   }
+  /* Lectura de 3DBilling (no se escribe en él): solo añade los documentos que faltan. */
+  function recoverFromBilling(btn){
+    if(!window.pfMergeDocs||!ensureState()) return;
+    if(!confirm('Se añadirán los documentos de 3DBilling que no estén en PrintFlow (también los que hubieras borrado aquí antes). ¿Continuar?')) return;
+    if(btn)btn.disabled=true;
+    var DC=window.DPCloud, cloud=DC&&DC.loadState&&DC.currentUser&&DC.currentUser();
+    Promise.resolve(cloud?DC.loadState('billing'):null).then(function(data){
+      if(!data){ try{ data=JSON.parse(localStorage.getItem('dp3_billing')); }catch(e){} }
+      if(!ensureState()) return;
+      ((data&&data.receipts)||[]).forEach(function(r){ if(r&&S.deleted)delete S.deleted[r.id]; });
+      var n=window.pfMergeDocs(S,data);
+      if(n){ save(); flush(); }
+      toast(n?(n===1?'1 documento recuperado':n+' documentos recuperados'):'3DBilling no tiene documentos que falten',n?'#34D399':'#4D9FFF');
+      renderSettingsBody();
+    }).catch(function(){ if(btn)btn.disabled=false; toast('No se pudo leer 3DBilling','#FF6B8A'); });
+  }
   function renderSettingsBody(){
     var el=setRoot; if(!el||!el.isConnected||!S)return;
     var keep={}; el.querySelectorAll('.fac-set-form [data-pf]').forEach(function(i){ keep[i.getAttribute('data-pf')]=i.value; });
-    var y=new Date().getFullYear(), next=['P','R','T'].map(function(k){ var pre=k+'-'+y+'-', mx=(S.series&&S.series[k+'-'+y])||0; S.receipts.forEach(function(r){ var n=String(r.number||''); if(n.indexOf(pre)===0)mx=Math.max(mx,parseInt(n.slice(pre.length),10)||0); }); return pre+String(mx+1).padStart(3,'0'); }).join(' · ');
+    
     var pres=S.presets.length?S.presets.map(function(p,k){
       var lg=p.logo?'<img src="'+p.logo+'" alt="">':'<span class="fac-pr-noimg">🏷️</span>';
       return '<div class="fac-set-row"><div class="fac-pr-logo">'+lg+'</div><div class="fac-pr-info"><div class="fac-pr-name">'+esc(p.name)+(k===0?' <span class="pf-chip pf-chip--activo">Predeterminada</span>':'')+'</div><div class="fac-pr-meta">'+esc(p.company)+(p.slogan?' · '+esc(p.slogan):'')+'</div></div>'
@@ -593,9 +612,9 @@
         +'<button type="button" class="pf-btn pf-btn--primary" data-sact="psave">Guardar cabecera</button></div></section>'
       +'<section class="pf-card fac-set-card"><div class="pf-card-h"><span>Presets de frases</span><span class="fac-set-n">'+(S.phrasePresets||[]).length+'</span></div><div class="fac-set-list">'+phr+'</div></section>'
       +'<section class="pf-card fac-set-card"><div class="pf-card-h"><span>Numeración y textos</span></div>'
-        +'<div class="fac-kv"><span>Formato</span><b>P, R o T-año-número</b></div>'
-        +'<div class="fac-kv"><span>Próximos números</span><b>'+esc(next)+'</b></div>'
+        +'<div class="fac-kv"><span>Formato</span><b>P-, R- o T- y 6 caracteres</b></div>'
         +'<div class="fac-kv"><span>Documentos</span><b>'+S.receipts.length+'</b></div>'
+        +'<p class="fac-dock-sub">¿Falta un documento hecho en 3DBilling? Se añaden los que no estén aquí, sin tocar los demás.</p><button type="button" class="pf-btn pf-btn--ghost" data-sact="recover">Traer documentos de 3DBilling</button>'
         +'<p class="fac-dock-sub fac-terms">Frase legal de los documentos nuevos: «'+esc(DEFAULT_TERMS)+'»</p></section>'
     +'</div>';
     el.querySelectorAll('.fac-set-form [data-pf]').forEach(function(i){ var v=keep[i.getAttribute('data-pf')]; if(v)i.value=v; });

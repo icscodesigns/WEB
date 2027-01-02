@@ -43,6 +43,23 @@ cloudPush=function(){
   return _pfCloudPush0();
 };
 
+/* ── Documentos de Facturación: unir sin perder ───────────────────────────────
+   Añade a «dst» los documentos de «src» que no tenga (por id) y respeta los borrados
+   (billing.deleted). Devuelve cuántos ha añadido. Nunca quita un documento no borrado. */
+function pfMergeDocs(dst,src){
+  if(!dst||!src||typeof src!=='object') return 0;
+  var del=Object.assign({},src.deleted||{},dst.deleted||{});
+  if(!Array.isArray(dst.receipts))dst.receipts=[]; if(!Array.isArray(dst.presets))dst.presets=[];
+  dst.receipts=dst.receipts.filter(function(r){ return r&&!del[r.id]; });
+  var have={}, n=0; dst.receipts.forEach(function(r){ have[r.id]=1; });
+  (Array.isArray(src.receipts)?src.receipts:[]).forEach(function(r){ if(r&&r.id&&!have[r.id]&&!del[r.id]){ dst.receipts.push(_pfCopy(r)); have[r.id]=1; n++; } });
+  (Array.isArray(src.presets)?src.presets:[]).forEach(function(p){ if(p&&!dst.presets.some(function(x){ return x.id===p.id; })&&(src.receipts||[]).some(function(r){ return r&&r.presetId===p.id; })) dst.presets.push(_pfCopy(p)); });
+  if(Object.keys(del).length)dst.deleted=del;
+  if(n)dst.receipts.sort(function(a,b){ return (b.created||0)-(a.created||0); });
+  return n;
+}
+window.pfMergeDocs=pfMergeDocs;
+
 /* ── Clonado desde 3DCalc y 3DBilling ─────────────────────────────────────── */
 function _pfLS(k){ try{ var v=JSON.parse(localStorage.getItem(k)); return (v&&typeof v==='object')?v:null; }catch(e){ return null; } }
 function _pfCopy(v){ return JSON.parse(JSON.stringify(v)); }
@@ -86,8 +103,8 @@ function pfCloneToast(info){ if(!info)return;
 function pfReimportAsk(){
   if(_cfgDirty){ toast3('Primero confirma o descarta los cambios pendientes de Configuración','#F4B740'); return; }
   openModal('<div class="mtit">Volver a importar desde 3DCalc y 3DBilling</div>'
-    +'<p class="pf-sub" style="line-height:1.6">Se <b>sustituirán</b> los datos de PrintFlow (pedidos, calculadora, calendario, catálogo, plantillas, configuración y facturación) por los que tengan ahora 3DCalc y 3DBilling. Esta acción no se puede deshacer.</p>'
-    +'<p class="pf-sub" style="line-height:1.6">Se conservan: las opciones del desplegable de seguimiento, la etapa de seguimiento de los pedidos que sigan existiendo y las solicitudes web recibidas en PrintFlow que no estén en 3DCalc.</p>'
+    +'<p class="pf-sub" style="line-height:1.6">Se <b>sustituirán</b> los datos de PrintFlow (pedidos, calculadora, calendario, catálogo, plantillas y configuración) por los que tengan ahora 3DCalc y 3DBilling. Esta acción no se puede deshacer.</p>'
+    +'<p class="pf-sub" style="line-height:1.6">Se conservan: los documentos de Facturación (se añaden los de 3DBilling que falten), las opciones del desplegable de seguimiento, la etapa de seguimiento de los pedidos que sigan existiendo y las solicitudes web recibidas en PrintFlow que no estén en 3DCalc.</p>'
     +'<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn ghost pf-btn pf-btn--ghost" onclick="closeModal()">Cancelar</button><button type="button" class="btn danger pf-btn" id="pfReimpOk" onclick="pfReimport()">Sí, importar y sobrescribir</button></div>'); }
 function pfReimport(){
   var b=document.getElementById('pfReimpOk'); if(b){ b.disabled=true; b.textContent='Importando…'; }
@@ -100,6 +117,8 @@ function pfReimport(){
     var keep=(prev.orders||[]).filter(function(o){ return o&&o.web_localizador&&!srcLocs[o.web_localizador]; });
     if(keep.length)st.orders=keep.map(_pfCopy).concat(st.orders||[]);
     st.pf_origen=Object.assign({},st.pf_origen||{},{reimportado:Date.now()});
+    /* Los documentos hechos en PrintFlow no se sustituyen: se unen con los de 3DBilling. */
+    var bill=(prev.billing&&typeof prev.billing==='object')?_pfCopy(prev.billing):{}; pfMergeDocs(bill,st.billing); st.billing=bill;
     S=st; migNames(S); rebuildTarifas(); applyBrand();
     clearTimeout(saveT); cloudPush(); closeModal(); render(); updateOrdBadge();
     toast3('Datos importados de nuevo'+(keep.length?(' · se conservan '+keep.length+' solicitud'+(keep.length===1?'':'es')+' web'):''),'#34D399');
